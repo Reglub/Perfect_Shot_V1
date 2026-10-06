@@ -1,0 +1,113 @@
+Package: vcpkg-cmake-config
+Version: 2026-07-21
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 1ce3ec39d11f02e363402d580af4ae621036decb38e72036c4d51a492d8711de
+Status: install ok installed
+
+Package: vcpkg-cmake
+Version: 2025-08-07
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 429a4d78fb5b0d086d890b7521326f2aa4d65dc24cb450e58a99aea3ae41f79f
+Status: install ok installed
+
+Package: stb
+Version: 2024-07-29
+Port-Version: 1
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 0b06cf55f4fb9b918e4310aa974e1d39aa559f2ed38ac4bade6a0de22c20de85
+Description: public domain header-only libraries
+Status: purge ok not-installed
+
+Package: qoi
+Version: 2025-05-09
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 73f4fabf8e5a7c81bb8fcc46a638f3f31eacc975f7e871588f6df9d41a7bc950
+Description: The Quite OK Image Format for fast, lossless image compression
+Status: purge ok not-installed
+
+Package: nanosvg
+Version: 2023-12-29
+Depends: vcpkg-cmake, vcpkg-cmake-config
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 27a4bdc796fa59ebf2282b92f0da42a0587ef70466a735cf936ec8e057caef53
+Description: NanoSVG is a simple stupid single-header-file SVG parser. It is accompanied by a simple SVG rasterizer.
+Status: purge ok not-installed
+
+Package: mmx
+Version: 2025-03-19
+Architecture: x64-windows
+Multi-Arch: same
+Abi: db7a798846543428da966c5284a4c0404372f9a75e337e642a62214f4b0a9ac3
+Description: Single header libraries for C/C++
+Status: purge ok not-installed
+
+Package: glfw3
+Version: 3.5.1
+Depends: vcpkg-cmake, vcpkg-cmake-config
+Architecture: x64-windows
+Multi-Arch: same
+Abi: dfb0543261be5502d23006da4a636d38043eec9ff3d72c07504082168a2abc48
+Description: GLFW is a free, Open Source, multi-platform library for OpenGL, OpenGL ES and Vulkan application development. It provides a simple, platform-independent API for creating windows, contexts and surfaces, reading input, handling events, etc.
+Status: purge ok not-installed
+
+Package: dirent
+Version: 1.26
+Architecture: x64-windows
+Multi-Arch: same
+Abi: dd74e08ea2a47783d9eb0d30eadd3468803cf045f426e9b6b84b7b94a88cea17
+Description: Dirent is a C/C++ programming interface that allows programmers to retrieve information about files and directories under Linux/UNIX. This project provides Linux compatible Dirent interface for Microsoft Windows.
+Status: purge ok not-installed
+
+Package: cgltf
+Version: 1.15
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 66418c07e1408c41ad9d8af042d7ba0a919b5b759355f7a8d99602c9d4e218fc
+Description: Single-file glTF 2.0 loader and writer written in C99
+Status: purge ok not-installed
+
+Package: miniaudio
+Version: 0.11.25
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 3e954a7637857b1f9a27a1ac6efa8c137e14cbb760d54a6fd748bc384ce9658e
+Description: Audio playback and capture library written in C, in a single source file
+Status: purge ok not-installed
+
+Package: drlibs
+Version: 2026-03-03
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 9b7a03eac6c6368277081d222dce80b0f718abe5d8fc65b61b9a58057cb4cb7c
+Description: Single-file audio decoding libraries for C/C++
+Status: purge ok not-installed
+
+Package: raylib
+Version: master
+Depends: vcpkg-cmake, vcpkg-cmake-config
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 27708a69eff9acab0eff2bbb96faadc31d3005c973c031c214d62a11df066735
+Description: raylib from upstream master
+Status: install ok installed
+
+Package: raylib
+Feature: audio
+Depends: drlibs, miniaudio
+Architecture: x64-windows
+Multi-Arch: same
+Description: Build audio module
+Status: purge ok not-installed
+
+Package: raylib
+Feature: use-audio
+Architecture: x64-windows
+Multi-Arch: same
+Description: Build raylib with audio module
+Status: purge ok not-installed
+
