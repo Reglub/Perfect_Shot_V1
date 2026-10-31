@@ -1,8 +1,8 @@
 #pragma once
 
 #include "window.h"
-#include "exitprompt.h"
-#include "highscore.h"
+#include "ui/exitprompt.h"
+#include "ui/highscore.h"
 #include "screenManager.h"
 
 // Owns everything in the game and runs the main loop.

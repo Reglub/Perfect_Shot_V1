@@ -80,6 +80,7 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)source</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -98,6 +99,7 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)source</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -114,6 +116,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)source</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -132,6 +135,7 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>$(ProjectDir)source</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -142,19 +146,33 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="source\exitPrompt.cpp" />
-    <ClCompile Include="source\game.cpp" />
-    <ClCompile Include="source\highScore.cpp" />
-    <ClCompile Include="source\screenManager.cpp" />
-    <ClCompile Include="source\window.cpp" />
+    <ClCompile Include="source\gameplay\level.cpp" />
+    <ClCompile Include="source\gameplay\shot.cpp" />
+    <ClCompile Include="source\ui\exitPrompt.cpp" />
+    <ClCompile Include="source\core\game.cpp" />
+    <ClCompile Include="source\ui\highScore.cpp" />
+    <ClCompile Include="source\ui\inputBox.cpp" />
+    <ClCompile Include="source\gameplay\obstacle.cpp" />
+    <ClCompile Include="source\physics\physics.cpp" />
+    <ClCompile Include="source\gameplay\puck.cpp" />
+    <ClCompile Include="source\core\screenManager.cpp" />
+    <ClCompile Include="source\gameplay\turret.cpp" />
+    <ClCompile Include="source\core\window.cpp" />
     <ClCompile Include="source\main.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="source\exitPrompt.h" />
-    <ClInclude Include="source\game.h" />
-    <ClInclude Include="source\highScore.h" />
-    <ClInclude Include="source\screenManager.h" />
-    <ClInclude Include="source\window.h" />
+    <ClInclude Include="source\gameplay\level.h" />
+    <ClInclude Include="source\gameplay\shot.h" />
+    <ClInclude Include="source\ui\exitPrompt.h" />
+    <ClInclude Include="source\core\game.h" />
+    <ClInclude Include="source\ui\highScore.h" />
+    <ClInclude Include="source\ui\inputBox.h" />
+    <ClInclude Include="source\gameplay\obstacle.h" />
+    <ClInclude Include="source\physics\physics.h" />
+    <ClInclude Include="source\gameplay\puck.h" />
+    <ClInclude Include="source\core\screenManager.h" />
+    <ClInclude Include="source\gameplay\turret.h" />
+    <ClInclude Include="source\core\window.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

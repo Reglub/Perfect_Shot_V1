@@ -22,6 +22,6 @@ void ExitPrompt::Draw() const
 {
     if (!m_exitRequested) return;
 
-    DrawRectangle(0, 100, GetScreenWidth(), 200, BLACK);
-    DrawText("Are you sure you want to exit program? [Y/N]", 40, 180, 30, WHITE);
+    DrawRectangle(0, 300, GetScreenWidth(), 200, BLACK);
+    DrawText("Are you sure you want to exit program? [Y/N]", 40, 380, 30, WHITE);
 }

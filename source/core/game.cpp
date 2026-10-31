@@ -2,7 +2,7 @@
 #include "raylib.h"
 
 Game::Game()
-    : m_window(800, 450, "Perfect Shot")
+    : m_window(1600, 900, "Perfect Shot")
 {
 }
 
