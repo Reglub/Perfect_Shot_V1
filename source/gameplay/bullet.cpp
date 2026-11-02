@@ -54,6 +54,7 @@ void Bullets::Draw() const
     // From shapes_bullet_hell: DrawCircle() method with an outline
     for (const Bullet& b : m_bullets)
     {
+        if (!b.active) continue; // hit something this frame, removed on the next Update
         DrawCircleV(b.position, m_radius, b.color);
         DrawCircleLinesV(b.position, m_radius, BLACK);
     }

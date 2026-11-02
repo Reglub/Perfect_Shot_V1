@@ -2,8 +2,8 @@
 
 #include <vector>
 #include "raylib.h"
-#include "gameplay/obstacle.h"
-#include "gameplay/turret.h"
+#include "obstacle.h"
+#include "turret.h"
 
 class Puck;
 

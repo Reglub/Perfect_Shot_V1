@@ -28,6 +28,7 @@ public:
 
     // For collision checks later (physics)
     const std::vector<Bullet>& GetBullets() const { return m_bullets; }
+    std::vector<Bullet>& GetBullets() { return m_bullets; }   // lets physics stop bullets
     float GetRadius() const { return m_radius; }
 
 private:

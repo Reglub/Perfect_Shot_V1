@@ -1,6 +1,7 @@
 #include "physics.h"
 #include "gameplay/puck.h"
 #include "gameplay/obstacle.h"
+#include "gameplay/bullet.h"
 
 #include "raymath.h"   // Vector2 maths that ships with raylib
 
@@ -138,6 +139,44 @@ namespace Physics
             Resolve(puck, PuckVsScreenEdges(puck));
             Resolve(puck, PuckVsScreenEdges(puck));
         }
+    }
+
+    //------------------------------------------------------------------------------------
+    // Bullets
+    //------------------------------------------------------------------------------------
+
+    void StopBulletsAtObstacles(Bullets& bullets, const std::vector<Obstacle>& obstacles)
+    {
+        const float r = bullets.GetRadius();
+
+        for (Bullets::Bullet& b : bullets.GetBullets())
+        {
+            if (!b.active) continue;
+
+            for (const Obstacle& obstacle : obstacles)
+            {
+                // From shapes_collision_area: raylib's yes/no overlap checks
+                const bool hit = (obstacle.GetShape() == Obstacle::Shape::Rectangle)
+                    ? CheckCollisionCircleRec(b.position, r, obstacle.GetRect())
+                    : CheckCollisionCircles(b.position, r, obstacle.GetCenter(), obstacle.GetRadius());
+
+                if (hit) { b.active = false; break; }
+            }
+        }
+    }
+
+    bool BulletHitsPuck(Bullets& bullets, const Puck& puck)
+    {
+        for (Bullets::Bullet& b : bullets.GetBullets())
+        {
+            if (b.active && CheckCollisionCircles(b.position, bullets.GetRadius(),
+                puck.GetPosition(), puck.GetRadius()))
+            {
+                b.active = false;
+                return true;
+            }
+        }
+        return false;
     }
 
 } // namespace Physics

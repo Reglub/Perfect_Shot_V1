@@ -1,40 +1,37 @@
-#pragma once
+#include "level.h"
+#include "puck.h"
 
-#include <vector>
-#include "raylib.h"
-#include "obstacle.h"
-#include "turret.h"
-
-class Puck;
-
-// One level's layout: where the puck starts, the start zone, the hole,
-// and everything placed in between. The puck and shot are owned by gameplay,
-// not the level, since they change every attempt.
-class Level
+Level::Level(Vector2 startPosition, Rectangle startZone, Vector2 holeCenter, float holeRadius)
+    : m_startPosition(startPosition), m_startZone(startZone),
+    m_holeCenter(holeCenter), m_holeRadius(holeRadius)
 {
-public:
-    Level(Vector2 startPosition, Rectangle startZone, Vector2 holeCenter, float holeRadius);
+}
 
-    void AddObstacle(const Obstacle& obstacle) { m_obstacles.push_back(obstacle); }
-    void AddTurret(const Turret& turret) { m_turrets.push_back(turret); }
+void Level::UpdateTurrets(const Puck& puck)
+{
+    for (Turret& turret : m_turrets) turret.AimAt(puck.GetPosition());
+}
 
-    void UpdateTurrets(const Puck& puck);   // Turrets aim at the puck
-    void Draw() const;
+bool Level::IsTouchingHole(const Puck& puck) const
+{
+    return CheckCollisionCircles(puck.GetPosition(), puck.GetRadius(), m_holeCenter, m_holeRadius);
+}
 
-    // Rule checks (from shapes_collision_area: yes/no overlap tests)
-    bool IsTouchingHole(const Puck& puck) const;     // Win
-    bool IsInStartZone(const Puck& puck) const;      // Used for "came back to start" rule
+bool Level::IsInStartZone(const Puck& puck) const
+{
+    return CheckCollisionCircleRec(puck.GetPosition(), puck.GetRadius(), m_startZone);
+}
 
-    Vector2 GetStartPosition() const { return m_startPosition; }
-    const std::vector<Obstacle>& GetObstacles() const { return m_obstacles; }
-    const std::vector<Turret>& GetTurrets() const { return m_turrets; }
+void Level::Draw() const
+{
+    // Start zone: light fill with an outline
+    DrawRectangleRec(m_startZone, Fade(SKYBLUE, 0.3f));
+    DrawRectangleLinesEx(m_startZone, 2.0f, SKYBLUE);
 
-private:
-    Vector2   m_startPosition;
-    Rectangle m_startZone;
-    Vector2   m_holeCenter;
-    float     m_holeRadius;
+    // Hole
+    DrawCircleV(m_holeCenter, m_holeRadius, BLACK);
+    DrawCircleLinesV(m_holeCenter, m_holeRadius + 3.0f, DARKGRAY);
 
-    std::vector<Obstacle> m_obstacles;
-    std::vector<Turret>   m_turrets;
-};
+    for (const Obstacle& obstacle : m_obstacles) obstacle.Draw();
+    for (const Turret& turret : m_turrets)       turret.Draw();
+}

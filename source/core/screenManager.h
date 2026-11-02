@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ui/mainMenu.h"
+#include "gameplay/gameplay.h"
 
 // All the screens in the game. Add new ones here.
 enum class Screen
@@ -41,5 +42,6 @@ private:
     Screen m_currentScreen = Screen::Title;
     HighScores& m_highScores;
     MainMenu m_mainMenu;
+    Gameplay m_gameplay;
     bool m_quitRequested = false;
 };
