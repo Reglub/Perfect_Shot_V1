@@ -1,5 +1,6 @@
 #include "screenManager.h"
 #include "ui/highScore.h"
+#include "gameplay/levelList.h"
 
 void ScreenManager::Update()
 {
@@ -37,6 +38,15 @@ void ScreenManager::UpdateTitle()
 	// Update the main menu and check if the player clicked something
     switch (m_mainMenu.Update())
     {
+        // A level button was clicked: start it (if that level has been made yet)
+    case MenuAction::PlayLevel:
+        if (LevelList::Exists(m_mainMenu.GetChosenLevel()))
+        {
+            m_gameplay.Start(m_mainMenu.GetChosenLevel());
+            ChangeTo(Screen::Gameplay);
+        }
+        break;
+
 		// If the player clicked "Quit", set the quit flag so the game can show exit prompt
     case MenuAction::Quit: m_quitRequested = true; break;
 
@@ -72,10 +82,11 @@ void ScreenManager::DrawLevelSelect() const
 //------------------------------------------------------------------------------------
 void ScreenManager::UpdateGameplay()
 {
-    // TODO: Update ball, physics, etc.
+    m_gameplay.Update();
+    if (m_gameplay.BackRequested()) ChangeTo(Screen::Title);
 }
 
 void ScreenManager::DrawGameplay() const
 {
-    // TODO: Draw level and ball
+    m_gameplay.Draw();
 }

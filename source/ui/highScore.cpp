@@ -3,11 +3,10 @@
 #include <fstream>
 
 // Decides what "better" means.
-// Higher is better right now. For golf-style scoring (fewest strokes wins),
-// change '>' to '<'.
+// The score is the number of attempts, so fewer is better (golf-style).
 static bool IsBetter(int newScore, int oldScore)
 {
-    return newScore > oldScore;
+    return newScore < oldScore;
 }
 
 HighScores::HighScores(const std::string& filePath)
@@ -20,7 +19,7 @@ bool HighScores::Submit(int level, int score)
 {
     auto it = m_bestScores.find(level);
 
-    if (it != m_bestScores.end() && !IsBetter(score, it->second))
+    if (it != m_bestScores.end() && it->second > 0 && !IsBetter(score, it->second))
         return false;   // Didn't beat the existing best
 
     m_bestScores[level] = score;
@@ -46,12 +45,10 @@ void HighScores::Clear()
 }
 
 // Keeps each level's entry, so HasScore() stays true and the level stays unlocked.
-// Works because higher is better: any real score beats 0.
-// If you switch IsBetter to '<', reset to -1 instead and let Submit replace it.
 void HighScores::ResetBestScores()
 {
     for (auto& entry : m_bestScores)
-        entry.second = 0;
+        entry.second = -1;
     Save();
 }
 
