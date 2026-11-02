@@ -146,8 +146,11 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="source\effects\particles.cpp" />
+    <ClCompile Include="source\effects\trail.cpp" />
     <ClCompile Include="source\gameplay\level.cpp" />
     <ClCompile Include="source\gameplay\shot.cpp" />
+    <ClCompile Include="source\ui\button.cpp" />
     <ClCompile Include="source\ui\exitPrompt.cpp" />
     <ClCompile Include="source\core\game.cpp" />
     <ClCompile Include="source\ui\highScore.cpp" />
@@ -161,8 +164,11 @@
     <ClCompile Include="source\main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="source\effects\particles.h" />
+    <ClInclude Include="source\effects\trail.h" />
     <ClInclude Include="source\gameplay\level.h" />
     <ClInclude Include="source\gameplay\shot.h" />
+    <ClInclude Include="source\ui\button.h" />
     <ClInclude Include="source\ui\exitPrompt.h" />
     <ClInclude Include="source\core\game.h" />
     <ClInclude Include="source\ui\highScore.h" />
