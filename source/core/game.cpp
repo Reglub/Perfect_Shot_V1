@@ -20,6 +20,7 @@ void Game::Run()
 
 void Game::Update()
 {
+
     m_exitPrompt.Update();
 
     if (m_exitPrompt.IsOpen()) return;   // Pause the game while the prompt is up

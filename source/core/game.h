@@ -5,6 +5,7 @@
 #include "ui/highscore.h"
 #include "screenManager.h"
 
+
 // Owns everything in the game and runs the main loop.
 class Game
 {
