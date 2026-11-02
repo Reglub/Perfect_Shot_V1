@@ -20,7 +20,6 @@ private:
     // Order matters: members are created top to bottom,
     // so the window must come first (it calls InitWindow).
     Window        m_window;
-    Audio         m_audio;  // creates audio after window creation
     ExitPrompt    m_exitPrompt;
     HighScores    m_highScores;   // Use m_highScores.Submit(level, score) / GetBest(level)
     ScreenManager m_screens;
