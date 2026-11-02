@@ -3,6 +3,34 @@
   "WorkspaceRootPath": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{DFD2D5B7-1521-47BC-A46F-781AE2AB5E93}|Perfect_Shot_V1.vcxproj|C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\core\\input.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{DFD2D5B7-1521-47BC-A46F-781AE2AB5E93}|Perfect_Shot_V1.vcxproj|solutionrelative:source\\core\\input.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DFD2D5B7-1521-47BC-A46F-781AE2AB5E93}|Perfect_Shot_V1.vcxproj|C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\core\\input.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{DFD2D5B7-1521-47BC-A46F-781AE2AB5E93}|Perfect_Shot_V1.vcxproj|solutionrelative:source\\core\\input.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DFD2D5B7-1521-47BC-A46F-781AE2AB5E93}|Perfect_Shot_V1.vcxproj|C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\vcpkg_installed\\x64-windows\\x64-windows\\share\\raylib\\vcpkg.spdx.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{DFD2D5B7-1521-47BC-A46F-781AE2AB5E93}|Perfect_Shot_V1.vcxproj|solutionrelative:vcpkg_installed\\x64-windows\\x64-windows\\share\\raylib\\vcpkg.spdx.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DFD2D5B7-1521-47BC-A46F-781AE2AB5E93}|Perfect_Shot_V1.vcxproj|C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\gameplay\\bullet.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{DFD2D5B7-1521-47BC-A46F-781AE2AB5E93}|Perfect_Shot_V1.vcxproj|solutionrelative:source\\gameplay\\bullet.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DFD2D5B7-1521-47BC-A46F-781AE2AB5E93}|Perfect_Shot_V1.vcxproj|C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\gameplay\\bullet.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{DFD2D5B7-1521-47BC-A46F-781AE2AB5E93}|Perfect_Shot_V1.vcxproj|solutionrelative:source\\gameplay\\bullet.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DFD2D5B7-1521-47BC-A46F-781AE2AB5E93}|Perfect_Shot_V1.vcxproj|C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\audio\\sound.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{DFD2D5B7-1521-47BC-A46F-781AE2AB5E93}|Perfect_Shot_V1.vcxproj|solutionrelative:source\\audio\\sound.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{DFD2D5B7-1521-47BC-A46F-781AE2AB5E93}|Perfect_Shot_V1.vcxproj|C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\audio\\sound.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{DFD2D5B7-1521-47BC-A46F-781AE2AB5E93}|Perfect_Shot_V1.vcxproj|solutionrelative:source\\audio\\sound.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{DFD2D5B7-1521-47BC-A46F-781AE2AB5E93}|Perfect_Shot_V1.vcxproj|C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\ui\\button.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{DFD2D5B7-1521-47BC-A46F-781AE2AB5E93}|Perfect_Shot_V1.vcxproj|solutionrelative:source\\ui\\button.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
@@ -63,6 +91,97 @@
             {
               "$type": "Document",
               "DocumentIndex": 1,
+              "Title": "input.h",
+              "DocumentMoniker": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\core\\input.h",
+              "RelativeDocumentMoniker": "source\\core\\input.h",
+              "ToolTip": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\core\\input.h",
+              "RelativeToolTip": "source\\core\\input.h",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACoAAAACAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2026-11-02T17:47:15.915Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "input.cpp",
+              "DocumentMoniker": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\core\\input.cpp",
+              "RelativeDocumentMoniker": "source\\core\\input.cpp",
+              "ToolTip": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\core\\input.cpp",
+              "RelativeToolTip": "source\\core\\input.cpp",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACwAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-11-02T17:47:08.582Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "vcpkg.spdx.json",
+              "DocumentMoniker": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\vcpkg_installed\\x64-windows\\x64-windows\\share\\raylib\\vcpkg.spdx.json",
+              "RelativeDocumentMoniker": "vcpkg_installed\\x64-windows\\x64-windows\\share\\raylib\\vcpkg.spdx.json",
+              "ToolTip": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\vcpkg_installed\\x64-windows\\x64-windows\\share\\raylib\\vcpkg.spdx.json",
+              "RelativeToolTip": "vcpkg_installed\\x64-windows\\x64-windows\\share\\raylib\\vcpkg.spdx.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-11-02T17:42:00.55Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "bullet.h",
+              "DocumentMoniker": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\gameplay\\bullet.h",
+              "RelativeDocumentMoniker": "source\\gameplay\\bullet.h",
+              "ToolTip": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\gameplay\\bullet.h",
+              "RelativeToolTip": "source\\gameplay\\bullet.h",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAACQAAAACAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2026-11-02T17:40:34.216Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "bullet.cpp",
+              "DocumentMoniker": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\gameplay\\bullet.cpp",
+              "RelativeDocumentMoniker": "source\\gameplay\\bullet.cpp",
+              "ToolTip": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\gameplay\\bullet.cpp",
+              "RelativeToolTip": "source\\gameplay\\bullet.cpp",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAADsAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-11-02T17:40:26.329Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "sound.h",
+              "DocumentMoniker": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\audio\\sound.h",
+              "RelativeDocumentMoniker": "source\\audio\\sound.h",
+              "ToolTip": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\audio\\sound.h",
+              "RelativeToolTip": "source\\audio\\sound.h",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAC0AAAACAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2026-11-02T17:37:36.769Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "sound.cpp",
+              "DocumentMoniker": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\audio\\sound.cpp",
+              "RelativeDocumentMoniker": "source\\audio\\sound.cpp",
+              "ToolTip": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\audio\\sound.cpp",
+              "RelativeToolTip": "source\\audio\\sound.cpp",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAKAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-11-02T17:37:28.27Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
               "Title": "button.h",
               "DocumentMoniker": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\ui\\button.h",
               "RelativeDocumentMoniker": "source\\ui\\button.h",
@@ -70,12 +189,11 @@
               "RelativeToolTip": "source\\ui\\button.h",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAACAAAAAYAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
-              "WhenOpened": "2026-11-02T02:01:10.115Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-02T02:01:10.115Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 0,
+              "DocumentIndex": 7,
               "Title": "button.cpp",
               "DocumentMoniker": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\ui\\button.cpp",
               "RelativeDocumentMoniker": "source\\ui\\button.cpp",
@@ -88,7 +206,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 10,
               "Title": "particles.h",
               "DocumentMoniker": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\effects\\particles.h",
               "RelativeDocumentMoniker": "source\\effects\\particles.h",
@@ -96,12 +214,11 @@
               "RelativeToolTip": "source\\effects\\particles.h",
               "ViewState": "AgIAAAMAAAAAAAAAAAAAACMAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
-              "WhenOpened": "2026-11-02T01:06:20.486Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-02T01:06:20.486Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 9,
               "Title": "particles.cpp",
               "DocumentMoniker": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\effects\\particles.cpp",
               "RelativeDocumentMoniker": "source\\effects\\particles.cpp",
@@ -109,12 +226,11 @@
               "RelativeToolTip": "source\\effects\\particles.cpp",
               "ViewState": "AgIAAB4AAAAAAAAAAAAAABYAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-02T01:06:13.008Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-02T01:06:13.008Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 11,
               "Title": "trail.cpp",
               "DocumentMoniker": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\source\\effects\\trail.cpp",
               "RelativeDocumentMoniker": "source\\effects\\trail.cpp",
@@ -122,12 +238,11 @@
               "RelativeToolTip": "source\\effects\\trail.cpp",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-02T00:06:27.637Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-02T00:06:27.637Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 15,
               "Title": "window.cpp",
               "DocumentMoniker": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\.cpp files\\window.cpp",
               "RelativeDocumentMoniker": ".cpp files\\window.cpp",
@@ -139,7 +254,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
+              "DocumentIndex": 16,
               "Title": "main.cpp",
               "DocumentMoniker": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\main\\main.cpp",
               "RelativeDocumentMoniker": "main\\main.cpp",
@@ -151,7 +266,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 12,
               "Title": "window.h",
               "DocumentMoniker": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\h files\\window.h",
               "RelativeDocumentMoniker": "h files\\window.h",
@@ -162,7 +277,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 13,
               "Title": "vcpkg-configuration.json",
               "DocumentMoniker": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\vcpkg-configuration.json",
               "RelativeDocumentMoniker": "vcpkg-configuration.json",
@@ -174,7 +289,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 14,
               "Title": "vcpkg.json",
               "DocumentMoniker": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\vcpkg.json",
               "RelativeDocumentMoniker": "vcpkg.json",
@@ -186,7 +301,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 17,
               "Title": "Perfect_Shot_V1.cpp",
               "DocumentMoniker": "C:\\Users\\m_bul\\Documents\\UnrealProjects\\ppgit\\Perfect_Shot_V1\\Perfect_Shot_V1.cpp",
               "RelativeDocumentMoniker": "Perfect_Shot_V1.cpp",
