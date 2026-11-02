@@ -4,7 +4,7 @@
 #include "ui/exitprompt.h"
 #include "ui/highscore.h"
 #include "screenManager.h"
-#include "audio/audio.h"
+
 
 // Owns everything in the game and runs the main loop.
 class Game
