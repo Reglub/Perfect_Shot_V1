@@ -20,6 +20,7 @@ void Game::Run()
 
 void Game::Update()
 {
+    m_audio.Update();
 
     m_exitPrompt.Update();
 
