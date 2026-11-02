@@ -1,0 +1,46 @@
+#include "theme.h"
+#include "external/raygui.h"
+
+namespace
+{
+	// The names of the theme files, in the same order as the Difficulty enum
+	const char* const ThemeName[] = 
+	{ 
+		"normal", 
+		"hard",
+		"expert",
+		"master" 
+	};
+}
+
+void Theme::ApplyTheme(Difficulty difficulty, bool darkMode)
+{
+	// Reset to the default style first to ensure that the new style is applied cleanly
+	GuiLoadStyleDefault();
+
+	// Load the new style file
+	const char* const path = TextFormat
+	("styles/%s_%s.rgs", ThemeName[(int)difficulty], darkMode ? "dark" : "light");
+
+	// Only load the style if the file exists, otherwise the default style will be used
+	if (FileExists(path))
+	{
+		GuiLoadStyle(path);
+	}
+}
+
+// Retrieve the background color that is stored in the GUI style system
+Color Theme::BackgroundColor()
+{
+	return GetColor(GuiGetStyle(DEFAULT, BACKGROUND_COLOR));
+}
+
+Color Theme::TextColor() 
+{
+	return GetColor(GuiGetStyle(DEFAULT, TEXT_COLOR_NORMAL));
+}
+
+Color Theme::AccentColor()
+{
+	return GetColor(GuiGetStyle(DEFAULT, BORDER_COLOR_NORMAL));
+}

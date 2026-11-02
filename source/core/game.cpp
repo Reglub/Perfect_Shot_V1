@@ -1,8 +1,11 @@
 #include "game.h"
 #include "raylib.h"
+#include "ui/theme.h"
+#include "external/raygui.h"
 
 Game::Game()
     : m_window(1600, 900, "Perfect Shot")
+    , m_screens(m_highScores)
 {
 }
 
@@ -22,16 +25,27 @@ void Game::Update()
     if (m_exitPrompt.IsOpen()) return;   // Pause the game while the prompt is up
 
     m_screens.Update();
+
+	if (m_screens.QuitRequested())
+	{
+		m_exitPrompt.Open();
+	}
 }
 
 void Game::Draw() const
 {
     BeginDrawing();
 
-    ClearBackground(RAYWHITE);
+	// Clear the background with the theme's background color
+    ClearBackground(Theme::BackgroundColor());
 
+	// Locks the GUI so the player can't click anything while the exit prompt is open
+    if (m_exitPrompt.IsOpen()) GuiLock();   
     m_screens.Draw();
-    m_exitPrompt.Draw();   // Drawn last so it sits on top of everything
+    GuiUnlock();
+
+    // Draw the exit menu, Drawn last so it sits on top of everything
+    m_exitPrompt.Draw();
 
     EndDrawing();
 }

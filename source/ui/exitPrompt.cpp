@@ -1,27 +1,40 @@
 #include "exitprompt.h"
 #include "raylib.h"
+#include "external/raygui.h"
 
 ExitPrompt::ExitPrompt()
 {
-    SetExitKey(KEY_NULL);   // Stop ESC from closing instantly; we handle it ourselves
+	// Disable the default exit key to allow the exit prompt to handle it instead
+    SetExitKey(KEY_NULL);
 }
 
 void ExitPrompt::Update()
 {
-    // Detect if X-button or ESC have been pressed to close window
-    if (WindowShouldClose() || IsKeyPressed(KEY_ESCAPE)) m_exitRequested = true;
-
-    if (m_exitRequested)
+    if (!m_exitRequested)
     {
-        if (IsKeyPressed(KEY_Y))      m_exitConfirmed = true;
-        else if (IsKeyPressed(KEY_N)) m_exitRequested = false;
+        // Closed: only check whether to open it
+        if (WindowShouldClose() || IsKeyPressed(KEY_ESCAPE)) m_exitRequested = true;
     }
+    else
+    {
+        // Open: ENTER or Yes confirms, ESC or No cancels
+        if (IsKeyPressed(KEY_ENTER) || m_choice == 1) m_exitConfirmed = true;
+        else if (IsKeyPressed(KEY_ESCAPE) || m_choice == 0 || m_choice == 2) m_exitRequested = false;
+    }
+
+    // Clear the click so it only counts once
+    m_choice = -1;
 }
 
 void ExitPrompt::Draw() const
 {
     if (!m_exitRequested) return;
 
-    DrawRectangle(0, 300, GetScreenWidth(), 200, BLACK);
-    DrawText("Are you sure you want to exit program? [Y/N]", 40, 380, 30, WHITE);
+    // Darken the screen behind the box
+    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.5f));
+
+    // Returns 1 = Yes, 2 = No, 0 = the box's X button, -1 = nothing clicked
+    Rectangle box = { (GetScreenWidth() - 400) / 2.0f, (GetScreenHeight() - 180) / 2.0f, 400, 180 };
+    int result = GuiMessageBox(box, "Quit", "Are you sure you want to exit?", "Yes [Enter];No [Escape]");
+    if (result != -1) m_choice = result;
 }

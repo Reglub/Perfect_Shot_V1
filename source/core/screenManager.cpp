@@ -1,4 +1,5 @@
 #include "screenManager.h"
+#include "ui/highScore.h"
 
 void ScreenManager::Update()
 {
@@ -20,17 +21,37 @@ void ScreenManager::Draw() const
     }
 }
 
+bool ScreenManager::QuitRequested()
+{
+	// Return the quit flag and reset it so it only triggers once
+    bool requested = m_quitRequested;
+    m_quitRequested = false;
+    return requested;
+}
+
 //------------------------------------------------------------------------------------
 // Title
 //------------------------------------------------------------------------------------
 void ScreenManager::UpdateTitle()
 {
-    // TODO: e.g. ChangeTo(Screen::LevelSelect) when the player presses start
+	// Update the main menu and check if the player clicked something
+    switch (m_mainMenu.Update())
+    {
+		// If the player clicked "Quit", set the quit flag so the game can show exit prompt
+    case MenuAction::Quit: m_quitRequested = true; break;
+
+		// Progress buttons
+    case MenuAction::ResetProgress: m_highScores.Clear();           break;
+    case MenuAction::ResetScores:   m_highScores.ResetBestScores(); break;
+
+	default: break;   // Will implement other actions later
+    }
 }
 
 void ScreenManager::DrawTitle() const
 {
     // TODO: Draw title screen
+	m_mainMenu.Draw();
 }
 
 //------------------------------------------------------------------------------------
