@@ -45,6 +45,16 @@ void HighScores::Clear()
     Save();
 }
 
+// Keeps each level's entry, so HasScore() stays true and the level stays unlocked.
+// Works because higher is better: any real score beats 0.
+// If you switch IsBetter to '<', reset to -1 instead and let Submit replace it.
+void HighScores::ResetBestScores()
+{
+    for (auto& entry : m_bestScores)
+        entry.second = 0;
+    Save();
+}
+
 // File format: plain text, one "level score" pair per line, e.g.
 //   1 350
 //   2 120

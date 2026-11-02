@@ -1,5 +1,7 @@
 #pragma once
 
+#include "ui/mainMenu.h"
+
 // All the screens in the game. Add new ones here.
 enum class Screen
 {
@@ -8,12 +10,20 @@ enum class Screen
     Gameplay
 };
 
+class HighScores;
+
 // Tracks which screen is active and runs its update/draw code.
 class ScreenManager
 {
 public:
+	// Non-const so the progress buttons can reset scores
+	explicit ScreenManager(HighScores& scores) : m_highScores(scores), m_mainMenu(scores) {}
+
     void Update();
     void Draw() const;
+
+    // True once after the menu's Quit button was clicked
+    bool QuitRequested();
 
     void   ChangeTo(Screen screen) { m_currentScreen = screen; }
     Screen GetCurrent() const { return m_currentScreen; }
@@ -29,4 +39,7 @@ private:
     void DrawGameplay() const;
 
     Screen m_currentScreen = Screen::Title;
+    HighScores& m_highScores;
+    MainMenu m_mainMenu;
+    bool m_quitRequested = false;
 };
