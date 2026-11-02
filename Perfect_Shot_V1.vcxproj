@@ -146,7 +146,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="source\audio\sound.cpp" />
+    <ClCompile Include="source\audio\audio.cpp" />
     <ClCompile Include="source\core\input.cpp" />
     <ClCompile Include="source\effects\particles.cpp" />
     <ClCompile Include="source\effects\trail.cpp" />
@@ -171,7 +171,7 @@
     <ClCompile Include="source\ui\theme.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="source\audio\sound.h" />
+    <ClInclude Include="source\audio\audio.h" />
     <ClInclude Include="source\core\input.h" />
     <ClInclude Include="source\effects\particles.h" />
     <ClInclude Include="source\effects\trail.h" />

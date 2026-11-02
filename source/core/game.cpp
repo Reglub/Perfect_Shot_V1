@@ -2,6 +2,7 @@
 #include "raylib.h"
 #include "ui/theme.h"
 #include "external/raygui.h"
+#include "audio/audio.h"
 
 Game::Game()
     : m_window(1600, 900, "Perfect Shot")
