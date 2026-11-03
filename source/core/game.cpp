@@ -5,11 +5,13 @@
 #include "audio/audio.h"
 
 Game::Game()
+// size of the window
     : m_window(1600, 900, "Perfect Shot")
     , m_screens(m_highScores)
 {
 }
 
+// update/draw loop: keep going until the player confirms they want to exit
 void Game::Run()
 {
     while (!m_exitPrompt.IsExitConfirmed())
@@ -19,31 +21,39 @@ void Game::Run()
     }
 }
 
+// update the current screen (menu or gameplay) and check for exit requests
 void Game::Update()
 {
     m_audio.Update();
 
+    // Update the exit prompt first, so it can block the game if it's open
     m_exitPrompt.Update();
 
     if (m_exitPrompt.IsOpen()) return;   // Pause the game while the prompt is up
 
+    // Update the current screen (menu or gameplay)
     m_screens.Update();
 
+    // If the player clicked the menu's Quit button, open the exit prompt
 	if (m_screens.QuitRequested())
 	{
 		m_exitPrompt.Open();
 	}
 }
 
+// Draw the current screen and the exit prompt (if open)
 void Game::Draw() const
 {
+    // From raylib: start drawing
     BeginDrawing();
 
 	// Clear the background with the theme's background color
     ClearBackground(Theme::BackgroundColor());
 
 	// Locks the GUI so the player can't click anything while the exit prompt is open
-    if (m_exitPrompt.IsOpen()) GuiLock();   
+    if (m_exitPrompt.IsOpen()) GuiLock();
+
+    // Draw the current screen (title, level select, or gameplay)
     m_screens.Draw();
     GuiUnlock();
 

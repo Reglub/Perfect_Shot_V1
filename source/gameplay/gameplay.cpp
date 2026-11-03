@@ -5,11 +5,13 @@
 
 #include <algorithm>
 
+// m_level must come before m_puck, since the puck needs the level's start position
 Gameplay::Gameplay()
     : m_level(LevelList::Build(1)), m_puck(m_level.GetStartPosition())
 {
 }
 
+// Start a new level and reset the attempt count
 void Gameplay::Start(int levelNumber)
 {
     m_levelNumber = levelNumber;
@@ -20,6 +22,7 @@ void Gameplay::Start(int levelNumber)
     Restart();
 }
 
+// Put the puck back for another attempt, but keep the attempt count
 void Gameplay::Restart()
 {
     m_puck.Stop();
@@ -56,9 +59,10 @@ void Gameplay::Update()
         return;
     }
 
-    // TEMP: until there's a Menu button on this screen
+    // back to menu quick button
     if (IsKeyPressed(KEY_BACKSPACE)) { m_backRequested = true; return; }
 
+    // Limit deltaTime to avoid big jumps after a hitch (e.g. when the window is dragged)
     const float deltaTime = std::min(GetFrameTime(), MaxFrameTime);
 
     m_level.UpdateTurrets(m_puck);   // Turrets aim at the puck
@@ -74,6 +78,7 @@ void Gameplay::Update()
         m_level.SetTime(m_levelTime);
     }
 
+    // game loop machine: Aiming -> Moving -> Won/Lost
     switch (m_state)
     {
     case State::Aiming:
@@ -102,9 +107,11 @@ void Gameplay::Update()
             m_nextFire += FireInterval;
         }
 
+        // keeping track of leaving the start zone
         const bool inStartZone = m_level.IsInStartZone(m_puck);
         if (!inStartZone) m_leftStartZone = true;
 
+        // win condition: puck touches the hole
         if (m_level.IsTouchingHole(m_puck)) {
             m_puck.Stop();
             m_state = State::Won;
@@ -112,12 +119,14 @@ void Gameplay::Update()
             m_particles.Burst(m_puck.GetPosition(), 40, GOLD);
         }
 
+        // coming back to start zone = lose
         else if (m_leftStartZone && inStartZone) { 
             m_puck.Stop(); 
             m_state = State::Lost;
             m_lostMessage = "Back to the start.";
         }
         
+        // hit by a bullet = lose
         else if (Physics::BulletHitsPuck(m_bullets, m_puck))   // NEW
         {
             m_puck.Stop();
@@ -129,6 +138,7 @@ void Gameplay::Update()
         break;
     }
 
+    // won and loss states are currently just waiting for the player to restart or go back to the menu
     case State::Won:
     case State::Lost:
         break;   // Waiting for R
@@ -150,6 +160,8 @@ void Gameplay::Draw() const
     DrawText(TextFormat("Level %i     Attempts: %i", m_levelNumber, m_attempts), 20, 20, 30, text);
     DrawText(TextFormat("Angle: %.1f     Power: %i%%", m_shot.GetAngleDegrees(),
         (int)(m_shot.GetPower() * 100.0f)), 20, 60, 24, text);
+
+    // Instructions at the bottom of the screen, in a smaller font
     DrawText("Drag back from the puck to aim, scroll for power, release to shoot.   R: restart   Backspace: menu",
         20, GetScreenHeight() - 40, 20, text);
 

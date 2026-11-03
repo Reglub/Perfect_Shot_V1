@@ -6,7 +6,7 @@
 // All the screens in the game. Add new ones here.
 enum class Screen
 {
-    Title,
+    Menu,
     LevelSelect,
     Gameplay
 };
@@ -31,15 +31,15 @@ public:
 
 private:
     // One update/draw pair per screen
-    void UpdateTitle();
+    void UpdateMenu();
     void UpdateLevelSelect();
     void UpdateGameplay();
 
-    void DrawTitle() const;
+    void DrawMenu() const;
     void DrawLevelSelect() const;
     void DrawGameplay() const;
 
-    Screen m_currentScreen = Screen::Title;
+    Screen m_currentScreen = Screen::Menu;
     HighScores& m_highScores;
     MainMenu m_mainMenu;
     Gameplay m_gameplay;
