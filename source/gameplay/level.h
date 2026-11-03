@@ -19,6 +19,7 @@ public:
     void AddTurret(const Turret& turret) { m_turrets.push_back(turret); }
 
     void UpdateTurrets(const Puck& puck);   // Turrets aim at the puck
+    void SetTime(float seconds);            // Moves the obstacles to where they are at this time
     void Draw() const;
 
     // Rule checks (from shapes_collision_area: yes/no overlap tests)

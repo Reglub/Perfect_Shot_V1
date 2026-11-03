@@ -15,6 +15,7 @@ void Gameplay::Start(int levelNumber)
     m_levelNumber = levelNumber;
     m_level = LevelList::Build(levelNumber);
     m_attempts = 0;
+    m_levelTime = 0.0f;   // Obstacles start moving from the beginning
     m_particles.Clear();
     Restart();
 }
@@ -38,6 +39,14 @@ bool Gameplay::BackRequested()
     return requested;
 }
 
+bool Gameplay::LevelCompleted()
+{
+    // Return the flag and reset it so it only triggers once
+    const bool completed = m_completed;
+    m_completed = false;
+    return completed;
+}
+
 void Gameplay::Update()
 {
     if (m_input.IsPressed(Action::Restart))
@@ -59,6 +68,12 @@ void Gameplay::Update()
     m_bullets.Update(deltaTime);
     Physics::StopBulletsAtObstacles(m_bullets, m_level.GetObstacles());
 
+    if (m_state != State::Moving)
+    {
+        m_levelTime += deltaTime;
+        m_level.SetTime(m_levelTime);
+    }
+
     switch (m_state)
     {
     case State::Aiming:
@@ -73,7 +88,9 @@ void Gameplay::Update()
 
     case State::Moving:
     {
-        Physics::Step(m_puck, m_level.GetObstacles(), deltaTime);
+        // Moves the puck and the obstacles together, starting from this frame's time
+        Physics::Step(m_puck, m_level, m_levelTime, deltaTime);
+        m_levelTime += deltaTime;
         m_trail.AddPoint(m_puck.GetPosition());
 
         // turrets fire on a fixed schedule from the moment of the shot
@@ -88,9 +105,10 @@ void Gameplay::Update()
         const bool inStartZone = m_level.IsInStartZone(m_puck);
         if (!inStartZone) m_leftStartZone = true;
 
-        if (m_level.IsTouchingHole(m_puck)) { 
-            m_puck.Stop(); 
+        if (m_level.IsTouchingHole(m_puck)) {
+            m_puck.Stop();
             m_state = State::Won;
+            m_completed = true;   // ScreenManager picks this up and saves the score
             m_particles.Burst(m_puck.GetPosition(), 40, GOLD);
         }
 
@@ -135,6 +153,6 @@ void Gameplay::Draw() const
     DrawText("Drag back from the puck to aim, scroll for power, release to shoot.   R: restart   Backspace: menu",
         20, GetScreenHeight() - 40, 20, text);
 
-    if (m_state == State::Won)  DrawText("Perfect shot!  Press R to play again", 560, 420, 40, Theme::AccentColor());
-    if (m_state == State::Lost) DrawText("Back to the start.  Press R to retry", 560, 420, 40, Theme::AccentColor());
+    if (m_state == State::Won)  DrawText("Perfect shot!  Press R to play again", 460, 420, 40, Theme::AccentColor());
+    if (m_state == State::Lost) DrawText("Terrible Shot!  Press R to retry", 460, 420, 40, Theme::TextColor());
 }

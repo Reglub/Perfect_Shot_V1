@@ -20,7 +20,7 @@ void Theme::ApplyTheme(Difficulty difficulty, bool darkMode)
 
 	// Load the new style file
 	const char* const path = TextFormat
-	("styles/%s_%s.rgs", ThemeName[(int)difficulty], darkMode ? "dark" : "light");
+	("assets/styles/%s_%s.rgs", ThemeName[(int)difficulty], darkMode ? "dark" : "light");
 
 	// Only load the style if the file exists, otherwise the default style will be used
 	if (FileExists(path))

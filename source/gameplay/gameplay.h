@@ -24,6 +24,9 @@ public:
     void Draw() const;
 
     bool BackRequested();          // True once after the player asks to go back to the menu
+    bool LevelCompleted();         // True once, on the frame the level is beaten
+    int  GetLevelNumber() const { return m_levelNumber; }   // Which level is being played
+    int  GetAttempts() const { return m_attempts; }         // Shots taken, used as the score
 
 private:
     enum class State { Aiming, Moving, Won, Lost };
@@ -44,10 +47,12 @@ private:
     bool  m_leftStartZone = false; // Needed for the "came back to start" rule
     int   m_attempts = 0;
     bool  m_backRequested = false;
+    bool  m_completed = false;                  // level beaten, waiting for the score to be saved
     const char* m_lostMessage = "";             // why the attempt ended
     bool  m_puckDestroyed = false;              // hit by a bullet
 
     float m_shotTime = 0.0f;                    // seconds since the shot
+    float m_levelTime = 0.0f;                   // seconds since the level started (moves the obstacles)
     float m_nextFire = 0.0f;                    // when turrets fire next
 
     static constexpr float MaxFrameTime = 0.05f;   // Avoid big jumps after a hitch

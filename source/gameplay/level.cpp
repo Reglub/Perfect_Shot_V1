@@ -12,6 +12,12 @@ void Level::UpdateTurrets(const Puck& puck)
     for (Turret& turret : m_turrets) turret.AimAt(puck.GetPosition());
 }
 
+void Level::SetTime(float seconds)
+{
+    // Each obstacle works out its own position and angle from the time
+    for (Obstacle& obstacle : m_obstacles) obstacle.SetTime(seconds);
+}
+
 bool Level::IsTouchingHole(const Puck& puck) const
 {
     return CheckCollisionCircles(puck.GetPosition(), puck.GetRadius(), m_holeCenter, m_holeRadius);

@@ -83,6 +83,11 @@ void ScreenManager::DrawLevelSelect() const
 void ScreenManager::UpdateGameplay()
 {
     m_gameplay.Update();
+
+    // Save the score; HasScore() then becomes true, which unlocks the next level in the menu
+    if (m_gameplay.LevelCompleted())
+        m_highScores.Submit(m_gameplay.GetLevelNumber(), m_gameplay.GetAttempts());
+
     if (m_gameplay.BackRequested()) ChangeTo(Screen::Title);
 }
 
