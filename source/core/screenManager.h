@@ -7,7 +7,6 @@
 enum class Screen
 {
     Menu,
-    LevelSelect,
     Gameplay
 };
 
@@ -20,6 +19,7 @@ public:
 	// Non-const so the progress buttons can reset scores
 	explicit ScreenManager(HighScores& scores) : m_highScores(scores), m_mainMenu(scores) {}
 
+    // public pair of update/draw methods that are used by game to call the private ones for the current screen
     void Update();
     void Draw() const;
 
@@ -32,11 +32,9 @@ public:
 private:
     // One update/draw pair per screen
     void UpdateMenu();
-    void UpdateLevelSelect();
     void UpdateGameplay();
 
     void DrawMenu() const;
-    void DrawLevelSelect() const;
     void DrawGameplay() const;
 
     Screen m_currentScreen = Screen::Menu;
