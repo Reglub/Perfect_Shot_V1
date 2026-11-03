@@ -159,7 +159,6 @@
     <ClCompile Include="source\ui\exitPrompt.cpp" />
     <ClCompile Include="source\core\game.cpp" />
     <ClCompile Include="source\ui\highScore.cpp" />
-    <ClCompile Include="source\ui\inputBox.cpp" />
     <ClCompile Include="source\gameplay\obstacle.cpp" />
     <ClCompile Include="source\physics\physics.cpp" />
     <ClCompile Include="source\gameplay\puck.cpp" />
@@ -184,7 +183,6 @@
     <ClInclude Include="source\ui\exitPrompt.h" />
     <ClInclude Include="source\core\game.h" />
     <ClInclude Include="source\ui\highScore.h" />
-    <ClInclude Include="source\ui\inputBox.h" />
     <ClInclude Include="source\gameplay\obstacle.h" />
     <ClInclude Include="source\physics\physics.h" />
     <ClInclude Include="source\gameplay\puck.h" />

@@ -13,6 +13,8 @@ namespace
 
         level.AddObstacle(Obstacle::MakeRect(720, 0, 40, 480));       // Wall from the top
         level.AddObstacle(Obstacle::MakeCircle(1000, 650, 55));       // Bumper
+        level.AddObstacle(Obstacle::MakeRect(1050, 370, 200, 20).Rotating(60.0f));          // Spinning bar, 60 degrees a second
+        level.AddObstacle(Obstacle::MakeCircle(450, 250, 35).Moving({ 0, 300 }, 4.0f));     // Bumper, 300 down and back every 4 seconds
 
         level.AddTurret(Turret(Vector2{ 1460, 680 }));
         return level;
