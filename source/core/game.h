@@ -19,7 +19,7 @@ private:
     void Draw() const;
 
     // Order matters: members are created top to bottom,
-    // so the window must come first (it calls InitWindow).
+    // so the window must come first
     Window        m_window;
     Audio         m_audio;
     ExitPrompt    m_exitPrompt;
