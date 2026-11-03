@@ -3,11 +3,10 @@
 #include "ui/mainMenu.h"
 #include "gameplay/gameplay.h"
 
-// All the screens in the game. Add new ones here.
+// enum for all the types of screens in the game. Add new ones here.
 enum class Screen
 {
-    Title,
-    LevelSelect,
+    Menu,
     Gameplay
 };
 
@@ -20,6 +19,7 @@ public:
 	// Non-const so the progress buttons can reset scores
 	explicit ScreenManager(HighScores& scores) : m_highScores(scores), m_mainMenu(scores) {}
 
+	// public pair of update/draw methods that are used by game to call the private ones for the current screen
     void Update();
     void Draw() const;
 
@@ -31,15 +31,13 @@ public:
 
 private:
     // One update/draw pair per screen
-    void UpdateTitle();
-    void UpdateLevelSelect();
+    void UpdateMenu();
     void UpdateGameplay();
 
-    void DrawTitle() const;
-    void DrawLevelSelect() const;
+    void DrawMenu() const;
     void DrawGameplay() const;
 
-    Screen m_currentScreen = Screen::Title;
+    Screen m_currentScreen = Screen::Menu;
     HighScores& m_highScores;
     MainMenu m_mainMenu;
     Gameplay m_gameplay;

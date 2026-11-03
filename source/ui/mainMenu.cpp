@@ -4,6 +4,7 @@
 #include "external/raygui.h"
 #include <algorithm>
 
+// unnamed namespace means it is private for this file only - helper functions and constants
 namespace
 {
 

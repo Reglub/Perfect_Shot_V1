@@ -17,7 +17,7 @@ private:
     void Draw() const;
 
     // Order matters: members are created top to bottom,
-    // so the window must come first (it calls InitWindow).
+    // so the window must come first
     Window        m_window;
     ExitPrompt    m_exitPrompt;
     HighScores    m_highScores;   // Use m_highScores.Submit(level, score) / GetBest(level)
