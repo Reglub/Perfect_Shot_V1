@@ -9,12 +9,14 @@ static bool IsBetter(int newScore, int oldScore)
     return newScore < oldScore;
 }
 
+// Loads the scores from a file, or starts empty if the file doesn't exist yet.
 HighScores::HighScores(const std::string& filePath)
     : m_filePath(filePath)
 {
     Load();
 }
 
+// records new score if it's better than the existing one
 bool HighScores::Submit(int level, int score)
 {
     auto it = m_bestScores.find(level);
@@ -27,24 +29,27 @@ bool HighScores::Submit(int level, int score)
     return true;
 }
 
+// Returns true if a score exists for the level (even if it's -1, which means "no score yet")
 bool HighScores::HasScore(int level) const
 {
     return m_bestScores.count(level) > 0;
 }
 
+// Returns the best score for a level, or 0 if no score yet
 int HighScores::GetBest(int level) const
 {
     auto it = m_bestScores.find(level);
     return (it != m_bestScores.end()) ? it->second : 0;
 }
 
+// Clears all scores and saves the empty state to the file
 void HighScores::Clear()
 {
     m_bestScores.clear();
     Save();
 }
 
-// Keeps each level's entry, so HasScore() stays true and the level stays unlocked.
+// resets all best scores to -1, which means "no score yet"
 void HighScores::ResetBestScores()
 {
     for (auto& entry : m_bestScores)
