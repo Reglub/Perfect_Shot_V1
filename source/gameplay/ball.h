@@ -2,12 +2,12 @@
 
 #include "raylib.h"
 
-// The player's puck. Top-down, no friction: once launched it keeps its speed.
+// The player's ball. Top-down, no friction: once launched it keeps its speed.
 // It only moves and draws itself; all bouncing is handled in physics.cpp.
-class Puck
+class Ball
 {
 public:
-    Puck(Vector2 position, float radius = 20.0f, Color color = MAROON);
+    Ball(Vector2 position, float radius = 20.0f, Color color = MAROON);
 
     void Move(float deltaTime);   // Move along the current velocity
     void Draw() const;

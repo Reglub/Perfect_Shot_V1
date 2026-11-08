@@ -36,7 +36,7 @@
     <ClCompile Include="source\gameplay\obstacle.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="source\gameplay\puck.cpp">
+    <ClCompile Include="source\gameplay\ball.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="source\physics\physics.cpp">
@@ -107,7 +107,7 @@
     <ClInclude Include="source\gameplay\obstacle.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="source\gameplay\puck.h">
+    <ClInclude Include="source\gameplay\ball.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\physics\physics.h">

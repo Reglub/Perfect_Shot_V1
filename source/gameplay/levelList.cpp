@@ -7,7 +7,7 @@ namespace
     //--------------------------------------------------------------------------------
     Level BuildLevel1()
     {
-        Level level(Vector2{ 180, 730 },                // Puck start
+        Level level(Vector2{ 180, 730 },                // Ball start
             Rectangle{ 60, 620, 240, 220 },     // Start zone
             Vector2{ 1450, 160 }, 30.0f);       // Hole
 

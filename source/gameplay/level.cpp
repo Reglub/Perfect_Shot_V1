@@ -1,5 +1,5 @@
 #include "level.h"
-#include "puck.h"
+#include "ball.h"
 
 Level::Level(Vector2 startPosition, Rectangle startZone, Vector2 holeCenter, float holeRadius)
     : m_startPosition(startPosition), m_startZone(startZone),
@@ -7,19 +7,19 @@ Level::Level(Vector2 startPosition, Rectangle startZone, Vector2 holeCenter, flo
 {
 }
 
-void Level::UpdateTurrets(const Puck& puck)
+void Level::UpdateTurrets(const Ball& ball)
 {
-    for (Turret& turret : m_turrets) turret.AimAt(puck.GetPosition());
+    for (Turret& turret : m_turrets) turret.AimAt(ball.GetPosition());
 }
 
-bool Level::IsTouchingHole(const Puck& puck) const
+bool Level::IsTouchingHole(const Ball& ball) const
 {
-    return CheckCollisionCircles(puck.GetPosition(), puck.GetRadius(), m_holeCenter, m_holeRadius);
+    return CheckCollisionCircles(ball.GetPosition(), ball.GetRadius(), m_holeCenter, m_holeRadius);
 }
 
-bool Level::IsInStartZone(const Puck& puck) const
+bool Level::IsInStartZone(const Ball& ball) const
 {
-    return CheckCollisionCircleRec(puck.GetPosition(), puck.GetRadius(), m_startZone);
+    return CheckCollisionCircleRec(ball.GetPosition(), ball.GetRadius(), m_startZone);
 }
 
 void Level::Draw() const

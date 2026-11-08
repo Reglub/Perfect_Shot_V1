@@ -1,7 +1,7 @@
 #pragma once
 
 #include "gameplay/level.h"
-#include "gameplay/puck.h"
+#include "gameplay/ball.h"
 #include "gameplay/shot.h"
 #include "gameplay/bullet.h"
 #include "effects/trail.h"
@@ -9,8 +9,8 @@
 #include "core/input.h"
 
 // Plays one level: aim, shoot, and the win/lose rules.
-//   Win:  the puck touches the hole.
-//   Lose: the puck leaves the start zone and comes back into it,
+//   Win:  the ball touches the hole.
+//   Lose: the ball leaves the start zone and comes back into it,
 //         or a turret's bullet hits it.
 //   R:    restart the attempt at any time.
 // ScreenManager owns one of these and calls Start() when a level is picked.
@@ -28,15 +28,15 @@ public:
 private:
     enum class State { Aiming, Moving, Won, Lost };
 
-    void Restart();                // Put the puck back for another attempt
+    void Restart();                // Put the ball back for another attempt
 
     int   m_levelNumber = 1;
-    Level m_level;                 // Must come before m_puck (the puck starts at the level's start)
-    Puck  m_puck;
+    Level m_level;                 // Must come before m_ball (the ball starts at the level's start)
+    Ball  m_ball;
     Shot  m_shot;
     Input m_input;
 
-    Trail     m_trail;                          // tail behind the puck
+    Trail     m_trail;                          // tail behind the ball
     Particles m_particles;                      // burst on win / hit
     Bullets   m_bullets{ BulletSpeed };         // turret bullets
 
@@ -45,7 +45,7 @@ private:
     int   m_attempts = 0;
     bool  m_backRequested = false;
     const char* m_lostMessage = "";             // why the attempt ended
-    bool  m_puckDestroyed = false;              // hit by a bullet
+    bool  m_ballDestroyed = false;              // hit by a bullet
 
     float m_shotTime = 0.0f;                    // seconds since the shot
     float m_nextFire = 0.0f;                    // when turrets fire next

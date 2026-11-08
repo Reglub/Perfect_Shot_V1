@@ -2,9 +2,9 @@
 
 #include "raylib.h"
 
-// Something placed in a level that blocks the puck.
+// Something placed in a level that blocks the ball.
 // For now: rectangles (walls, blocks) and circles (bumpers).
-// Collision with the puck will be added once the puck exists.
+// Collision with the ball will be added once the ball exists.
 class Obstacle
 {
 public:

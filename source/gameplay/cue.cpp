@@ -7,20 +7,20 @@ Cue::Cue(float length, float thickness)
 {
 }
 
-void Cue::Draw(Vector2 puckCenter, float puckRadius, Vector2 direction,
+void Cue::Draw(Vector2 ballCenter, float ballRadius, Vector2 direction,
     float sideOffset, float pullBack) const
 {
     // "Right" when looking along the shot: the direction turned 90 degrees.
     // (Screen y points down, so (-y, x) is the right-hand side.)
     const Vector2 side = { -direction.y, direction.x };
 
-    // Keep the strike point on the puck: never further out than its edge
-    const float offset = Clamp(sideOffset, -puckRadius, puckRadius);
+    // Keep the strike point on the ball: never further out than its edge
+    const float offset = Clamp(sideOffset, -ballRadius, ballRadius);
 
-    // Where the tip touches the puck's edge: slide sideways by 'offset', then back to the edge.
+    // Where the tip touches the ball's edge: slide sideways by 'offset', then back to the edge.
     // Pythagoras: at sideways distance 'offset', the edge is sqrt(r^2 - offset^2) behind the centre.
-    const float   behind = sqrtf(puckRadius * puckRadius - offset * offset);
-    const Vector2 contact = Vector2Subtract(Vector2Add(puckCenter, Vector2Scale(side, offset)),
+    const float   behind = sqrtf(ballRadius * ballRadius - offset * offset);
+    const Vector2 contact = Vector2Subtract(Vector2Add(ballCenter, Vector2Scale(side, offset)),
         Vector2Scale(direction, behind));
 
     // The tip sits a little further back, plus however far the cue is pulled

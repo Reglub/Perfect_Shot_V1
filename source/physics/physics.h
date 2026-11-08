@@ -3,7 +3,7 @@
 #include <vector>
 #include "raylib.h"
 
-class Puck;
+class Ball;
 class Obstacle;
 class Bullets;
 
@@ -15,25 +15,25 @@ namespace Physics
     struct Contact
     {
         bool    hit = false;
-        Vector2 normal = { 0, 0 };   // Direction to push the puck out (length 1)
-        float   depth = 0.0f;       // How far the puck has sunk in (overlap)
+        Vector2 normal = { 0, 0 };   // Direction to push the ball out (length 1)
+        float   depth = 0.0f;       // How far the ball has sunk in (overlap)
     };
 
     // Detection + overlap
-    Contact PuckVsRect(const Puck& puck, Rectangle rect);
-    Contact PuckVsCircle(const Puck& puck, Vector2 center, float radius);
-    Contact PuckVsObstacle(const Puck& puck, const Obstacle& obstacle);
-    Contact PuckVsScreenEdges(const Puck& puck);
+    Contact BallVsRect(const Ball& ball, Rectangle rect);
+    Contact BallVsCircle(const Ball& ball, Vector2 center, float radius);
+    Contact BallVsObstacle(const Ball& ball, const Obstacle& obstacle);
+    Contact BallVsScreenEdges(const Ball& ball);
 
-    // Response: push the puck out of the overlap and reflect its velocity
-    void Resolve(Puck& puck, const Contact& contact);
+    // Response: push the ball out of the overlap and reflect its velocity
+    void Resolve(Ball& ball, const Contact& contact);
 
-    // One frame: move the puck and bounce it off obstacles and screen edges.
-    // Movement is split into small sub-steps so a fast puck can't skip
+    // One frame: move the ball and bounce it off obstacles and screen edges.
+    // Movement is split into small sub-steps so a fast ball can't skip
     // through a thin wall between frames.
-    void Step(Puck& puck, const std::vector<Obstacle>& obstacles, float deltaTime);
+    void Step(Ball& ball, const std::vector<Obstacle>& obstacles, float deltaTime);
 
-    // bullets. Walls and bumpers stop them, and a bullet touching the puck destroys it.
+    // bullets. Walls and bumpers stop them, and a bullet touching the ball destroys it.
     void StopBulletsAtObstacles(Bullets& bullets, const std::vector<Obstacle>& obstacles);
-    bool BulletHitsPuck(Bullets& bullets, const Puck& puck);   // Also removes that bullet
+    bool BulletHitsBall(Bullets& bullets, const Ball& ball);   // Also removes that bullet
 }

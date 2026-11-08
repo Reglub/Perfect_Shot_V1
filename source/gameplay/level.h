@@ -5,10 +5,10 @@
 #include "obstacle.h"
 #include "turret.h"
 
-class Puck;
+class Ball;
 
-// One level's layout: where the puck starts, the start zone, the hole,
-// and everything placed in between. The puck and shot are owned by gameplay,
+// One level's layout: where the ball starts, the start zone, the hole,
+// and everything placed in between. The ball and shot are owned by gameplay,
 // not the level, since they change every attempt.
 class Level
 {
@@ -18,12 +18,12 @@ public:
     void AddObstacle(const Obstacle& obstacle) { m_obstacles.push_back(obstacle); }
     void AddTurret(const Turret& turret) { m_turrets.push_back(turret); }
 
-    void UpdateTurrets(const Puck& puck);   // Turrets aim at the puck
+    void UpdateTurrets(const Ball& ball);   // Turrets aim at the ball
     void Draw() const;
 
     // Rule checks (from shapes_collision_area: yes/no overlap tests)
-    bool IsTouchingHole(const Puck& puck) const;     // Win
-    bool IsInStartZone(const Puck& puck) const;      // Used for "came back to start" rule
+    bool IsTouchingHole(const Ball& ball) const;     // Win
+    bool IsInStartZone(const Ball& ball) const;      // Used for "came back to start" rule
 
     Vector2 GetStartPosition() const { return m_startPosition; }
     const std::vector<Obstacle>& GetObstacles() const { return m_obstacles; }

@@ -1,5 +1,5 @@
 #include "physics.h"
-#include "gameplay/puck.h"
+#include "gameplay/ball.h"
 #include "gameplay/obstacle.h"
 #include "gameplay/bullet.h"
 
@@ -14,13 +14,13 @@ namespace Physics
     //------------------------------------------------------------------------------------
     // Detection + overlap
     //------------------------------------------------------------------------------------
-    Contact PuckVsRect(const Puck& puck, Rectangle rect)
+    Contact BallVsRect(const Ball& ball, Rectangle rect)
     {
         Contact c;
-        const Vector2 p = puck.GetPosition();
-        const float   r = puck.GetRadius();
+        const Vector2 p = ball.GetPosition();
+        const float   r = ball.GetRadius();
 
-        // Closest point on the rectangle to the puck's centre
+        // Closest point on the rectangle to the ball's centre
         const Vector2 closest = {
             Clamp(p.x, rect.x, rect.x + rect.width),
             Clamp(p.y, rect.y, rect.y + rect.height)
@@ -54,12 +54,12 @@ namespace Physics
         return c;
     }
 
-    Contact PuckVsCircle(const Puck& puck, Vector2 center, float radius)
+    Contact BallVsCircle(const Ball& ball, Vector2 center, float radius)
     {
         Contact c;
-        const Vector2 diff = Vector2Subtract(puck.GetPosition(), center);
+        const Vector2 diff = Vector2Subtract(ball.GetPosition(), center);
         const float   dist = Vector2Length(diff);
-        const float   minDist = puck.GetRadius() + radius;
+        const float   minDist = ball.GetRadius() + radius;
 
         if (dist >= minDist) return c;   // Not touching
 
@@ -70,21 +70,21 @@ namespace Physics
         return c;
     }
 
-    Contact PuckVsObstacle(const Puck& puck, const Obstacle& obstacle)
+    Contact BallVsObstacle(const Ball& ball, const Obstacle& obstacle)
     {
         switch (obstacle.GetShape())
         {
-        case Obstacle::Shape::Rectangle: return PuckVsRect(puck, obstacle.GetRect());
-        case Obstacle::Shape::Circle:    return PuckVsCircle(puck, obstacle.GetCenter(), obstacle.GetRadius());
+        case Obstacle::Shape::Rectangle: return BallVsRect(ball, obstacle.GetRect());
+        case Obstacle::Shape::Circle:    return BallVsCircle(ball, obstacle.GetCenter(), obstacle.GetRadius());
         }
         return Contact{};
     }
 
-    Contact PuckVsScreenEdges(const Puck& puck)
+    Contact BallVsScreenEdges(const Ball& ball)
     {
         Contact c;
-        const Vector2 p = puck.GetPosition();
-        const float   r = puck.GetRadius();
+        const Vector2 p = ball.GetPosition();
+        const float   r = ball.GetRadius();
         const float   w = (float)GetScreenWidth();
         const float   h = (float)GetScreenHeight();
 
@@ -103,41 +103,41 @@ namespace Physics
     //------------------------------------------------------------------------------------
     // Response
     //------------------------------------------------------------------------------------
-    void Resolve(Puck& puck, const Contact& contact)
+    void Resolve(Ball& ball, const Contact& contact)
     {
         if (!contact.hit) return;
 
         // 1. Push out of the overlap
-        puck.SetPosition(Vector2Add(puck.GetPosition(), Vector2Scale(contact.normal, contact.depth)));
+        ball.SetPosition(Vector2Add(ball.GetPosition(), Vector2Scale(contact.normal, contact.depth)));
 
         // 2. Bounce, but only if moving into the surface (otherwise it's already
         //    leaving and we'd flip it back in). Reflecting keeps the same speed.
-        const Vector2 v = puck.GetVelocity();
+        const Vector2 v = ball.GetVelocity();
         if (Vector2DotProduct(v, contact.normal) < 0.0f)
-            puck.SetVelocity(Vector2Reflect(v, contact.normal));
+            ball.SetVelocity(Vector2Reflect(v, contact.normal));
     }
 
     //------------------------------------------------------------------------------------
     // One frame
     //------------------------------------------------------------------------------------
-    void Step(Puck& puck, const std::vector<Obstacle>& obstacles, float deltaTime)
+    void Step(Ball& ball, const std::vector<Obstacle>& obstacles, float deltaTime)
     {
-        // Split the frame so the puck moves at most half its radius per sub-step
-        const float distance = Vector2Length(puck.GetVelocity()) * deltaTime;
-        const float maxMove = puck.GetRadius() * 0.5f;
+        // Split the frame so the ball moves at most half its radius per sub-step
+        const float distance = Vector2Length(ball.GetVelocity()) * deltaTime;
+        const float maxMove = ball.GetRadius() * 0.5f;
         const int   subSteps = std::max(1, (int)std::ceil(distance / maxMove));
         const float subDelta = deltaTime / subSteps;
 
         for (int i = 0; i < subSteps; i++)
         {
-            puck.Move(subDelta);
+            ball.Move(subDelta);
 
             for (const Obstacle& obstacle : obstacles)
-                Resolve(puck, PuckVsObstacle(puck, obstacle));
+                Resolve(ball, BallVsObstacle(ball, obstacle));
 
             // Two edge checks so a corner (touching two edges) is fully handled
-            Resolve(puck, PuckVsScreenEdges(puck));
-            Resolve(puck, PuckVsScreenEdges(puck));
+            Resolve(ball, BallVsScreenEdges(ball));
+            Resolve(ball, BallVsScreenEdges(ball));
         }
     }
 
@@ -165,12 +165,12 @@ namespace Physics
         }
     }
 
-    bool BulletHitsPuck(Bullets& bullets, const Puck& puck)
+    bool BulletHitsBall(Bullets& bullets, const Ball& ball)
     {
         for (Bullets::Bullet& b : bullets.GetBullets())
         {
             if (b.active && CheckCollisionCircles(b.position, bullets.GetRadius(),
-                puck.GetPosition(), puck.GetRadius()))
+                ball.GetPosition(), ball.GetRadius()))
             {
                 b.active = false;
                 return true;

@@ -5,9 +5,9 @@
 
 #include <algorithm>
 
-// m_level must come before m_puck, since the puck needs the level's start position
+// m_level must come before m_ball, since the ball needs the level's start position
 Gameplay::Gameplay()
-    : m_level(LevelList::Build(1)), m_puck(m_level.GetStartPosition())
+    : m_level(LevelList::Build(1)), m_ball(m_level.GetStartPosition())
 {
 }
 
@@ -21,16 +21,16 @@ void Gameplay::Start(int levelNumber)
     Restart();
 }
 
-// Put the puck back for another attempt, but keep the attempt count
+// Put the ball back for another attempt, but keep the attempt count
 void Gameplay::Restart()
 {
-    m_puck.Stop();
-    m_puck.SetPosition(m_level.GetStartPosition());
+    m_ball.Stop();
+    m_ball.SetPosition(m_level.GetStartPosition());
     m_state = State::Aiming;
     m_leftStartZone = false;
     m_trail.Clear();
     m_bullets.Clear();
-    m_puckDestroyed = false;
+    m_ballDestroyed = false;
     m_shot.ResetPhase();
 }
 
@@ -60,7 +60,7 @@ void Gameplay::Update()
 	// Limit deltaTime to avoid big jumps after a hitch (e.g. when the window is dragged)
     const float deltaTime = std::min(GetFrameTime(), MaxFrameTime);
 
-    m_level.UpdateTurrets(m_puck);   // Turrets aim at the puck
+    m_level.UpdateTurrets(m_ball);   // Turrets aim at the ball
     m_particles.Update(deltaTime);   // bursts keep fading in every state
 
     // bullets keep flying, and stop at walls
@@ -71,7 +71,7 @@ void Gameplay::Update()
     switch (m_state)
     {
     case State::Aiming:
-        if (m_shot.Update(m_puck))   // Fired this frame
+        if (m_shot.Update(m_ball))   // Fired this frame
         {
             m_state = State::Moving;
             m_attempts++;
@@ -82,8 +82,8 @@ void Gameplay::Update()
 
     case State::Moving:
     {
-        Physics::Step(m_puck, m_level.GetObstacles(), deltaTime);
-        m_trail.AddPoint(m_puck.GetPosition());
+        Physics::Step(m_ball, m_level.GetObstacles(), deltaTime);
+        m_trail.AddPoint(m_ball.GetPosition());
 
         // turrets fire on a fixed schedule from the moment of the shot
         m_shotTime += deltaTime;
@@ -95,31 +95,31 @@ void Gameplay::Update()
         }
 
 		// keeping track of leaving the start zone
-        const bool inStartZone = m_level.IsInStartZone(m_puck);
+        const bool inStartZone = m_level.IsInStartZone(m_ball);
         if (!inStartZone) m_leftStartZone = true;
         
-		// win condition: puck touches the hole
-        if (m_level.IsTouchingHole(m_puck)) { 
-            m_puck.Stop(); 
+		// win condition: ball touches the hole
+        if (m_level.IsTouchingHole(m_ball)) { 
+            m_ball.Stop(); 
             m_state = State::Won;
-            m_particles.Burst(m_puck.GetPosition(), 40, GOLD);
+            m_particles.Burst(m_ball.GetPosition(), 40, GOLD);
         }
 
         // coming back to start zone = lose
         else if (m_leftStartZone && inStartZone) { 
-            m_puck.Stop(); 
+            m_ball.Stop(); 
             m_state = State::Lost;
             m_lostMessage = "Back to the start.";
         }
         
 		// hit by a bullet = lose
-        else if (Physics::BulletHitsPuck(m_bullets, m_puck))
+        else if (Physics::BulletHitsBall(m_bullets, m_ball))
         {
-            m_puck.Stop();
+            m_ball.Stop();
             m_state = State::Lost;
             m_lostMessage = "Hit by the turret!";
-            m_puckDestroyed = true;
-            m_particles.Burst(m_puck.GetPosition(), 30, RED);
+            m_ballDestroyed = true;
+            m_particles.Burst(m_ball.GetPosition(), 30, RED);
         }
         break;
     }
@@ -139,8 +139,8 @@ void Gameplay::Draw() const
     m_trail.Draw();
     m_bullets.Draw();
 
-    if (m_state == State::Aiming) m_shot.Draw(m_puck);
-    if (!m_puckDestroyed) m_puck.Draw();      // puck hidden once a bullet destroys it
+    if (m_state == State::Aiming) m_shot.Draw(m_ball);
+    if (!m_ballDestroyed) m_ball.Draw();      // ball hidden once a bullet destroys it
     m_particles.Draw();
 
     // Text in the theme's colour, so it matches the menu

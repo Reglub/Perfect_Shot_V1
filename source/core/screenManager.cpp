@@ -77,6 +77,6 @@ void ScreenManager::UpdateGameplay()
 
 void ScreenManager::DrawGameplay() const
 {
-	// Draw the gameplay screen (level, puck, bullets, etc.)
+	// Draw the gameplay screen (level, ball, bullets, etc.)
     m_gameplay.Draw();
 }
