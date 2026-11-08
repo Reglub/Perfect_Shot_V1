@@ -31,6 +31,7 @@ void Gameplay::Restart()
     m_trail.Clear();
     m_bullets.Clear();
     m_puckDestroyed = false;
+    m_shot.ResetPhase();
 }
 
 bool Gameplay::BackRequested()
@@ -41,6 +42,9 @@ bool Gameplay::BackRequested()
     return requested;
 }
 
+//------------------------------------------------------------------------------------
+// Update
+//------------------------------------------------------------------------------------
 void Gameplay::Update()
 {
     if (m_input.IsPressed(Action::Restart))
@@ -67,7 +71,7 @@ void Gameplay::Update()
     switch (m_state)
     {
     case State::Aiming:
-        if (m_shot.Update(m_puck))   // Fired this frame
+        if (m_shot.Update(m_puck, m_input))   // Fired this frame
         {
             m_state = State::Moving;
             m_attempts++;
@@ -126,6 +130,9 @@ void Gameplay::Update()
     }
 }
 
+//------------------------------------------------------------------------------------
+// Draw
+//------------------------------------------------------------------------------------
 void Gameplay::Draw() const
 {
     m_level.Draw();
@@ -139,12 +146,18 @@ void Gameplay::Draw() const
     // Text in the theme's colour, so it matches the menu
     const Color text = Theme::TextColor();
     DrawText(TextFormat("Level %i     Attempts: %i", m_levelNumber, m_attempts), 20, 20, 30, text);
-    DrawText(TextFormat("Angle: %.1f     Power: %i%%", m_shot.GetAngleDegrees(),
-        (int)(m_shot.GetPower() * 100.0f)), 20, 60, 24, text);
+    DrawText(TextFormat("Angle: %.1f     Spin: %+.2f     Power: %i%%", m_shot.GetAngleDegrees(),
+        m_shot.GetSpin(), (int)(m_shot.GetPower() * 100.0f)), 20, 60, 24, text);
 
-	// Instructions at the bottom of the screen, in a smaller font
-    DrawText("Drag back from the puck to aim, scroll for power, release to shoot.   R: restart   Backspace: menu",
-        20, GetScreenHeight() - 40, 20, text);
+    // Instructions at the bottom of the screen, in a smaller font
+    const char* help = "";
+    switch (m_shot.GetPhase())
+    {
+    case Shot::Phase::Angle: help = "1. Aim: move the mouse, click to lock  (Left/Right fine-tune)"; break;
+    case Shot::Phase::Spin:  help = "2. Strike point: move sideways, click to lock  (right-click: back)"; break;
+    case Shot::Phase::Power: help = "3. Power: drag the cue back and release  (Up/Down + Space also work)"; break;
+    }
+    DrawText(TextFormat("%s     R: restart   Backspace: menu", help), 20, GetScreenHeight() - 40, 20, text);
 
     if (m_state == State::Won)  DrawText("Perfect shot!  Press R to play again", 560, 420, 40, Theme::AccentColor());
     if (m_state == State::Lost) DrawText("Back to the start.  Press R to retry", 560, 420, 40, Theme::AccentColor());
