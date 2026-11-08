@@ -143,12 +143,12 @@ void Shot::Draw(const Puck& puck) const
     // Aim line: dashed, from the puck's edge forward
     const Vector2 start = Vector2Add(center, Vector2Scale(m_direction, r + 4.0f));
     const Vector2 end = Vector2Add(center, Vector2Scale(m_direction, r + AimLineLength));
-    DrawLineDashed(start, end, 10, 8, Fade(DARKGRAY, m_phase == Phase::Angle ? 1.0f : 0.5f));
+    DrawLineDashed(start, end, 10, 8, Fade(puck.GetColor(), m_phase == Phase::Angle ? 1.0f : 0.5f));
 
     // Power ring around the puck in phase 3, filling clockwise from the top
     // (from shapes_ring_drawing)
     if (m_phase == Phase::Power)
-        DrawRing(center, r + 6.0f, r + 10.0f, -90.0f, -90.0f + 360.0f * m_power, 36, Fade(MAROON, 0.6f));
+        DrawRing(center, r + 6.0f, r + 10.0f, -90.0f, -90.0f + 360.0f * m_power, 36, Fade(puck.GetColor(), 0.6f));
 
     // The cue: centred in phase 1, slid sideways from phase 2, pulled back by power in phase 3
     const float side = (m_phase == Phase::Angle) ? 0.0f : SideOffset(puck);

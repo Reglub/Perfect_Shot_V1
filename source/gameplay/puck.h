@@ -20,6 +20,7 @@ public:
     Vector2 GetPosition() const { return m_position; }
     Vector2 GetVelocity() const { return m_velocity; }
     float   GetRadius() const { return m_radius; }
+	Color   GetColor() const { return m_color; }
 
 private:
     Vector2 m_position;
