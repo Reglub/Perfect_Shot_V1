@@ -71,7 +71,7 @@ void Gameplay::Update()
     switch (m_state)
     {
     case State::Aiming:
-        if (m_shot.Update(m_puck, m_input))   // Fired this frame
+        if (m_shot.Update(m_puck))   // Fired this frame
         {
             m_state = State::Moving;
             m_attempts++;
@@ -153,9 +153,9 @@ void Gameplay::Draw() const
     const char* help = "";
     switch (m_shot.GetPhase())
     {
-    case Shot::Phase::Angle: help = "1. Aim: move the mouse, click to lock  (Left/Right fine-tune)"; break;
+    case Shot::Phase::Angle: help = "1. Aim: move the mouse, click to lock"; break;
     case Shot::Phase::Spin:  help = "2. Strike point: move sideways, click to lock  (right-click: back)"; break;
-    case Shot::Phase::Power: help = "3. Power: drag the cue back and release  (Up/Down + Space also work)"; break;
+    case Shot::Phase::Power: help = "3. Power: drag the cue back and release (right-click: back)"; break;
     }
     DrawText(TextFormat("%s     R: restart   Backspace: menu", help), 20, GetScreenHeight() - 40, 20, text);
 
