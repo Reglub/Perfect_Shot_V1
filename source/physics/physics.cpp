@@ -141,7 +141,7 @@ namespace Physics
     //------------------------------------------------------------------------------------
     // One step
     //------------------------------------------------------------------------------------
-    void Step(Ball& ball, const std::vector<Obstacle>& obstacles, float deltaTime)
+    void Step(Ball& ball, const Level& level, float deltaTime)
     {
         // Split the frame so the ball moves at most half its radius per sub-step
         const float distance = Vector2Length(ball.GetVelocity()) * deltaTime;
