@@ -204,6 +204,9 @@ void Shot::Draw(const Ball& ball) const
     const Vector2 center = ball.GetPosition();
     const float   r = ball.GetRadius();
 
+    // Phase 2: the enlarged ball picture, drawn first so the aim line stays on top of it
+    if (m_phase == Phase::Spin) DrawStrikePopup(ball);
+
     // Aim line: dashed, from the ball's edge forward
     const Vector2 start = Vector2Add(center, Vector2Scale(m_direction, r + 4.0f));
     const Vector2 end = Vector2Add(center, Vector2Scale(m_direction, r + AimLineLength));
