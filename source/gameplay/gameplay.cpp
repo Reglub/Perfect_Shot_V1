@@ -145,16 +145,18 @@ void Gameplay::Draw() const
 
     // Text in the theme's colour, so it matches the menu
     const Color text = Theme::TextColor();
+    const Vector2 strike = m_shot.GetStrikePoint();
     DrawText(TextFormat("Level %i     Attempts: %i", m_levelNumber, m_attempts), 20, 20, 30, text);
-    DrawText(TextFormat("Angle: %.1f     Spin: %+.2f     Power: %i%%", m_shot.GetAngleDegrees(),
-        m_shot.GetSpin(), (int)(m_shot.GetPower() * 100.0f)), 20, 60, 24, text);
+    DrawText(TextFormat("Angle: %.1f     Strike: %+.2f, %+.2f     Power: %i%%",
+        m_shot.GetAngleDegrees(), strike.x, strike.y, (int)(m_shot.GetPower() * 100.0f)),
+        20, 60, 24, text);
 
     // Instructions at the bottom of the screen, in a smaller font
     const char* help = "";
     switch (m_shot.GetPhase())
     {
     case Shot::Phase::Angle: help = "1. Aim: move the mouse, click to lock"; break;
-    case Shot::Phase::Spin:  help = "2. Strike point: move sideways, click to lock  (right-click: back)"; break;
+    case Shot::Phase::Spin:  help = "2. Strike point: move over the ball picture, click to lock  (right-click: back)"; break;
     case Shot::Phase::Power: help = "3. Power: drag the cue back and release (right-click: back)"; break;
     }
     DrawText(TextFormat("%s     R: restart   Backspace: menu", help), 20, GetScreenHeight() - 40, 20, text);

@@ -32,6 +32,7 @@ Shot::Shot(float maxSpeed)
 //------------------------------------------------------------------------------------
 // Update: one phase at a time
 //------------------------------------------------------------------------------------
+
 bool Shot::Update(Ball& ball)
 {
     // Can't aim while the ball is still moving
@@ -72,18 +73,16 @@ void Shot::UpdateAngle(const Ball& ball)
 // Phase 2: slide the cue sideways to choose the strike point
 void Shot::UpdateSpin(const Ball& ball)
 {
-    // "Right" when looking along the shot (screen y points down)
-    const Vector2 side = { -m_direction.y, m_direction.x };
+    // Mouse position relative to the picture's centre, scaled so the furthest allowed
+    // strike point (80% of the radius) is 1. The picture is the ball seen from behind
+    // the cue: right on the picture = the shot's right, up on the picture = a high hit.
+    const Vector2 toMouse = Vector2Subtract(GetMousePosition(), PopupCenter(ball));
+    const float   usable = PopupRadius * MaxSpinOffset;
 
-    // How far the mouse is to the side of the aim line: the dot product measures the
-    // mouse's distance along 'side' and ignores how far forward or back it is
-    if (Vector2Length(GetMouseDelta()) > 0.0f)
-    {
-        const Vector2 toMouse = Vector2Subtract(GetMousePosition(), ball.GetPosition());
-        const float   sideways = Vector2DotProduct(toMouse, side);
-        SetSpin(sideways / (ball.GetRadius() * MaxSpinOffset));   // Furthest strike point = 1
-    }
+    // Screen y points down, but "up" on the picture means a high hit, so flip y
+    SetStrikePoint(Vector2{ toMouse.x / usable, -toMouse.y / usable });
 
+    // Click locks the strike point (anywhere: the dot stays inside the allowed circle)
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
         m_phase = Phase::Power;
 }
@@ -138,9 +137,14 @@ void Shot::SetAngleDegrees(float degrees)
     m_direction = Vector2{ cosf(radians), -sinf(radians) };   // Screen y points down
 }
 
-void Shot::SetSpin(float spin)
+void Shot::SetStrikePoint(Vector2 strike)
 {
-    m_spin = Clamp(spin, -1.0f, 1.0f);
+    // Keep it inside the unit circle: if it's further than 1 from the centre,
+    // shrink it back onto the edge in the same direction
+    if (Vector2Length(strike) > 1.0f) strike = Vector2Normalize(strike);
+
+    // "+ 0.0f" turns -0 into 0, so the HUD never shows "-0.00"
+    m_strike = Vector2{ strike.x + 0.0f, strike.y + 0.0f };
 }
 
 void Shot::SetPower(float power)
@@ -153,9 +157,48 @@ float Shot::SideOffset(const Ball& ball) const
     return m_spin * ball.GetRadius() * MaxSpinOffset;
 }
 
+Vector2 Shot::PopupCenter(const Ball& ball) const
+{
+    const Vector2 b = ball.GetPosition();
+
+    // Ball in the left half of the screen -> picture to its right, and vice versa,
+    // so the picture always sits toward the middle where there's room
+    const float side = (b.x < GetScreenWidth() / 2.0f) ? 1.0f : -1.0f;
+    const float distance = ball.GetRadius() + PopupGap + PopupRadius;   // Centre to centre
+
+    // Level with the ball, then nudged to stay fully on screen
+    const float edge = PopupRadius + PopupMargin;
+    return Vector2{
+        Clamp(b.x + side * distance, edge, GetScreenWidth() - edge),
+        Clamp(b.y,                   edge, GetScreenHeight() - edge)
+    };
+}
+
 //------------------------------------------------------------------------------------
 // Draw
 //------------------------------------------------------------------------------------
+
+void Shot::DrawStrikePopup(const Ball& ball) const
+{
+    const Vector2 c = PopupCenter(ball);
+    const float   usable = PopupRadius * MaxSpinOffset;
+
+    // The enlarged ball, see-through so the level shows behind it
+    DrawCircleV(c, PopupRadius, Fade(ball.GetColor(), PopupOpacity * 0.6f));
+    DrawCircleLinesV(c, PopupRadius, Fade(RAYWHITE, PopupOpacity));
+
+    // Faint crosshair through the centre, and the limit of where the cue can strike
+    DrawLineV(Vector2{ c.x - PopupRadius, c.y }, Vector2{ c.x + PopupRadius, c.y }, Fade(RAYWHITE, 0.35f));
+    DrawLineV(Vector2{ c.x, c.y - PopupRadius }, Vector2{ c.x, c.y + PopupRadius }, Fade(RAYWHITE, 0.35f));
+    DrawCircleLinesV(c, usable, Fade(RAYWHITE, 0.25f));
+
+    // The strike dot (blue like the chalked cue tip). y flips back: a high hit is drawn up.
+    const Vector2 dot = { c.x + m_strike.x * usable, c.y - m_strike.y * usable };
+    DrawCircleV(dot, 7.0f, SKYBLUE);
+    DrawCircleLinesV(dot, 7.0f, DARKBLUE);
+}
+
+
 void Shot::Draw(const Ball& ball) const
 {
     const Vector2 center = ball.GetPosition();
