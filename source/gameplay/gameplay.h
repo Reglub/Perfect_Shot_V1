@@ -29,6 +29,7 @@ private:
     enum class State { Aiming, Moving, Won, Lost };
 
     void Restart();                // Put the ball back for another attempt
+    void SimulateStep(float dt);   // one fixed step of a moving ball (physics, turrets, rules)
 
     int   m_levelNumber = 1;
     Level m_level;                 // Must come before m_ball (the ball starts at the level's start)
@@ -50,6 +51,12 @@ private:
     float m_nextFire = 0.0f;                    // when turrets fire next
 
     static constexpr float MaxFrameTime = 0.05f;   // Avoid big jumps after a hitch
+
+    // fixed timestep. The physics always advances in steps of exactly 1/60 s,
+    // however long each frame takes, so the same shot always plays out exactly the same.
+    // m_accumulator holds frame time that hasn't been simulated yet.
+    static constexpr float FixedStep = 1.0f / 60.0f;
+    float m_accumulator = 0.0f;
 
     // turret timing, counted from the moment of the shot, so the same shot
     // always plays out the same way (these values were used to test level 1)

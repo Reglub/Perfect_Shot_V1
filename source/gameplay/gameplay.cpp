@@ -3,6 +3,7 @@
 #include "physics/physics.h"
 #include "ui/theme.h"
 
+#include "raymath.h"
 #include <algorithm>
 
 // m_level must come before m_ball, since the ball needs the level's start position
@@ -62,11 +63,15 @@ void Gameplay::Update()
     m_level.UpdateTurrets(m_ball);   // Turrets aim at the ball
     m_particles.Update(deltaTime);   // bursts keep fading in every state
 
-    // bullets keep flying, and stop at walls
-    m_bullets.Update(deltaTime);
-    Physics::StopBulletsAtObstacles(m_bullets, m_level.GetObstacles());
-
-	// game loop machine: Aiming -> Moving -> Won/Lost
+    // while the ball moves, bullets are part of the fixed-step simulation (SimulateStep).
+    // Otherwise they just finish flying (and stop at walls), using the normal frame time.
+    if (m_state != State::Moving)
+    {
+        m_bullets.Update(deltaTime);
+        Physics::StopBulletsAtObstacles(m_bullets, m_level.GetObstacles());
+    }
+	
+    // game loop machine: Aiming -> Moving -> Won/Lost
     switch (m_state)
     {
     case State::Aiming:
@@ -76,45 +81,74 @@ void Gameplay::Update()
             m_attempts++;
             m_shotTime = 0.0f;
             m_nextFire = FirstShotDelay;
+            m_accumulator = 0.0f;
+            m_trail.Clear();
         }
         break;
 
     case State::Moving:
     {
-        Physics::Step(m_ball, m_level.GetObstacles(), deltaTime);
-        m_trail.AddPoint(m_ball.GetPosition());
-
-        // turrets fire on a fixed schedule from the moment of the shot
-        m_shotTime += deltaTime;
-        if (m_shotTime >= m_nextFire)
+        // timestep, leftovers (m_accumulator) from last frame are added to next frame
+        m_accumulator += deltaTime;
+        while (m_accumulator >= FixedStep && m_state == State::Moving)
         {
-            for (const Turret& turret : m_level.GetTurrets())
-                m_bullets.Fire(turret.GetBarrelTip(), turret.GetAngle());
-            m_nextFire += FireInterval;
-        }
-        
-		// win condition: ball touches the hole
-        if (m_level.IsTouchingHole(m_ball)) { 
-            m_ball.Stop(); 
-            m_state = State::Won;
-            m_particles.Burst(m_ball.GetPosition(), 40, GOLD);
-        }
-        
-		// hit by a bullet = lose
-        else if (Physics::BulletHitsBall(m_bullets, m_ball))
-        {
-            m_ball.Stop();
-            m_state = State::Lost;
-            m_lostMessage = "Hit by the turret!";
-            m_ballDestroyed = true;
-            m_particles.Burst(m_ball.GetPosition(), 30, RED);
+            SimulateStep(FixedStep);
+            m_accumulator -= FixedStep;
         }
         break;
+        
     }
 	// won and loss states are currently just waiting for the player to restart or go back to the menu
     case State::Won:
     case State::Lost:
         break;
+    }
+}
+
+//------------------------------------------------------------------------------------
+// One fixed step of a moving ball
+//------------------------------------------------------------------------------------
+void Gameplay::SimulateStep(float dt)
+{
+    Physics::Step(m_ball, m_level, dt);   // physics now uses the level (friction, bounds)
+    m_trail.AddPoint(m_ball.GetPosition());
+
+    // turrets fire on a fixed schedule from the moment of the shot
+    m_shotTime += dt;
+    if (m_shotTime >= m_nextFire)
+    {
+        for (const Turret& turret : m_level.GetTurrets())
+            m_bullets.Fire(turret.GetBarrelTip(), turret.GetAngle());
+        m_nextFire += FireInterval;
+    }
+
+    // bullets fly in the same fixed steps as the ball, so hits are the same every time
+    m_bullets.Update(dt);
+    Physics::StopBulletsAtObstacles(m_bullets, m_level.GetObstacles());
+
+    // win condition: ball touches the hole
+    if (m_level.IsTouchingHole(m_ball))
+    {
+        m_ball.Stop();
+        m_state = State::Won;
+        m_particles.Burst(m_ball.GetPosition(), 40, GOLD);
+    }
+
+    // hit by a bullet = lose
+    else if (Physics::BulletHitsBall(m_bullets, m_ball))
+    {
+        m_ball.Stop();
+        m_state = State::Lost;
+        m_lostMessage = "Hit by the turret!";
+        m_ballDestroyed = true;
+        m_particles.Burst(m_ball.GetPosition(), 30, RED);
+    }
+
+    // friction stopped the ball -> aim again from where it rests
+    else if (Vector2Length(m_ball.GetVelocity()) == 0.0f)
+    {
+        m_state = State::Aiming;
+        m_shot.ResetPhase();
     }
 }
 

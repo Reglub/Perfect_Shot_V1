@@ -2,6 +2,8 @@
 #include "gameplay/ball.h"
 #include "gameplay/obstacle.h"
 #include "gameplay/bullet.h"
+#include "gameplay/level.h"
+#include "gameplay/surface.h" 
 
 #include "raymath.h"   // Vector2 maths that ships with raylib
 
@@ -80,23 +82,26 @@ namespace Physics
         return Contact{};
     }
 
-    Contact BallVsScreenEdges(const Ball& ball)
+    // levels can be bigger than the window
+    Contact BallVsBounds(const Ball& ball, Rectangle bounds)
     {
         Contact c;
         const Vector2 p = ball.GetPosition();
         const float   r = ball.GetRadius();
-        const float   w = (float)GetScreenWidth();
-        const float   h = (float)GetScreenHeight();
+        const float   left = bounds.x;
+        const float   top = bounds.y;
+        const float   right = bounds.x + bounds.width;
+        const float   bottom = bounds.y + bounds.height;
 
         // Report the deepest edge overlap (corners get handled over two checks)
         auto consider = [&](float depth, Vector2 normal)
             {
                 if (depth > 0.0f && depth > c.depth) { c.hit = true; c.depth = depth; c.normal = normal; }
             };
-        consider(r - p.x, Vector2{ 1,  0 });   // Left edge
-        consider(p.x + r - w, Vector2{ -1,  0 });   // Right edge
-        consider(r - p.y, Vector2{ 0,  1 });   // Top edge
-        consider(p.y + r - h, Vector2{ 0, -1 });   // Bottom edge
+        consider(left + r - p.x, Vector2{ 1,  0 });   // Left edge
+        consider(p.x + r - right, Vector2{ -1,  0 });   // Right edge
+        consider(top + r - p.y, Vector2{ 0,  1 });   // Top edge
+        consider(p.y + r - bottom, Vector2{ 0, -1 });   // Bottom edge
         return c;
     }
 
@@ -118,7 +123,23 @@ namespace Physics
     }
 
     //------------------------------------------------------------------------------------
-    // One frame
+    // Friction
+    //------------------------------------------------------------------------------------
+    void ApplyFriction(Ball& ball, float friction, float deltaTime)
+    {
+        const Vector2 v = ball.GetVelocity();
+        const float   speed = Vector2Length(v);
+        const float   loss = friction * deltaTime;   // Speed lost during this step
+
+        // Losing more speed than it has = the ball stops (instead of going backwards)
+        if (speed <= loss) { ball.Stop(); return; }
+
+        // Same direction, less speed: scale the velocity down by (new speed / old speed)
+        ball.SetVelocity(Vector2Scale(v, (speed - loss) / speed));
+    }
+
+    //------------------------------------------------------------------------------------
+    // One step
     //------------------------------------------------------------------------------------
     void Step(Ball& ball, const std::vector<Obstacle>& obstacles, float deltaTime)
     {
@@ -132,12 +153,17 @@ namespace Physics
         {
             ball.Move(subDelta);
 
-            for (const Obstacle& obstacle : obstacles)
+            // slow down by the friction of whatever surface the ball's centre is on
+            const Surface under = level.SurfaceAt(ball.GetPosition());
+            ApplyFriction(ball, GetSurfaceInfo(under).friction, subDelta);
+
+            for (const Obstacle& obstacle : level.GetObstacles())   // from the level
                 Resolve(ball, BallVsObstacle(ball, obstacle));
 
             // Two edge checks so a corner (touching two edges) is fully handled
-            Resolve(ball, BallVsScreenEdges(ball));
-            Resolve(ball, BallVsScreenEdges(ball));
+            const Rectangle bounds = level.GetBounds();
+            Resolve(ball, BallVsBounds(ball, bounds));
+            Resolve(ball, BallVsBounds(ball, bounds));
         }
     }
 

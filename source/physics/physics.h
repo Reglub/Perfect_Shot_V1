@@ -3,12 +3,15 @@
 #include <vector>
 #include "raylib.h"
 
+// forward declarations for faster build times (these classes are used in function parameters, but not needed for the header)
 class Ball;
 class Obstacle;
 class Bullets;
+class Level;
 
-// All collision detection, overlap and response for the game.
-// Rules (from the design): no friction, perfectly bouncy walls -> no speed is ever lost.
+// All collision detection, overlap and response for the game, plus surface friction.
+// Walls are perfectly bouncy (no speed lost on a bounce); the SURFACE slows the ball
+// as it rolls, by that surface's friction (see surface.h).
 namespace Physics
 {
     // Result of a detection check.
@@ -23,15 +26,21 @@ namespace Physics
     Contact BallVsRect(const Ball& ball, Rectangle rect);
     Contact BallVsCircle(const Ball& ball, Vector2 center, float radius);
     Contact BallVsObstacle(const Ball& ball, const Obstacle& obstacle);
-    Contact BallVsScreenEdges(const Ball& ball);
+    
+    // level edge
+    Contact BallVsBounds(const Ball& ball, Rectangle bounds);
 
     // Response: push the ball out of the overlap and reflect its velocity
     void Resolve(Ball& ball, const Contact& contact);
 
-    // One frame: move the ball and bounce it off obstacles and screen edges.
-    // Movement is split into small sub-steps so a fast ball can't skip
-    // through a thin wall between frames.
-    void Step(Ball& ball, const std::vector<Obstacle>& obstacles, float deltaTime);
+    // slow the ball by 'friction' (pixels/second per second) for 'deltaTime' seconds.
+    // The ball keeps its direction; when its speed would drop below zero it stops.
+    void ApplyFriction(Ball& ball, float friction, float deltaTime);
+    
+    // One step: move the ball, apply the friction of the surface under it, and bounce it
+    // off obstacles and the level's edges. Movement is split into small sub-steps so a
+    // fast ball can't skip through a thin wall.
+    void Step(Ball& ball, const Level& level, float deltaTime);
 
     // bullets. Walls and bumpers stop them, and a bullet touching the ball destroys it.
     void StopBulletsAtObstacles(Bullets& bullets, const std::vector<Obstacle>& obstacles);

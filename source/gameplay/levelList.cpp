@@ -11,7 +11,7 @@ namespace
     Level BuildLevel1()
     {
         Level level(Vector2{ 180, 730 },        // Tee
-        Vector2{ 1450, 160 }, 30.0f),       // Hole
+        Vector2{ 1450, 160 }, 30.0f,       // Hole
         Vector2{ 1600, 900 },           // Level size
         Surface::Felt);                 // Default surface
 
