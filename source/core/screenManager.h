@@ -17,7 +17,7 @@ class ScreenManager
 {
 public:
 	// Non-const so the progress buttons can reset scores
-	explicit ScreenManager(HighScores& scores) : m_highScores(scores), m_mainMenu(scores) {}
+	explicit ScreenManager(HighScores& scores) : m_highScores(scores), m_mainMenu(scores), m_gameplay(scores) {}
 
 	// public pair of update/draw methods that are used by game to call the private ones for the current screen
     void Update();

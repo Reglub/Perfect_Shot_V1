@@ -8,28 +8,36 @@
 #include "effects/particles.h"
 #include "core/input.h"
 
-// Plays one level: aim, shoot, and the win/lose rules.
-//   Win:  the ball touches the hole.
-//   Lose: the ball leaves the start zone and comes back into it,
-//         or a turret's bullet hits it.
-//   R:    restart the attempt at any time.
+// forward declaration for faster build
+class Highscores;
+
+// Plays one level of Pool Golf: aim, shoot, and the rules.
+//   Stroke:  every shot counts one stroke (the score: fewer is better).
+//   Stop:    friction stops the ball -> aim again from where it rests.
+//   Hit:     a turret's bullet hits the ball -> +1 penalty stroke, and the ball goes back
+//            to where that shot was taken (like a water hazard in golf).
+//   Win:     the ball touches the hole -> the strokes are saved as the level's best (if better).
+//   R:       restart the level from stroke 0.
 // ScreenManager owns one of these and calls Start() when a level is picked.
 class Gameplay
 {
 public:
-    Gameplay();
+    explicit Gameplay(HighScores& scores);   // needs the scores to save a win
 
-    void Start(int levelNumber);   // Load a level and reset attempts
+    void Start(int levelNumber);   // Load a level and reset strokes
     void Update();
     void Draw() const;
 
     bool BackRequested();          // True once after the player asks to go back to the menu
 
 private:
-    enum class State { Aiming, Moving, Won, Lost };
+    enum class State { Aiming, Moving, Won};
 
-    void Restart();                // Put the ball back for another attempt
+    void PlaceBall(Vector2 position);   // put the ball down, stopped, ready to aim
+
     void SimulateStep(float dt);   // one fixed step of a moving ball (physics, turrets, rules)
+
+    HighScores& m_scores;          // shared with the menu (owned by Game)
 
     int   m_levelNumber = 1;
     Level m_level;                 // Must come before m_ball (the ball starts at the level's start)
@@ -42,10 +50,16 @@ private:
     Bullets   m_bullets{ BulletSpeed };         // turret bullets
 
     State m_state = State::Aiming;
-    int   m_attempts = 0;
+    int   m_strokes = 0;
     bool  m_backRequested = false;
-    const char* m_lostMessage = "";             // why the attempt ended
-    bool  m_ballDestroyed = false;              // hit by a bullet
+
+    Vector2 m_shotStart = { 0, 0 };             // where the current shot was taken (for the penalty)
+    bool  m_newBest = false;                    // the win beat the saved best
+
+    // a short message on screen (e.g. after a penalty), shown for MessageTime seconds
+    const char* m_message = "";
+    float m_messageTimer = 0.0f;
+    static constexpr float MessageTime = 2.0f;
 
     float m_shotTime = 0.0f;                    // seconds since the shot
     float m_nextFire = 0.0f;                    // when turrets fire next

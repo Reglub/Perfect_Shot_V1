@@ -2,35 +2,38 @@
 #include "levelList.h"
 #include "physics/physics.h"
 #include "ui/theme.h"
+#include "ui/highScore.h"
 
 #include "raymath.h"
 #include <algorithm>
 
 // m_level must come before m_ball, since the ball needs the level's start position
-Gameplay::Gameplay()
-    : m_level(LevelList::Build(1)), m_ball(m_level.GetTeePosition())
+Gameplay::Gameplay(Highscores& scores)
+    : m_scores(scores), m_level(LevelList::Build(1)), m_ball(m_level.GetTeePosition())
 {
 }
 
-// Start a new level and reset the attempt count
+// Start a new level and reset the stroke count
 void Gameplay::Start(int levelNumber)
 {
     m_levelNumber = levelNumber;
     m_level = LevelList::Build(levelNumber);
-    m_attempts = 0;
+    m_strokes = 0;
+    m_newBest = false;
+    m_message = "";
+    m_messageTimer = 0.0f;
     m_particles.Clear();
-    Restart();
+    m_bullets.Clear();
+    PlaceBall(m_level.GetTeePosition());
 }
 
-// Put the ball back for another attempt, but keep the attempt count
-void Gameplay::Restart()
+// start a new shot
+void Gameplay::PlaceBall(Vector2 position)
 {
     m_ball.Stop();
-    m_ball.SetPosition(m_level.GetTeePosition());
+    m_ball.SetPosition(position);
     m_state = State::Aiming;
     m_trail.Clear();
-    m_bullets.Clear();
-    m_ballDestroyed = false;
     m_shot.ResetPhase();
 }
 
@@ -47,10 +50,10 @@ bool Gameplay::BackRequested()
 //------------------------------------------------------------------------------------
 void Gameplay::Update()
 {
+    // restart at stroke 0
     if (m_input.IsPressed(Action::Restart))
     {
-        if (m_state == State::Won) Start(m_levelNumber);   // Play again: attempts back to 0
-        else Restart();                                    // Another attempt: attempts keep counting
+        Start(m_levelNumber);
         return;
     }
 
@@ -62,6 +65,8 @@ void Gameplay::Update()
 
     m_level.UpdateTurrets(m_ball);   // Turrets aim at the ball
     m_particles.Update(deltaTime);   // bursts keep fading in every state
+
+    if (m_messageTimer > 0.0f) m_messageTimer -= deltaTime;   // count down the message
 
     // while the ball moves, bullets are part of the fixed-step simulation (SimulateStep).
     // Otherwise they just finish flying (and stop at walls), using the normal frame time.
@@ -78,7 +83,8 @@ void Gameplay::Update()
         if (m_shot.Update(m_ball))   // Fired this frame
         {
             m_state = State::Moving;
-            m_attempts++;
+            m_strokes++;
+            m_shotStart = m_ball.GetPosition();
             m_shotTime = 0.0f;
             m_nextFire = FirstShotDelay;
             m_accumulator = 0.0f;
@@ -98,9 +104,8 @@ void Gameplay::Update()
         break;
         
     }
-	// won and loss states are currently just waiting for the player to restart or go back to the menu
+	// won just waiting for the player to restart or go back to the menu
     case State::Won:
-    case State::Lost:
         break;
     }
 }
@@ -132,16 +137,21 @@ void Gameplay::SimulateStep(float dt)
         m_ball.Stop();
         m_state = State::Won;
         m_particles.Burst(m_ball.GetPosition(), 40, GOLD);
+
+       // save the strokes. Submit returns true if it beat the saved best
+       // (it also unlocks the next level in the menu).
+        m_newBest = m_scores.Submit(m_levelNumber, m_strokes)
     }
 
-    // hit by a bullet = lose
+    // hit by a bullet = +1 penalty stroke, back to where this shot was taken
     else if (Physics::BulletHitsBall(m_bullets, m_ball))
     {
-        m_ball.Stop();
-        m_state = State::Lost;
-        m_lostMessage = "Hit by the turret!";
-        m_ballDestroyed = true;
-        m_particles.Burst(m_ball.GetPosition(), 30, RED);
+        m_particles.Burst(m_ball.GetPosition(), 30, RED);   // Burst where it was hit
+        m_strokes++;
+        m_bullets.Clear();
+        PlaceBall(m_shotStart);
+        m_message = "Hit by the turret!  +1 stroke";
+        m_messageTimer = MessageTime;
     }
 
     // friction stopped the ball -> aim again from where it rests
@@ -162,13 +172,15 @@ void Gameplay::Draw() const
     m_bullets.Draw();
 
     if (m_state == State::Aiming) m_shot.Draw(m_ball);
-    if (!m_ballDestroyed) m_ball.Draw();      // ball hidden once a bullet destroys it
+    m_ball.Draw();
     m_particles.Draw();
 
     // Text in the theme's colour, so it matches the menu
     const Color text = Theme::TextColor();
     const Vector2 strike = m_shot.GetStrikePoint();
-    DrawText(TextFormat("Level %i     Attempts: %i", m_levelNumber, m_attempts), 20, 20, 30, text);
+    // strokes and the saved best("-" until the level has been finished)
+    const int best = m_scores.GetBest(m_levelNumber);
+    if (best > 0) DrawText(TextFormat("Level %i     Strokes: %i     Best: %i", m_levelNumber, m_strokes, best), 20, 20, 30, text);
     DrawText(TextFormat("Angle: %.1f     Strike: %+.2f, %+.2f     Power: %i%%",
         m_shot.GetAngleDegrees(), strike.x, strike.y, (int)(m_shot.GetPower() * 100.0f)),
         20, 60, 24, text);
@@ -183,6 +195,23 @@ void Gameplay::Draw() const
     }
     DrawText(TextFormat("%s     R: restart   Backspace: menu", help), 20, GetScreenHeight() - 40, 20, text);
 
-    if (m_state == State::Won)  DrawText("Perfect shot!  Press R to play again", 560, 420, 40, Theme::AccentColor());
-    if (m_state == State::Lost) DrawText("Back to the start.  Press R to retry", 560, 420, 40, Theme::AccentColor());
+    // messages centred on screen. MeasureText gives a text's width in pixels,
+    // so (screen width - text width) / 2 is where it must start to be centred.
+    auto drawCentered = [](const char* message, int y, int size, Color color)
+        {
+            DrawText(message, (GetScreenWidth() - MeasureText(message, size)) / 2, y, size, color);
+        };
+
+    if (m_state == State::Won)
+    {
+        const char* result = (m_strokes == 1) ? "Hole in one!"
+            : TextFormat("In the hole in %i strokes!", m_strokes);
+        drawCentered(result, 400, 40, Theme::AccentColor());
+        drawCentered(m_newBest ? "New best!  Press R to play again" : "Press R to play again",
+            450, 24, Theme::AccentColor());
+    }
+    else if (m_messageTimer > 0.0f)
+    {
+        drawCentered(m_message, 420, 32, Theme::AccentColor());
+    }
 }
