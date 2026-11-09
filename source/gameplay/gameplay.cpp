@@ -8,7 +8,7 @@
 #include <algorithm>
 
 // m_level must come before m_ball, since the ball needs the level's start position
-Gameplay::Gameplay(Highscores& scores)
+Gameplay::Gameplay(HighScores& scores)
     : m_scores(scores), m_level(LevelList::Build(1)), m_ball(m_level.GetTeePosition())
 {
 }

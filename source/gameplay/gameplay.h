@@ -9,7 +9,7 @@
 #include "core/input.h"
 
 // forward declaration for faster build
-class Highscores;
+class HighScores;
 
 // Plays one level of Pool Golf: aim, shoot, and the rules.
 //   Stroke:  every shot counts one stroke (the score: fewer is better).
