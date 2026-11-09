@@ -49,7 +49,6 @@ private:
     float   m_maxSpeed;
     Vector2 m_direction = { 1.0f, 0.0f };   // Unit vector the ball will travel
     Vector2 m_strike = { 0.0f, 0.0f };   // Where the cue strikes; (0, 0) = dead centre
-    float   m_spin = 0.0f;
     float   m_power = 0.5f;
 	Phase m_phase = Phase::Angle;
 

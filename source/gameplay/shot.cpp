@@ -154,7 +154,7 @@ void Shot::SetPower(float power)
 
 float Shot::SideOffset(const Ball& ball) const
 {
-    return m_spin * ball.GetRadius() * MaxSpinOffset;
+    return m_strike.x * ball.GetRadius() * MaxSpinOffset;
 }
 
 Vector2 Shot::PopupCenter(const Ball& ball) const

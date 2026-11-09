@@ -157,6 +157,7 @@
     <ClCompile Include="source\gameplay\level.cpp" />
     <ClCompile Include="source\gameplay\levelList.cpp" />
     <ClCompile Include="source\gameplay\shot.cpp" />
+    <ClCompile Include="source\gameplay\surface.cpp" />
     <ClCompile Include="source\ui\exitPrompt.cpp" />
     <ClCompile Include="source\core\game.cpp" />
     <ClCompile Include="source\ui\highScore.cpp" />
@@ -183,6 +184,7 @@
     <ClInclude Include="source\gameplay\level.h" />
     <ClInclude Include="source\gameplay\levelList.h" />
     <ClInclude Include="source\gameplay\shot.h" />
+    <ClInclude Include="source\gameplay\surface.h" />
     <ClInclude Include="source\ui\exitPrompt.h" />
     <ClInclude Include="source\core\game.h" />
     <ClInclude Include="source\ui\highScore.h" />

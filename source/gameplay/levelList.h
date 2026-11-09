@@ -1,6 +1,6 @@
 #pragma once
 
-#include "gameplay/level.h"
+#include "level.h"
 
 // Every level's layout lives here, so designing a level means editing one function.
 // Levels are numbered from 1, matching the main menu.

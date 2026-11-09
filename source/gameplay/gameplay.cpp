@@ -7,7 +7,7 @@
 
 // m_level must come before m_ball, since the ball needs the level's start position
 Gameplay::Gameplay()
-    : m_level(LevelList::Build(1)), m_ball(m_level.GetStartPosition())
+    : m_level(LevelList::Build(1)), m_ball(m_level.GetTeePosition())
 {
 }
 
@@ -25,9 +25,8 @@ void Gameplay::Start(int levelNumber)
 void Gameplay::Restart()
 {
     m_ball.Stop();
-    m_ball.SetPosition(m_level.GetStartPosition());
+    m_ball.SetPosition(m_level.GetTeePosition());
     m_state = State::Aiming;
-    m_leftStartZone = false;
     m_trail.Clear();
     m_bullets.Clear();
     m_ballDestroyed = false;
@@ -93,23 +92,12 @@ void Gameplay::Update()
                 m_bullets.Fire(turret.GetBarrelTip(), turret.GetAngle());
             m_nextFire += FireInterval;
         }
-
-		// keeping track of leaving the start zone
-        const bool inStartZone = m_level.IsInStartZone(m_ball);
-        if (!inStartZone) m_leftStartZone = true;
         
 		// win condition: ball touches the hole
         if (m_level.IsTouchingHole(m_ball)) { 
             m_ball.Stop(); 
             m_state = State::Won;
             m_particles.Burst(m_ball.GetPosition(), 40, GOLD);
-        }
-
-        // coming back to start zone = lose
-        else if (m_leftStartZone && inStartZone) { 
-            m_ball.Stop(); 
-            m_state = State::Lost;
-            m_lostMessage = "Back to the start.";
         }
         
 		// hit by a bullet = lose

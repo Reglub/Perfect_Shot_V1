@@ -41,7 +41,6 @@ private:
     Bullets   m_bullets{ BulletSpeed };         // turret bullets
 
     State m_state = State::Aiming;
-    bool  m_leftStartZone = false; // Needed for the "came back to start" rule
     int   m_attempts = 0;
     bool  m_backRequested = false;
     const char* m_lostMessage = "";             // why the attempt ended
