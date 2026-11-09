@@ -66,6 +66,10 @@ void Gameplay::Update()
     m_level.UpdateTurrets(m_ball);   // Turrets aim at the ball
     m_particles.Update(deltaTime);   // bursts keep fading in every state
 
+    // Let the trail catch up to a resting ball, so it shrinks away instead of freezing.
+    // Each new point at the ball's position pushes the oldest point off the end.
+    if (m_state != State::Moving) m_trail.AddPoint(m_ball.GetPosition());
+
     if (m_messageTimer > 0.0f) m_messageTimer -= deltaTime;   // count down the message
 
     // while the ball moves, bullets are part of the fixed-step simulation (SimulateStep).
@@ -140,7 +144,7 @@ void Gameplay::SimulateStep(float dt)
 
        // save the strokes. Submit returns true if it beat the saved best
        // (it also unlocks the next level in the menu).
-        m_newBest = m_scores.Submit(m_levelNumber, m_strokes)
+        m_newBest = m_scores.Submit(m_levelNumber, m_strokes);
     }
 
     // hit by a bullet = +1 penalty stroke, back to where this shot was taken
