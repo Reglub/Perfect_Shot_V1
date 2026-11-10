@@ -3,7 +3,7 @@
 #include <vector>
 #include "raylib.h"
 
-// a fading "comet tail" behind the puck
+// a fading "comet tail" behind the ball
 // based on raylib's shapes_mouse_trail example
 // call AddPoint() once per frame with the current position, then Draw()
 

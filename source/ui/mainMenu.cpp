@@ -4,9 +4,10 @@
 #include "external/raygui.h"
 #include <algorithm>
 
+// unnamed namespace means it is private for this file only - helper functions and constants
 namespace
 {
-
+	// constants for the main menu: total number of levels and how many fit on a page
     const int kLevelCount = 18;
     const int kLevelsPerPage = 6;
 
@@ -19,11 +20,10 @@ namespace
     }
 }
 
-MainMenu::MainMenu(const HighScores& scores)
-    : m_scores(scores)
-{
-}
+// MainMenu class: handles the main menu screen, including drawing and button clicks
+MainMenu::MainMenu(const HighScores& scores) : m_scores(scores){}
 
+// Update the menu and check if the player clicked a button
 MenuAction MainMenu::Update()
 {
     // Load a new style when the difficulty tab or dark mode switch changed
@@ -34,8 +34,7 @@ MenuAction MainMenu::Update()
         m_appliedDarkMode = m_darkMode;
     }
 
-	// Counts the click only once by storing the action in a variable,
-    // and clearing it after returning
+	// Counts the click only once by storing the action in a variable, and clearing it after returning
     MenuAction action = m_pending;
     m_pending = MenuAction::None;   
     return action;
@@ -48,6 +47,7 @@ void MainMenu::Draw() const
 	// Measure the width of "PERFECT" and "SHOT" separately to center them together
 	const int perfectWidth = MeasureText("PERFECT ", titleSize);
 	const int titleWidth = perfectWidth + MeasureText("SHOT", titleSize);
+	// Calculate the x position to center the title
 	const int titleX = (GetScreenWidth() - titleWidth) / 2;
 
 	// Draw the title with "PERFECT" in the normal text color and "SHOT" in the accent color

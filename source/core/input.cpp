@@ -5,7 +5,7 @@ Input::Input()
     SetDefaults();
 }
 
-// From core_input_actions: SetActionsDefault, with this game's default keys
+// From raylib's core_input_actions: SetActionsDefault, with this game's default keys
 void Input::SetDefaults()
 {
     SetKey(Action::Restart, KEY_R);
@@ -17,18 +17,19 @@ void Input::SetDefaults()
     SetKey(Action::Confirm, KEY_ENTER);
 }
 
+// set the key matched to the action
 void Input::SetKey(Action action, int key)
 {
     if (action < Action::Count) m_keys[(size_t)action] = key;
 }
 
+// get the key matched to the action
 int Input::GetKey(Action action) const
 {
     return (action < Action::Count) ? m_keys[(size_t)action] : KEY_NULL;
 }
 
-// From core_input_actions: check the key matched to the action
-// (the example also checks a gamepad button here; skipped for now)
+// 3 key states: pressed, down, released. from raylib's core_input_actions example.
 bool Input::IsPressed(Action action) const
 {
     return IsKeyPressed(GetKey(action));

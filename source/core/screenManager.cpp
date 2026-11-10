@@ -2,12 +2,12 @@
 #include "ui/highScore.h"
 #include "gameplay/levelList.h"
 
+// update/draw the current screen (menu or gameplay)
 void ScreenManager::Update()
 {
     switch (m_currentScreen)
     {
-    case Screen::Title:       UpdateTitle();       break;
-    case Screen::LevelSelect: UpdateLevelSelect(); break;
+    case Screen::Menu:       UpdateMenu();       break;
     case Screen::Gameplay:    UpdateGameplay();    break;
     }
 }
@@ -16,8 +16,7 @@ void ScreenManager::Draw() const
 {
     switch (m_currentScreen)
     {
-    case Screen::Title:       DrawTitle();       break;
-    case Screen::LevelSelect: DrawLevelSelect(); break;
+    case Screen::Menu:       DrawMenu();       break;
     case Screen::Gameplay:    DrawGameplay();    break;
     }
 }
@@ -31,9 +30,9 @@ bool ScreenManager::QuitRequested()
 }
 
 //------------------------------------------------------------------------------------
-// Title
+// Menu
 //------------------------------------------------------------------------------------
-void ScreenManager::UpdateTitle()
+void ScreenManager::UpdateMenu()
 {
 	// Update the main menu and check if the player clicked something
     switch (m_mainMenu.Update())
@@ -54,44 +53,30 @@ void ScreenManager::UpdateTitle()
     case MenuAction::ResetProgress: m_highScores.Clear();           break;
     case MenuAction::ResetScores:   m_highScores.ResetBestScores(); break;
 
-	default: break;   // Will implement other actions later
+	default: break;
     }
 }
 
-void ScreenManager::DrawTitle() const
+void ScreenManager::DrawMenu() const
 {
-    // TODO: Draw title screen
+    // Draw menu screen
 	m_mainMenu.Draw();
-}
-
-//------------------------------------------------------------------------------------
-// Level Select
-//------------------------------------------------------------------------------------
-void ScreenManager::UpdateLevelSelect()
-{
-    // TODO: Pick a level, then ChangeTo(Screen::Gameplay)
-}
-
-void ScreenManager::DrawLevelSelect() const
-{
-    // TODO: Draw level list (and best score per level)
 }
 
 //------------------------------------------------------------------------------------
 // Gameplay
 //------------------------------------------------------------------------------------
+
 void ScreenManager::UpdateGameplay()
 {
+	// update the gameplay screen and 
     m_gameplay.Update();
-
-    // Save the score; HasScore() then becomes true, which unlocks the next level in the menu
-    if (m_gameplay.LevelCompleted())
-        m_highScores.Submit(m_gameplay.GetLevelNumber(), m_gameplay.GetAttempts());
-
-    if (m_gameplay.BackRequested()) ChangeTo(Screen::Title);
+	// if the player clicked the back button, go back to the menu
+    if (m_gameplay.BackRequested()) ChangeTo(Screen::Menu);
 }
 
 void ScreenManager::DrawGameplay() const
 {
+	// Draw the gameplay screen (level, ball, bullets, etc.)
     m_gameplay.Draw();
 }
