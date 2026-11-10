@@ -42,7 +42,7 @@ void ExitPrompt::Draw() const
     Rectangle box = { (1600 - 400) / 2.0f, (900 - 180) / 2.0f, 400, 180 };
 
     // guimessagebox -> Returns 1 = Yes, 2 = No, 0 = the box's X button, -1 = nothing clicked
-    int result = GuiMessageBox(box, "Quit", "Are you sure you want to exit?", "Yes [Enter];No [Escape]");
+    int result = GuiMessageBox(box, "Quit", "Are you sure you want to exit? :(", "Yes [Enter];No [Escape]");
 
     // Save the result so Update() can handle it
     if (result != -1) m_choice = result;
