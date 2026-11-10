@@ -4,7 +4,6 @@ namespace
 {
     //--------------------------------------------------------------------------------
     // Level 1: "First Bank"
-    // Level is 1600 x 900 (the window size for now). (0, 0) is the top-left corner.
     // TEMP: the ice and sand zones are examples to see the surfaces; the real
     // level 1 redesign for Pool Golf comes once friction works.
     //--------------------------------------------------------------------------------
@@ -21,6 +20,8 @@ namespace
 
         level.AddObstacle(Obstacle::MakeRect(720, 0, 40, 480));     // Wall
         level.AddObstacle(Obstacle::MakeCircle(1000, 650, 55));     // Bumper
+        level.AddObstacle(Obstacle::MakeRect(1050, 370, 200, 20).Rotating(60.0f));          // Spinning bar, 60 degrees a second
+        level.AddObstacle(Obstacle::MakeCircle(450, 250, 35).Moving({ 0, 300 }, 4.0f));     // Bumper, 300 down and back every 4 seconds
 
         level.AddTurret(Turret(Vector2{ 1460, 680 }));              // turret
         return level;

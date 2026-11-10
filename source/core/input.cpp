@@ -9,12 +9,6 @@ Input::Input()
 void Input::SetDefaults()
 {
     SetKey(Action::Restart, KEY_R);
-    SetKey(Action::Shoot, KEY_SPACE);
-    SetKey(Action::AimLeft, KEY_LEFT);
-    SetKey(Action::AimRight, KEY_RIGHT);
-    SetKey(Action::PowerUp, KEY_UP);
-    SetKey(Action::PowerDown, KEY_DOWN);
-    SetKey(Action::Confirm, KEY_ENTER);
 }
 
 // set the key matched to the action

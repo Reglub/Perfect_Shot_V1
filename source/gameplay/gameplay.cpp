@@ -23,6 +23,7 @@ void Gameplay::Start(int levelNumber)
     m_newBest = false;
     m_message = "";
     m_messageTimer = 0.0f;
+    m_levelTime = 0.0f;   // Obstacles start moving from the beginning
     m_particles.Clear();
     m_bullets.Clear();
     PlaceBall(m_level.GetTeePosition());
@@ -81,6 +82,13 @@ void Gameplay::Update()
         Physics::StopBulletsAtObstacles(m_bullets, m_level.GetObstacles());
     }
 
+    // Obstacles keep moving while aiming. While the ball moves, SimulateStep moves them instead
+    if (m_state != State::Moving)
+    {
+        m_levelTime += deltaTime;
+        m_level.SetTime(m_levelTime);
+    }
+
     // game loop machine: Aiming -> Moving -> Won/Lost
     switch (m_state)
     {
@@ -121,11 +129,12 @@ void Gameplay::Update()
 //------------------------------------------------------------------------------------
 void Gameplay::SimulateStep(float dt)
 {
-    // physics now uses the level (friction, bounds)
-    if (Physics::Step(m_ball, m_level, dt))   // checks to see if the ball has made a collision
+    // Moves the ball and the obstacles together, starting from this step's time
+    if (Physics::Step(m_ball, m_level, m_levelTime, dt))   // checks to see if the ball has made a collision
     {
         m_audio.PlayHit(0.5f);
     }
+    m_levelTime += dt;
 
     m_trail.AddPoint(m_ball.GetPosition());
 
@@ -190,9 +199,10 @@ void Gameplay::Draw() const
     // Text in the theme's colour, so it matches the menu
     const Color text = Theme::TextColor();
     const Vector2 strike = m_shot.GetStrikePoint();
-    // strokes and the saved best("-" until the level has been finished)
+    // strokes and the saved best ("-" until the level has been finished)
     const int best = m_scores.GetBest(m_levelNumber);
-    if (best > 0) DrawText(TextFormat("Level %i     Strokes: %i     Best: %i", m_levelNumber, m_strokes, best), 20, 20, 30, text);
+    const char* bestText = (best > 0) ? TextFormat("%i", best) : "-";
+    DrawText(TextFormat("Level %i     Strokes: %i     Best: %s", m_levelNumber, m_strokes, bestText), 20, 20, 30, text);
     DrawText(TextFormat("Angle: %.1f     Strike: %+.2f, %+.2f     Power: %i%%",
         m_shot.GetAngleDegrees(), strike.x, strike.y, (int)(m_shot.GetPower() * 100.0f)),
         20, 60, 24, text);

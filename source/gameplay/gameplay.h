@@ -65,6 +65,7 @@ private:
     static constexpr float MessageTime = 2.0f;
 
     float m_shotTime = 0.0f;                    // seconds since the shot
+    float m_levelTime = 0.0f;                   // seconds since the level started (moves the obstacles)
     float m_nextFire = 0.0f;                    // when turrets fire next
 
     static constexpr float MaxFrameTime = 0.05f;   // Avoid big jumps after a hitch

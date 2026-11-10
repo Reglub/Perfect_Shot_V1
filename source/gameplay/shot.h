@@ -31,7 +31,6 @@ public:
     Vector2 GetStrikePoint() const { return m_strike; }  // x: -1 left, 1 right, y: -1 low, 1 high
     float GetPower() const { return m_power; }   // 0.0 to 1.0
 
-    void SetAngleDegrees(float degrees);
     void SetStrikePoint(Vector2 strike);
     void SetPower(float power);
 

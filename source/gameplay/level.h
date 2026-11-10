@@ -30,7 +30,8 @@ public:
     void AddSurfaceCircle(Vector2 center, float radius, Surface surface);
 
     // Turrets aim at the ball
-    void UpdateTurrets(const Ball& ball);   
+    void UpdateTurrets(const Ball& ball);
+    void SetTime(float seconds);
     void Draw() const;
 
     // What's under a point (the ball checks its centre)

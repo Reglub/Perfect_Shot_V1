@@ -28,7 +28,6 @@ public:
     bool QuitRequested();
 
     void   ChangeTo(Screen screen) { m_currentScreen = screen; }
-    Screen GetCurrent() const { return m_currentScreen; }
 
 private:
     // One update/draw pair per screen

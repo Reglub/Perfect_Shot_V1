@@ -12,13 +12,6 @@
 enum class Action
 {
     Restart,
-    Shoot,
-    AimLeft,
-    AimRight,
-    PowerUp,
-    PowerDown,
-    Confirm,
-
     Count   // Keep last: number of actions
 };
 
@@ -30,6 +23,7 @@ public:
 
     // From core_input_actions: IsActionPressed / IsActionDown / IsActionReleased
     bool IsPressed(Action action) const;    // True for the one frame the key goes down
+    // Implement these two again later ---- Eren
     bool IsDown(Action action) const;       // True every frame the key is held
     bool IsReleased(Action action) const;   // True for the one frame the key comes up
 

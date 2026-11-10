@@ -131,12 +131,6 @@ float Shot::GetAngleDegrees() const
     return fmodf(degrees + 360.0f, 360.0f);
 }
 
-void Shot::SetAngleDegrees(float degrees)
-{
-    const float radians = degrees * DEG2RAD;
-    m_direction = Vector2{ cosf(radians), -sinf(radians) };   // Screen y points down
-}
-
 void Shot::SetStrikePoint(Vector2 strike)
 {
     // Keep it inside the unit circle: if it's further than 1 from the centre,
@@ -210,7 +204,7 @@ void Shot::Draw(const Ball& ball) const
     // Aim line: dashed, from the ball's edge forward
     const Vector2 start = Vector2Add(center, Vector2Scale(m_direction, r + 4.0f));
     const Vector2 end = Vector2Add(center, Vector2Scale(m_direction, r + AimLineLength));
-    DrawThickDashedLine(start, end, 10.0f, 8.0f, 3.0f, Fade(ball.GetColor(), m_phase == Phase::Angle ? 1.0f : 0.5f));
+    DrawThickDashedLine(start, end, 10.0f, 8.0f, AimLineWidth, Fade(ball.GetColor(), m_phase == Phase::Angle ? 1.0f : 0.5f));
 
     // Power ring around the ball in phase 3, filling clockwise from the top
     // (from shapes_ring_drawing)

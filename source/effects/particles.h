@@ -18,7 +18,6 @@ public:
 	void Draw() const;
 
 	void Clear() { m_particles.clear(); }
-	bool isEmpty() const { return m_particles.empty(); }
 
 private:
 

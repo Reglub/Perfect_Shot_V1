@@ -17,7 +17,7 @@ public:
     int  GetBest(int level) const;    // Best score for the level, or 0 if none yet
 
     void Clear();   // Wipes all scores (and the save file)
-    void ResetBestScores();   // Sets every best to 0 but keeps the levels unlocked
+    void ResetBestScores();   // Sets every best to -1 but keeps the levels unlocked
 
 private:
     void Load();

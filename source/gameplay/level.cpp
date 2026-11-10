@@ -42,6 +42,12 @@ void Level::UpdateTurrets(const Ball& ball)
     for (Turret& turret : m_turrets) turret.AimAt(ball.GetPosition());
 }
 
+void Level::SetTime(float seconds)
+{
+    // Each obstacle works out its own position and angle from the time
+    for (Obstacle& obstacle : m_obstacles) obstacle.SetTime(seconds);
+}
+
 // Win condition: ball touches the hole
 bool Level::IsTouchingHole(const Ball& ball) const
 {
