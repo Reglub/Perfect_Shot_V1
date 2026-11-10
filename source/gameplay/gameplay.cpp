@@ -3,13 +3,14 @@
 #include "physics/physics.h"
 #include "ui/theme.h"
 #include "ui/highScore.h"
+#include "audio/audio.h"
 
 #include "raymath.h"
 #include <algorithm>
 
 // m_level must come before m_ball, since the ball needs the level's start position
-Gameplay::Gameplay(HighScores& scores)
-    : m_scores(scores), m_level(LevelList::Build(1)), m_ball(m_level.GetTeePosition())
+Gameplay::Gameplay(HighScores& scores, Audio& audio)
+    : m_scores(scores), m_audio(audio), m_level(LevelList::Build(1)), m_ball(m_level.GetTeePosition())
 {
 }
 
@@ -60,7 +61,7 @@ void Gameplay::Update()
     // back to menu quick button
     if (IsKeyPressed(KEY_BACKSPACE)) { m_backRequested = true; return; }
 
-	// Limit deltaTime to avoid big jumps after a hitch (e.g. when the window is dragged)
+    // Limit deltaTime to avoid big jumps after a hitch (e.g. when the window is dragged)
     const float deltaTime = std::min(GetFrameTime(), MaxFrameTime);
 
     m_level.UpdateTurrets(m_ball);   // Turrets aim at the ball
@@ -79,13 +80,14 @@ void Gameplay::Update()
         m_bullets.Update(deltaTime);
         Physics::StopBulletsAtObstacles(m_bullets, m_level.GetObstacles());
     }
-	
+
     // game loop machine: Aiming -> Moving -> Won/Lost
     switch (m_state)
     {
     case State::Aiming:
         if (m_shot.Update(m_ball))   // Fired this frame
         {
+            m_audio.PlayHit(0.3f + 0.7f * m_shot.GetPower());
             m_state = State::Moving;
             m_strokes++;
             m_shotStart = m_ball.GetPosition();
@@ -106,9 +108,9 @@ void Gameplay::Update()
             m_accumulator -= FixedStep;
         }
         break;
-        
+
     }
-	// won just waiting for the player to restart or go back to the menu
+    // won just waiting for the player to restart or go back to the menu
     case State::Won:
         break;
     }
@@ -119,7 +121,12 @@ void Gameplay::Update()
 //------------------------------------------------------------------------------------
 void Gameplay::SimulateStep(float dt)
 {
-    Physics::Step(m_ball, m_level, dt);   // physics now uses the level (friction, bounds)
+    // physics now uses the level (friction, bounds)
+    if (Physics::Step(m_ball, m_level, dt))   // checks to see if the ball has made a collision
+    {
+        m_audio.PlayHit(0.5f);
+    }
+
     m_trail.AddPoint(m_ball.GetPosition());
 
     // turrets fire on a fixed schedule from the moment of the shot
@@ -140,10 +147,11 @@ void Gameplay::SimulateStep(float dt)
     {
         m_ball.Stop();
         m_state = State::Won;
+        m_audio.PlayWin();
         m_particles.Burst(m_ball.GetPosition(), 40, GOLD);
 
-       // save the strokes. Submit returns true if it beat the saved best
-       // (it also unlocks the next level in the menu).
+        // save the strokes. Submit returns true if it beat the saved best
+        // (it also unlocks the next level in the menu).
         m_newBest = m_scores.Submit(m_levelNumber, m_strokes);
     }
 
@@ -197,25 +205,25 @@ void Gameplay::Draw() const
     case Shot::Phase::Spin:  help = "2. Strike point: move over the ball picture, click to lock  (right-click: back)"; break;
     case Shot::Phase::Power: help = "3. Power: drag the cue back and release (right-click: back)"; break;
     }
-    DrawText(TextFormat("%s     R: restart   Backspace: menu", help), 20, GetScreenHeight() - 40, 20, text);
+    DrawText(TextFormat("%s     R: restart   Backspace: menu", help), 20, 900 - 40, 20, text);
 
     // messages centred on screen. MeasureText gives a text's width in pixels,
     // so (screen width - text width) / 2 is where it must start to be centred.
     auto drawCentered = [](const char* message, int y, int size, Color color)
         {
-            DrawText(message, (GetScreenWidth() - MeasureText(message, size)) / 2, y, size, color);
+            DrawText(message, (1600 - MeasureText(message, size)) / 2, y, size, color);
         };
 
     if (m_state == State::Won)
     {
         const char* result = (m_strokes == 1) ? "Hole in one!"
             : TextFormat("In the hole in %i strokes!", m_strokes);
-        drawCentered(result, 400, 40, Theme::AccentColor());
+        drawCentered(result, 410, 40, Theme::AccentColor());
         drawCentered(m_newBest ? "New best!  Press R to play again" : "Press R to play again",
             450, 24, Theme::AccentColor());
     }
     else if (m_messageTimer > 0.0f)
     {
-        drawCentered(m_message, 420, 32, Theme::AccentColor());
+        drawCentered(m_message, 443, 32, Theme::AccentColor());
     }
 }

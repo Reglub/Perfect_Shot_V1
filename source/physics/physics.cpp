@@ -108,9 +108,9 @@ namespace Physics
     //------------------------------------------------------------------------------------
     // Response
     //------------------------------------------------------------------------------------
-    void Resolve(Ball& ball, const Contact& contact)
+    bool Resolve(Ball& ball, const Contact& contact)   // changed from void to bool to see if it bounced off of a surface
     {
-        if (!contact.hit) return;
+        if (!contact.hit) return false;
 
         // 1. Push out of the overlap
         ball.SetPosition(Vector2Add(ball.GetPosition(), Vector2Scale(contact.normal, contact.depth)));
@@ -119,7 +119,11 @@ namespace Physics
         //    leaving and we'd flip it back in). Reflecting keeps the same speed.
         const Vector2 v = ball.GetVelocity();
         if (Vector2DotProduct(v, contact.normal) < 0.0f)
+        {
             ball.SetVelocity(Vector2Reflect(v, contact.normal));
+            return true;
+        }
+        return false;
     }
 
     //------------------------------------------------------------------------------------
@@ -141,8 +145,9 @@ namespace Physics
     //------------------------------------------------------------------------------------
     // One step
     //------------------------------------------------------------------------------------
-    void Step(Ball& ball, const Level& level, float deltaTime)
+    bool Step(Ball& ball, const Level& level, float deltaTime)   //changed from void to bool to check if it bounced off of anything in this step
     {
+        bool bounced = false;
         // Split the frame so the ball moves at most half its radius per sub-step
         const float distance = Vector2Length(ball.GetVelocity()) * deltaTime;
         const float maxMove = ball.GetRadius() * 0.5f;
@@ -158,13 +163,15 @@ namespace Physics
             ApplyFriction(ball, GetSurfaceInfo(under).friction, subDelta);
 
             for (const Obstacle& obstacle : level.GetObstacles())   // from the level
-                Resolve(ball, BallVsObstacle(ball, obstacle));
+                if (Resolve(ball, BallVsObstacle(ball, obstacle))) bounced = true;
 
             // Two edge checks so a corner (touching two edges) is fully handled
             const Rectangle bounds = level.GetBounds();
-            Resolve(ball, BallVsBounds(ball, bounds));
-            Resolve(ball, BallVsBounds(ball, bounds));
+            if (Resolve(ball, BallVsBounds(ball, bounds))) bounced = true;
+            if (Resolve(ball, BallVsBounds(ball, bounds))) bounced = true;
         }
+
+        return bounced;
     }
 
     //------------------------------------------------------------------------------------

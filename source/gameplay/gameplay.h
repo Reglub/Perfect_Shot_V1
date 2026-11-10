@@ -10,6 +10,7 @@
 
 // forward declaration for faster build
 class HighScores;
+class Audio;
 
 // Plays one level of Pool Golf: aim, shoot, and the rules.
 //   Stroke:  every shot counts one stroke (the score: fewer is better).
@@ -22,7 +23,7 @@ class HighScores;
 class Gameplay
 {
 public:
-    explicit Gameplay(HighScores& scores);   // needs the scores to save a win
+    explicit Gameplay(HighScores& scores, Audio& audio);   // needs the scores to save a win
 
     void Start(int levelNumber);   // Load a level and reset strokes
     void Update();
@@ -31,13 +32,15 @@ public:
     bool BackRequested();          // True once after the player asks to go back to the menu
 
 private:
-    enum class State { Aiming, Moving, Won};
+    enum class State { Aiming, Moving, Won };
 
     void PlaceBall(Vector2 position);   // put the ball down, stopped, ready to aim
 
     void SimulateStep(float dt);   // one fixed step of a moving ball (physics, turrets, rules)
 
     HighScores& m_scores;          // shared with the menu (owned by Game)
+    Audio& m_audio;
+
 
     int   m_levelNumber = 1;
     Level m_level;                 // Must come before m_ball (the ball starts at the level's start)

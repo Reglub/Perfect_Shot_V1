@@ -26,21 +26,21 @@ namespace Physics
     Contact BallVsRect(const Ball& ball, Rectangle rect);
     Contact BallVsCircle(const Ball& ball, Vector2 center, float radius);
     Contact BallVsObstacle(const Ball& ball, const Obstacle& obstacle);
-    
+
     // level edge
     Contact BallVsBounds(const Ball& ball, Rectangle bounds);
 
     // Response: push the ball out of the overlap and reflect its velocity
-    void Resolve(Ball& ball, const Contact& contact);
+    bool Resolve(Ball& ball, const Contact& contact); // same change as in physics.cpp
 
     // slow the ball by 'friction' (pixels/second per second) for 'deltaTime' seconds.
     // The ball keeps its direction; when its speed would drop below zero it stops.
     void ApplyFriction(Ball& ball, float friction, float deltaTime);
-    
+
     // One step: move the ball, apply the friction of the surface under it, and bounce it
     // off obstacles and the level's edges. Movement is split into small sub-steps so a
     // fast ball can't skip through a thin wall.
-    void Step(Ball& ball, const Level& level, float deltaTime);
+    bool Step(Ball& ball, const Level& level, float deltaTime);  // same changes as in physics.cpp
 
     // bullets. Walls and bumpers stop them, and a bullet touching the ball destroys it.
     void StopBulletsAtObstacles(Bullets& bullets, const std::vector<Obstacle>& obstacles);
