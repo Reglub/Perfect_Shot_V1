@@ -2,7 +2,7 @@
 
 #include "raylib.h"
 
-// A turret placed in a level that turns to face a target (the puck).
+// A turret placed in a level that turns to face a target (the ball).
 // For now it only aims; seeing, firing and bullets come later.
 class Turret
 {

@@ -4,7 +4,7 @@
 #include "raylib.h"
 
 // One-off bursts of particles that spray out, srink and fade
-// will be used when the puck sinks or gets destroyed
+// will be used when the ball sinks or gets destroyed
 // based on raylib's shapes_simple_particles example
 // purely visual: randomness here never affects gameplay
 

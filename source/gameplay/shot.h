@@ -1,37 +1,71 @@
 #pragma once
 
 #include "raylib.h"
+#include "cue.h"
 
-class Puck;
+class Ball;
 
-// Aiming and firing the puck.
-//   Press on the puck, drag back to aim (slingshot style), release to shoot.
-//   Mouse wheel sets power (kept between shots).
-// Angle and power can also be set directly (e.g. from typed input later).
+// Setting up and taking a shot with the pool cue, in three phases (mouse only):
+//   1. Angle : move the mouse around the ball to aim; click to lock.
+//   2. Spin  : an enlarged, see-through picture of the ball pops up beside it;
+//              move the mouse over it to choose where the cue strikes; click to lock.
+//   3. Power : press and drag the cue back, release to strike.
+// Right-click goes back one phase.
+
 class Shot
 {
 public:
-    explicit Shot(float maxSpeed = 1600.0f);   // Puck speed at 100% power, pixels/second
+    enum class Phase { Angle, Spin, Power };
 
-    // Returns true on the frame the puck was fired
-    bool Update(Puck& puck);
-    void Draw(const Puck& puck) const;
+    explicit Shot(float maxSpeed = 1600.0f);   // Ball speed at 100% power, pixels/second
 
-    bool  IsAiming() const { return m_aiming; }
+    // Returns true on the frame the ball was fired
+    bool Update(Ball& ball);
+    void Draw(const Ball& ball) const;
+
+    // back to phase 1 on reset
+    void ResetPhase() { m_phase = Phase::Angle; m_dragging = false; }
+
+	Phase GetPhase() const { return m_phase; }
     float GetAngleDegrees() const;              // 0 = right, 90 = up
+    Vector2 GetStrikePoint() const { return m_strike; }  // x: -1 left, 1 right, y: -1 low, 1 high
     float GetPower() const { return m_power; }   // 0.0 to 1.0
 
     void SetAngleDegrees(float degrees);
+    void SetStrikePoint(Vector2 strike);
     void SetPower(float power);
 
 private:
-    void Fire(Puck& puck) const;
+	void UpdateAngle(const Ball& ball); 
+	void UpdateSpin(const Ball& ball);
+	bool UpdatePower(Ball& ball); // true when fired
+
+    void Fire(Ball& ball) const;
+	float SideOffset(const Ball& ball) const;   // How far from the centre the cue will strike
+
+    Vector2 PopupCenter(const Ball& ball) const;    // Where the enlarged ball picture is drawn
+    void    DrawStrikePopup(const Ball& ball) const;
 
     float   m_maxSpeed;
-    Vector2 m_direction = { 1.0f, 0.0f };   // Unit vector the puck will travel
+    Vector2 m_direction = { 1.0f, 0.0f };   // Unit vector the ball will travel
+    Vector2 m_strike = { 0.0f, 0.0f };   // Where the cue strikes; (0, 0) = dead centre
     float   m_power = 0.5f;
-    bool    m_aiming = false;
+	Phase m_phase = Phase::Angle;
 
-    static constexpr float MinDragDistance = 10.0f;   // Shorter drags cancel the shot
-    static constexpr float WheelStep = 0.05f;   // Power change per wheel notch
+
+	bool m_dragging = false;    // true while the mouse is held down on the ball
+	Vector2 m_dragStart = { 0.0f, 0.0f };   // Where the mouse was pressed down on the ball
+
+	Cue m_cue;
+
+	static constexpr float MaxPull = 150.0f;        // How far back the cue can be pulled (pixels) for 100% power
+	static constexpr float MaxSpinOffset = 0.8f;    // furthest strike point from the centre of the ball, as a fraction of the ball's radius
+
+	static constexpr float AimLineLength = 220.0f;  // how far in pixels the aim line extends from the ball
+    static constexpr float AimLineWidth = 3.0f;     // Pixels
+
+    static constexpr float PopupRadius = 70.0f;     // Size of the enlarged ball picture
+    static constexpr float PopupGap = 40.0f;        // Space between the real ball and the picture
+    static constexpr float PopupMargin = 8.0f;      // Keep the picture this far inside the screen edges
+    static constexpr float PopupOpacity = 0.7f;     // See-through, so the level shows behind it
 };

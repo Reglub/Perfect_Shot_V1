@@ -4,7 +4,7 @@
 #include "raylib.h"
 
 // Bullets fired by turrets. They fly in a straight line and are removed
-// once they leave the screen. Hitting walls or the puck will be added in physics later.
+// once they leave the screen. Hitting walls or the ball will be added in physics later.
 // Based on raylib's shapes_bullet_hell example.
 class Bullets
 {

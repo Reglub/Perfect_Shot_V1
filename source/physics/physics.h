@@ -3,47 +3,46 @@
 #include <vector>
 #include "raylib.h"
 
-class Puck;
+// forward declarations for faster build times (these classes are used in function parameters, but not needed for the header)
+class Ball;
 class Obstacle;
-class Level;
 class Bullets;
+class Level;
 
-// All collision detection, overlap and response for the game.
-// Rules (from the design): no friction, perfectly bouncy walls -> no speed is ever lost.
+// All collision detection, overlap and response for the game, plus surface friction.
+// Walls are perfectly bouncy (no speed lost on a bounce); the SURFACE slows the ball
+// as it rolls, by that surface's friction (see surface.h).
 namespace Physics
 {
     // Result of a detection check.
     struct Contact
     {
         bool    hit = false;
-        Vector2 normal = { 0, 0 };            // Direction to push the puck out (length 1)
-        float   depth = 0.0f;                 // How far the puck has sunk in (overlap)
-        Vector2 surfaceVelocity = { 0, 0 };   // How fast the thing it hit is moving there
+        Vector2 normal = { 0, 0 };   // Direction to push the ball out (length 1)
+        float   depth = 0.0f;       // How far the ball has sunk in (overlap)
     };
 
-    // Detection + overlap (any circle, so bullets can use them against moving objects)
-    Contact CircleVsBox(Vector2 center, float radius, Vector2 boxCenter, Vector2 halfSize, float angle);
-    Contact CircleVsCircle(Vector2 center, float radius, Vector2 otherCenter, float otherRadius);
-    Contact CircleVsObstacle(Vector2 center, float radius, const Obstacle& obstacle);
-    Contact PuckVsObstacle(const Puck& puck, const Obstacle& obstacle);
-    Contact PuckVsScreenEdges(const Puck& puck);
+    // Detection + overlap
+    Contact BallVsRect(const Ball& ball, Rectangle rect);
+    Contact BallVsCircle(const Ball& ball, Vector2 center, float radius);
+    Contact BallVsObstacle(const Ball& ball, const Obstacle& obstacle);
 
-    // Friction: how grippy surfaces are
-    // MaxSpin:  radians per second
-    // Keeping the spin only visual for the circle to make the game easier
-    constexpr float Friction = 0.2f;
-    constexpr float MaxSpin = 25.0f;
+    // level edge
+    Contact BallVsBounds(const Ball& ball, Rectangle bounds);
 
-    // Response: push the puck out of the overlap, bounce it and change its spin
-    void Resolve(Puck& puck, const Contact& contact);
+    // Response: push the ball out of the overlap and reflect its velocity
+    bool Resolve(Ball& ball, const Contact& contact); // same change as in physics.cpp
 
-    // One frame: move the puck and obstacles, and bounce the puck off obstacles and screen edges.
-    // Movement is split into small sub-steps so a fast puck can't skip
-    // through a thin wall between frames.
-    // time = seconds since the shot at the start of this frame (moves the obstacles)
-    void Step(Puck& puck, Level& level, float time, float deltaTime);
+    // slow the ball by 'friction' (pixels/second per second) for 'deltaTime' seconds.
+    // The ball keeps its direction; when its speed would drop below zero it stops.
+    void ApplyFriction(Ball& ball, float friction, float deltaTime);
 
-    // bullets. Walls and bumpers stop them, and a bullet touching the puck destroys it.
+    // One step: move the ball, apply the friction of the surface under it, and bounce it
+    // off obstacles and the level's edges. Movement is split into small sub-steps so a
+    // fast ball can't skip through a thin wall.
+    bool Step(Ball& ball, const Level& level, float deltaTime);  // same changes as in physics.cpp
+
+    // bullets. Walls and bumpers stop them, and a bullet touching the ball destroys it.
     void StopBulletsAtObstacles(Bullets& bullets, const std::vector<Obstacle>& obstacles);
-    bool BulletHitsPuck(Bullets& bullets, const Puck& puck);   // Also removes that bullet
+    bool BulletHitsBall(Bullets& bullets, const Ball& ball);   // Also removes that bullet
 }

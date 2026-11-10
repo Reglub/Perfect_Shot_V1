@@ -7,21 +7,21 @@
 // unnamed namespace means it is private for this file only - helper functions and constants
 namespace
 {
-	// constants for the main menu: total number of levels and how many fit on a page
+    // constants for the main menu: total number of levels and how many fit on a page
     const int kLevelCount = 18;
     const int kLevelsPerPage = 6;
 
-	// Draws text centered horizontally at the given y position
+    // Draws text centered horizontally at the given y position
     void DrawCentered(const char* text, int y, int fontSize, Color color)
     {
-		// Measure the width of the text and calculate the x position to center it
-        int x = (GetScreenWidth() - MeasureText(text, fontSize)) / 2;
+        // Measure the width of the text and calculate the x position to center it
+        int x = (1600 - MeasureText(text, fontSize)) / 2;
         DrawText(text, x, y, fontSize, color);
     }
 }
 
 // MainMenu class: handles the main menu screen, including drawing and button clicks
-MainMenu::MainMenu(const HighScores& scores) : m_scores(scores){}
+MainMenu::MainMenu(const HighScores& scores) : m_scores(scores) {}
 
 // Update the menu and check if the player clicked a button
 MenuAction MainMenu::Update()
@@ -34,44 +34,44 @@ MenuAction MainMenu::Update()
         m_appliedDarkMode = m_darkMode;
     }
 
-	// Counts the click only once by storing the action in a variable, and clearing it after returning
+    // Counts the click only once by storing the action in a variable, and clearing it after returning
     MenuAction action = m_pending;
-    m_pending = MenuAction::None;   
+    m_pending = MenuAction::None;
     return action;
 }
 
 void MainMenu::Draw() const
 {
-	// Draw the title
-	const int titleSize = 100;
-	// Measure the width of "PERFECT" and "SHOT" separately to center them together
-	const int perfectWidth = MeasureText("PERFECT ", titleSize);
-	const int titleWidth = perfectWidth + MeasureText("SHOT", titleSize);
-	// Calculate the x position to center the title
-	const int titleX = (GetScreenWidth() - titleWidth) / 2;
+    // Draw the title
+    const int titleSize = 100;
+    // Measure the width of "PERFECT" and "SHOT" separately to center them together
+    const int perfectWidth = MeasureText("PERFECT ", titleSize);
+    const int titleWidth = perfectWidth + MeasureText("SHOT", titleSize);
+    // Calculate the x position to center the title
+    const int titleX = (1600 - titleWidth) / 2;
 
-	// Draw the title with "PERFECT" in the normal text color and "SHOT" in the accent color
-	DrawText("PERFECT", titleX, 50, titleSize, Theme::TextColor());
-	DrawText("SHOT", titleX + perfectWidth, 50, titleSize, Theme::AccentColor());
+    // Draw the title with "PERFECT" in the normal text color and "SHOT" in the accent color
+    DrawText("PERFECT", titleX, 50, titleSize, Theme::TextColor());
+    DrawText("SHOT", titleX + perfectWidth, 50, titleSize, Theme::AccentColor());
 
-	// Draw the credits
-	DrawCentered("Made by: Michael Persaud, Eren Ayaz, Michael Bulger", 850, 20, Theme::AccentColor());
+    // Draw the credits
+    DrawCentered("Made by: Michael Persaud, Eren Ayaz, Michael Bulger", 850, 20, Theme::AccentColor());
 
-	// Draw the version number in the bottom right corner
-	GuiLabel({ 1400, 820, 150, 20 }, "Version = 0.1-Alpha");
+    // Draw the version number in the bottom right corner
+    GuiLabel({ 1400, 820, 150, 20 }, "Version = 0.1-Alpha");
 
     //--- Left Box: Changelog -------------------------------------------
     GuiGroupBox({ 60, 200, 460, 620 }, "Changelog");
 
-	// Loop to draw each line of the changelog
-    const char* changelog[] = 
+    // Loop to draw each line of the changelog
+    const char* changelog[] =
     { "v0.1 - Alpha",
         "-Created main menu",
-        "-Added menu music" 
+        "-Added menu music"
     };
     for (int i = 0; i < 3; i++)
         GuiLabel({ 80, 220.0f + i * 30, 420, 30 }, changelog[i]);
-   
+
 
     //--- Middle: difficulty + levels ------------------------------------
     GuiGroupBox({ 570, 200, 460, 620 }, "Levels");
@@ -132,7 +132,7 @@ void MainMenu::Draw() const
 
     GuiToggle({ 1100, 490, 420, 60 }, "Progress", &m_showProgress);
 
-	// Show the debug buttons if the player enabled the "Progress" toggle
+    // Show the debug buttons if the player enabled the "Progress" toggle
     if (m_showProgress)
     {
         if (GuiButton({ 1100, 570, 205, 60 }, "Reset Progress")) m_pending = MenuAction::ResetProgress;

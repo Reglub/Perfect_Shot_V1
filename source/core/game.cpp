@@ -6,8 +6,8 @@
 
 Game::Game()
 // size of the window
-    : m_window(1600, 900, "Perfect Shot")
-    , m_screens(m_highScores)
+    : m_window(1920, 1080, "Perfect Shot")
+    , m_screens(m_highScores, m_audio)
 {
 }
 
@@ -24,33 +24,40 @@ void Game::Run()
 // update the current screen (menu or gameplay) and check for exit requests
 void Game::Update()
 {
+
+    SetMouseScale(1.0f / 1.2f, 1.0f / 1.2f);
+
     m_audio.Update();
 
     // Update the exit prompt first, so it can block the game if it's open
     m_exitPrompt.Update();
 
-    if (m_exitPrompt.IsOpen()) return;   // Pause the game while the prompt is up
+    if (m_exitPrompt.IsOpen()) return;   // Pause the game while the exit prompt is up
 
     // Update the current screen (menu or gameplay)
     m_screens.Update();
 
     // If the player clicked the menu's Quit button, open the exit prompt
-	if (m_screens.QuitRequested())
-	{
-		m_exitPrompt.Open();
-	}
+    if (m_screens.QuitRequested())
+    {
+        m_exitPrompt.Open();
+    }
 }
+
 
 // Draw the current screen and the exit prompt (if open)
 void Game::Draw() const
 {
+    Camera2D view = { Vector2{0,0}, Vector2{0,0}, 0.0f, 1.2f };
     // From raylib: start drawing
     BeginDrawing();
 
-	// Clear the background with the theme's background color
+    // Clear the background with the theme's background color
     ClearBackground(Theme::BackgroundColor());
 
-	// Locks the GUI so the player can't click anything while the exit prompt is open
+    BeginMode2D(view);
+
+    // Locks the GUI so the player can't click anything while the exit prompt is open
     if (m_exitPrompt.IsOpen()) GuiLock();
 
     // Draw the current screen (title, level select, or gameplay)
@@ -60,5 +67,7 @@ void Game::Draw() const
     // Draw the exit menu, Drawn last so it sits on top of everything
     m_exitPrompt.Draw();
 
+    // From raylib: end drawing
+    EndMode2D();
     EndDrawing();
 }

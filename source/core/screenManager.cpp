@@ -53,34 +53,30 @@ void ScreenManager::UpdateMenu()
     case MenuAction::ResetProgress: m_highScores.Clear();           break;
     case MenuAction::ResetScores:   m_highScores.ResetBestScores(); break;
 
-	default: break;   // Will implement other actions later
+	default: break;
     }
 }
 
 void ScreenManager::DrawMenu() const
 {
-    // Draw Menu screen
+    // Draw menu screen
 	m_mainMenu.Draw();
 }
 
 //------------------------------------------------------------------------------------
 // Gameplay
 //------------------------------------------------------------------------------------
+
 void ScreenManager::UpdateGameplay()
 {
-    // update the gameplay screen
+	// update the gameplay screen and 
     m_gameplay.Update();
-
-    // Save the score; HasScore() then becomes true, which unlocks the next level in the menu
-    if (m_gameplay.LevelCompleted())
-        m_highScores.Submit(m_gameplay.GetLevelNumber(), m_gameplay.GetAttempts());
-
-    // if the player clicked the back button, go back to the menu
+	// if the player clicked the back button, go back to the menu
     if (m_gameplay.BackRequested()) ChangeTo(Screen::Menu);
 }
 
-// Draw the gameplay screen (level, puck, bullets, etc.)
 void ScreenManager::DrawGameplay() const
 {
+	// Draw the gameplay screen (level, ball, bullets, etc.)
     m_gameplay.Draw();
 }

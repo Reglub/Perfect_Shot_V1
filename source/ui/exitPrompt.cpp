@@ -7,7 +7,7 @@
 
 ExitPrompt::ExitPrompt()
 {
-	// Disable the default exit key to allow the exit prompt to handle it instead
+    // Disable the default exit key to allow the exit prompt to handle it instead
     SetExitKey(KEY_NULL);
 }
 
@@ -36,14 +36,14 @@ void ExitPrompt::Draw() const
     if (!m_exitRequested) return;
 
     // Darken the screen behind the box
-    DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Fade(BLACK, 0.5f));
+    DrawRectangle(0, 0, 1600, 900, Fade(BLACK, 0.5f));
 
-	// Center the box on the screen
-    Rectangle box = { (GetScreenWidth() - 400) / 2.0f, (GetScreenHeight() - 180) / 2.0f, 400, 180 };
+    // Center the box on the screen
+    Rectangle box = { (1600 - 400) / 2.0f, (900 - 180) / 2.0f, 400, 180 };
 
     // guimessagebox -> Returns 1 = Yes, 2 = No, 0 = the box's X button, -1 = nothing clicked
     int result = GuiMessageBox(box, "Quit", "Are you sure you want to exit?", "Yes [Enter];No [Escape]");
 
-	// Save the result so Update() can handle it
+    // Save the result so Update() can handle it
     if (result != -1) m_choice = result;
 }
