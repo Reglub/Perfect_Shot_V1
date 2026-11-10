@@ -8,7 +8,7 @@ Audio::Audio()
 
 	m_menuMusic = LoadMusicStream("assets/music/MenuMusic.wav"); // load the music into the game
 	m_menuMusic.looping = true; // sets the bool of music playing to true
-	SetMusicVolume(m_menuMusic, 0.5f); // set volume of music volume
+	SetMusicVolume(m_menuMusic, 0.2f); // set volume of music volume
 
 	PlayMusicStream(m_menuMusic); // plays music on startup
 

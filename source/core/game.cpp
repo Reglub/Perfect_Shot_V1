@@ -5,7 +5,7 @@
 #include "audio/audio.h"
 
 Game::Game()
-    : m_window(1600, 900, "Perfect Shot")
+    : m_window(1920, 1080, "Perfect Shot")
     , m_screens(m_highScores)
 {
 }
@@ -26,6 +26,8 @@ void Game::Update()
     m_exitPrompt.Update();
 
     if (m_exitPrompt.IsOpen()) return;   // Pause the game while the prompt is up
+
+    if (IsKeyPressed(KEY_F11)) ToggleBorderlessWindowed();
 
     m_screens.Update();
 
