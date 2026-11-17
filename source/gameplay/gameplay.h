@@ -7,10 +7,12 @@
 #include "effects/trail.h"
 #include "effects/particles.h"
 #include "core/input.h"
+#include "core/event.h"
+
+#include <vector>
 
 // forward declaration for faster build
 class HighScores;
-class Audio;
 
 // Plays one level of Pool Golf: aim, shoot, and the rules.
 //   Stroke:  every shot counts one stroke (the score: fewer is better).
@@ -23,7 +25,7 @@ class Audio;
 class Gameplay
 {
 public:
-    explicit Gameplay(HighScores& scores, Audio& audio);   // needs the scores to save a win
+    explicit Gameplay(HighScores& scores);   // needs the scores to save a win
 
     void Start(int levelNumber);   // Load a level and reset strokes
     void Update();
@@ -31,15 +33,27 @@ public:
 
     bool BackRequested();          // True once after the player asks to go back to the menu
 
+    void AddListener(EventListener& listener) { m_listeners.push_back(&listener); }
+
 private:
     enum class State { Aiming, Moving, Won };
 
     void PlaceBall(Vector2 position);   // put the ball down, stopped, ready to aim
 
-    void SimulateStep(float dt);   // one fixed step of a moving ball (physics, turrets, rules)
+    void SimulateStep(float dt);     // one fixed step of the simulation: runs the phases below in order
+    void AdvancePhysics(float dt);   // obstacles always move; the ball moves while a shot is in play
+    void FireTurrets(float dt);      // turrets fire on a schedule counted from the shot
+    void MoveBullets(float dt);      // bullets fly, and stop at obstacles
+    void CheckRules();               // win, turret hit, ball stopped
+
+    void Emit(EventType type, Vector2 position = { 0, 0 }, float strength = 0.0f);   // record an event
+    void DeliverEvents();                    // hand this frame's events to everyone, then clear them
+    void ReactToEvent(const Event& event);   // TEMP: particles and messages, until Effects and HUD exist
+
+    std::vector<Event>          m_events;      // what happened since the last delivery
+    std::vector<EventListener*> m_listeners;   // who wants to know (not owned)
 
     HighScores& m_scores;          // shared with the menu (owned by Game)
-    Audio& m_audio;
 
 
     int   m_levelNumber = 1;

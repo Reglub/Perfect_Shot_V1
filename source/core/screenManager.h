@@ -2,6 +2,7 @@
 
 #include "ui/mainMenu.h"
 #include "gameplay/gameplay.h"
+#include "core/event.h"
 
 // All the screens in the game. Add new ones here.
 enum class Screen
@@ -11,14 +12,17 @@ enum class Screen
 };
 
 class HighScores;
-class Audio;
 
 // Tracks which screen is active and runs its update/draw code.
 class ScreenManager
 {
 public:
     // Non-const so the progress buttons can reset scores
-    explicit ScreenManager(HighScores& scores, Audio& audio) : m_highScores(scores), m_mainMenu(scores), m_gameplay(scores, audio) {}
+    explicit ScreenManager(HighScores& scores, EventListener& sound)
+        : m_highScores(scores), m_mainMenu(scores), m_gameplay(scores)
+    {
+        m_gameplay.AddListener(sound);
+    }
 
     // public pair of update/draw methods that are used by game to call the private ones for the current screen
     void Update();

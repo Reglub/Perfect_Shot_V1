@@ -3,15 +3,14 @@
 #include "physics/physics.h"
 #include "ui/theme.h"
 #include "ui/highScore.h"
-#include "audio/audio.h"
 #include "core/config.h"
 
 #include "raymath.h"
 #include <algorithm>
 
 // m_level must come before m_ball, since the ball needs the level's start position
-Gameplay::Gameplay(HighScores& scores, Audio& audio)
-    : m_scores(scores), m_audio(audio), m_level(LevelList::Build(1)), m_ball(m_level.GetTeePosition())
+Gameplay::Gameplay(HighScores& scores)
+    : m_scores(scores), m_level(LevelList::Build(1)), m_ball(m_level.GetTeePosition())
 {
 }
 
@@ -83,7 +82,7 @@ void Gameplay::Update()
     // The state only decides whether the player may give input
     if (m_state == State::Aiming && m_shot.Update(m_ball))   // Fired this frame
     {
-        m_audio.PlayHit(0.3f + 0.7f * m_shot.GetPower());
+        Emit(EventType::ShotFired, m_ball.GetPosition(), m_shot.GetPower());
         m_state = State::Moving;
         m_strokes++;
         m_shotStart = m_ball.GetPosition();
@@ -98,47 +97,59 @@ void Gameplay::Update()
 //------------------------------------------------------------------------------------
 void Gameplay::SimulateStep(float dt)
 {
-    const bool moving = (m_state == State::Moving);
+    AdvancePhysics(dt);
+    m_trail.AddPoint(m_ball.GetPosition());
+    FireTurrets(dt);
+    MoveBullets(dt);
+    CheckRules();
+}
 
-    // Obstacles always move. The ball only moves while a shot is in play.
-    if (moving)
+// Obstacles always move. The ball only moves while a shot is in play.
+void Gameplay::AdvancePhysics(float dt)
+{
+    if (m_state == State::Moving)
     {
         if (Physics::Step(m_ball, m_level, m_levelTime, dt))   // true if the ball hit something
-            m_audio.PlayHit(0.5f);
+            Emit(EventType::BallHitWall, m_ball.GetPosition());
     }
     else
     {
         m_level.SetTime(m_levelTime + dt);
     }
     m_levelTime += dt;
+}
 
-    m_trail.AddPoint(m_ball.GetPosition());
+// Turrets fire on a fixed schedule from the moment of the shot
+void Gameplay::FireTurrets(float dt)
+{
+    if (m_state != State::Moving) return;
 
-    // turrets fire on a fixed schedule from the moment of the shot
-    if (moving)
-    {
-        m_shotTime += dt;
-        if (m_shotTime >= m_nextFire)
-        {
-            for (const Turret& turret : m_level.GetTurrets())
-                m_bullets.Fire(turret.GetBarrelTip(), turret.GetAngle());
-            m_nextFire += FireInterval;
-        }
-    }
+    m_shotTime += dt;
+    if (m_shotTime < m_nextFire) return;
 
-    // bullets fly in the same fixed steps in every state
+    for (const Turret& turret : m_level.GetTurrets())
+        m_bullets.Fire(turret.GetBarrelTip(), turret.GetAngle());
+    m_nextFire += FireInterval;
+}
+
+// Bullets fly in the same fixed steps in every state
+void Gameplay::MoveBullets(float dt)
+{
     m_bullets.Update(dt);
     Physics::StopBulletsAtObstacles(m_bullets, m_level.GetObstacles());
+}
 
-    // the rules below are only about a ball in flight
-    if (!moving) return;
+// The rules are only about a ball in flight
+void Gameplay::CheckRules()
+{
+    if (m_state != State::Moving) return;
 
     // win condition: ball touches the hole
     if (m_level.IsTouchingHole(m_ball))
     {
         m_ball.Stop();
         m_state = State::Won;
-        m_audio.PlayWin();
+        Emit(EventType::BallInHole, m_ball.GetPosition());
         m_particles.Burst(m_ball.GetPosition(), 40, GOLD);
 
         // save the strokes. Submit returns true if it beat the saved best
@@ -149,12 +160,10 @@ void Gameplay::SimulateStep(float dt)
     // hit by a bullet = +1 penalty stroke, back to where this shot was taken
     else if (Physics::BulletHitsBall(m_bullets, m_ball))
     {
-        m_particles.Burst(m_ball.GetPosition(), 30, RED);   // Burst where it was hit
+        Emit(EventType::BallHitByBullet, m_ball.GetPosition());
         m_strokes++;
         m_bullets.Clear();
         PlaceBall(m_shotStart);
-        m_message = "Hit by the turret!  +1 stroke";
-        m_messageTimer = MessageTime;
     }
 
     // friction stopped the ball -> aim again from where it rests
@@ -162,6 +171,41 @@ void Gameplay::SimulateStep(float dt)
     {
         m_state = State::Aiming;
         m_shot.ResetPhase();
+    }
+}
+
+void Gameplay::Emit(EventType type, Vector2 position, float strength)
+{
+    m_events.push_back(Event{ type, position, strength });
+}
+
+// Events are delivered after the simulation steps, never during them
+void Gameplay::DeliverEvents()
+{
+    for (const Event& event : m_events)
+    {
+        ReactToEvent(event);
+        for (EventListener* listener : m_listeners) listener->OnEvent(event);
+    }
+    m_events.clear();
+}
+
+// TEMP: particles and messages still live in Gameplay. They move to Effects and HUD later.
+void Gameplay::ReactToEvent(const Event& event)
+{
+    switch (event.type)
+    {
+    case EventType::BallInHole:
+        m_particles.Burst(event.position, 40, GOLD);
+        break;
+
+    case EventType::BallHitByBullet:
+        m_particles.Burst(event.position, 30, RED);
+        m_message = "Hit by the turret!  +1 stroke";
+        m_messageTimer = MessageTime;
+        break;
+
+    default: break;
     }
 }
 

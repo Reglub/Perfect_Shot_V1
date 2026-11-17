@@ -1,10 +1,11 @@
 #pragma once
 
 #include "raylib.h"
+#include "core/event.h"
 
 // Owns the sound system, the sound effects and the menu music.
 
-class Audio
+class Audio : public EventListener
 {
 public:
 	Audio();  // runs on game startup
@@ -16,8 +17,9 @@ public:
 
 	// call every frame while music is fed through the speakers
 	void Update();
-	void PlayHit(float volume = 1.0f);
-	void PlayWin(float volume = 1.0f);
+
+	// EventListener interface: reacts to events from the game (like a shot being fired)
+	void OnEvent(const Event& event) override;
 
 
 private:
@@ -25,4 +27,6 @@ private:
 	Music m_menuMusic{};  // saves the actual menu song
 	Sound m_hitSound{};
 	Sound m_winSound{};
+	void PlayHit(float volume = 1.0f);
+	void PlayWin(float volume = 1.0f);
 };

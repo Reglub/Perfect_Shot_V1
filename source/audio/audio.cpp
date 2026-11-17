@@ -31,6 +31,18 @@ void Audio::Update()
 	UpdateMusicStream(m_menuMusic); // keep sending to music to speakers
 }
 
+// Decides which sound each event makes
+void Audio::OnEvent(const Event& event)
+{
+	switch (event.type)
+	{
+	case EventType::ShotFired:   PlayHit(0.3f + 0.7f * event.strength); break;
+	case EventType::BallHitWall: PlayHit(0.5f); break;
+	case EventType::BallInHole:  PlayWin(); break;
+	default: break;
+	}
+}
+
 void Audio::PlayHit(float volume)
 {
 	SetSoundVolume(m_hitSound, volume);

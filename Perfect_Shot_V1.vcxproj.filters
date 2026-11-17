@@ -164,5 +164,8 @@
     <ClInclude Include="source\core\viewport.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="source\core\event.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
