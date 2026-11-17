@@ -80,16 +80,24 @@ void Gameplay::Update()
     }
 
     // The state only decides whether the player may give input
-    if (m_state == State::Aiming && m_shot.Update(m_ball))   // Fired this frame
-    {
-        Emit(EventType::ShotFired, m_ball.GetPosition(), m_shot.GetPower());
-        m_state = State::Moving;
-        m_strokes++;
-        m_shotStart = m_ball.GetPosition();
-        m_shotTime = 0.0f;
-        m_nextFire = FirstShotDelay;
-        m_trail.Clear();
-    }
+    if (m_state == State::Aiming && m_shot.Update(m_ball))
+        LaunchBall(m_shot.GetDirection(), m_shot.GetPower());
+
+    DeliverEvents();
+
+}
+
+void Gameplay::LaunchBall(Vector2 direction, float power)
+{
+    m_ball.Launch(Vector2Scale(direction, MaxShotSpeed * power));
+    Emit(EventType::ShotFired, m_ball.GetPosition(), power);
+
+    m_state = State::Moving;
+    m_strokes++;
+    m_shotStart = m_ball.GetPosition();
+    m_shotTime = 0.0f;
+    m_nextFire = FirstShotDelay;
+    m_trail.Clear();
 }
 
 //------------------------------------------------------------------------------------
@@ -150,7 +158,6 @@ void Gameplay::CheckRules()
         m_ball.Stop();
         m_state = State::Won;
         Emit(EventType::BallInHole, m_ball.GetPosition());
-        m_particles.Burst(m_ball.GetPosition(), 40, GOLD);
 
         // save the strokes. Submit returns true if it beat the saved best
         // (it also unlocks the next level in the menu).

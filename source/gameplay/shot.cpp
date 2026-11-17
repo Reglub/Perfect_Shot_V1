@@ -25,16 +25,11 @@ namespace
     }
 }
 
-Shot::Shot(float maxSpeed)
-    : m_maxSpeed(maxSpeed)
-{
-}
-
 //------------------------------------------------------------------------------------
 // Update: one phase at a time
 //------------------------------------------------------------------------------------
 
-bool Shot::Update(Ball& ball)
+bool Shot::Update(const Ball& ball)
 {
     // Can't aim while the ball is still moving
     if (Vector2Length(ball.GetVelocity()) > 0.0f) { m_dragging = false; return false; }
@@ -52,7 +47,7 @@ bool Shot::Update(Ball& ball)
     {
     case Phase::Angle: UpdateAngle(ball); return false;
     case Phase::Spin:  UpdateSpin(ball);  return false;
-    case Phase::Power: return UpdatePower(ball);
+    case Phase::Power: return UpdatePower();
     }
     return false;
 }
@@ -89,7 +84,7 @@ void Shot::UpdateSpin(const Ball& ball)
 }
 
 // Phase 3: drag the cue back, release to strike
-bool Shot::UpdatePower(Ball& ball)
+bool Shot::UpdatePower()
 {
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
@@ -109,17 +104,12 @@ bool Shot::UpdatePower(Ball& ball)
         if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT))
         {
             m_dragging = false;
-            if (m_power > 0.0f) { Fire(ball); return true; }
+            if (m_power > 0.0f) return true;
         }
     }
     return false;
 }
 
-void Shot::Fire(Ball& ball) const
-{
-    ball.Launch(Vector2Scale(m_direction, m_maxSpeed * m_power));
-    // TODO (spin physics): pass m_spin to the ball once spin is added there
-}
 
 //------------------------------------------------------------------------------------
 // Values

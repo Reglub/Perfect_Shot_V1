@@ -17,10 +17,9 @@ class Shot
 public:
     enum class Phase { Angle, Spin, Power };
 
-    explicit Shot(float maxSpeed = 1600.0f);   // Ball speed at 100% power, pixels/second
 
     // Returns true on the frame the ball was fired
-    bool Update(Ball& ball);
+    bool Update(const Ball& ball);
     void Draw(const Ball& ball) const;
 
     // back to phase 1 on reset
@@ -30,6 +29,7 @@ public:
     float GetAngleDegrees() const;              // 0 = right, 90 = up
     Vector2 GetStrikePoint() const { return m_strike; }  // x: -1 left, 1 right, y: -1 low, 1 high
     float GetPower() const { return m_power; }   // 0.0 to 1.0
+    Vector2 GetDirection() const { return m_direction; }   // unit vector the ball will travel
 
     void SetStrikePoint(Vector2 strike);
     void SetPower(float power);
@@ -37,15 +37,13 @@ public:
 private:
 	void UpdateAngle(const Ball& ball); 
 	void UpdateSpin(const Ball& ball);
-	bool UpdatePower(Ball& ball); // true when fired
+    bool UpdatePower();; // true when fired
 
-    void Fire(Ball& ball) const;
 	float SideOffset(const Ball& ball) const;   // How far from the centre the cue will strike
 
     Vector2 PopupCenter(const Ball& ball) const;    // Where the enlarged ball picture is drawn
     void    DrawStrikePopup(const Ball& ball) const;
 
-    float   m_maxSpeed;
     Vector2 m_direction = { 1.0f, 0.0f };   // Unit vector the ball will travel
     Vector2 m_strike = { 0.0f, 0.0f };   // Where the cue strikes; (0, 0) = dead centre
     float   m_power = 0.5f;

@@ -50,6 +50,10 @@ private:
     void DeliverEvents();                    // hand this frame's events to everyone, then clear them
     void ReactToEvent(const Event& event);   // TEMP: particles and messages, until Effects and HUD exist
 
+    void LaunchBall(Vector2 direction, float power);   // the only way the ball gets launched
+
+    static constexpr float MaxShotSpeed = 1600.0f;     // ball speed at 100% power, pixels/second
+
     std::vector<Event>          m_events;      // what happened since the last delivery
     std::vector<EventListener*> m_listeners;   // who wants to know (not owned)
 
