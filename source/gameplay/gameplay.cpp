@@ -69,88 +69,69 @@ void Gameplay::Update()
     m_level.UpdateTurrets(m_ball);   // Turrets aim at the ball
     m_particles.Update(deltaTime);   // bursts keep fading in every state
 
-    // Let the trail catch up to a resting ball, so it shrinks away instead of freezing.
-    // Each new point at the ball's position pushes the oldest point off the end.
-    if (m_state != State::Moving) m_trail.AddPoint(m_ball.GetPosition());
-
     if (m_messageTimer > 0.0f) m_messageTimer -= deltaTime;   // count down the message
 
-    // while the ball moves, bullets are part of the fixed-step simulation (SimulateStep).
-    // Otherwise they just finish flying (and stop at walls), using the normal frame time.
-    if (m_state != State::Moving)
+    // Fixed timestep: the simulation ALWAYS advances in steps of exactly 1/60 s,
+    // whatever the state. Leftover time (m_accumulator) carries over to the next frame.
+    m_accumulator += deltaTime;
+    while (m_accumulator >= FixedStep)
     {
-        m_bullets.Update(deltaTime);
-        Physics::StopBulletsAtObstacles(m_bullets, m_level.GetObstacles());
+        SimulateStep(FixedStep);
+        m_accumulator -= FixedStep;
     }
 
-    // Obstacles keep moving while aiming. While the ball moves, SimulateStep moves them instead
-    if (m_state != State::Moving)
+    // The state only decides whether the player may give input
+    if (m_state == State::Aiming && m_shot.Update(m_ball))   // Fired this frame
     {
-        m_levelTime += deltaTime;
-        m_level.SetTime(m_levelTime);
-    }
-
-    // game loop machine: Aiming -> Moving -> Won/Lost
-    switch (m_state)
-    {
-    case State::Aiming:
-        if (m_shot.Update(m_ball))   // Fired this frame
-        {
-            m_audio.PlayHit(0.3f + 0.7f * m_shot.GetPower());
-            m_state = State::Moving;
-            m_strokes++;
-            m_shotStart = m_ball.GetPosition();
-            m_shotTime = 0.0f;
-            m_nextFire = FirstShotDelay;
-            m_accumulator = 0.0f;
-            m_trail.Clear();
-        }
-        break;
-
-    case State::Moving:
-    {
-        // timestep, leftovers (m_accumulator) from last frame are added to next frame
-        m_accumulator += deltaTime;
-        while (m_accumulator >= FixedStep && m_state == State::Moving)
-        {
-            SimulateStep(FixedStep);
-            m_accumulator -= FixedStep;
-        }
-        break;
-
-    }
-    // won just waiting for the player to restart or go back to the menu
-    case State::Won:
-        break;
+        m_audio.PlayHit(0.3f + 0.7f * m_shot.GetPower());
+        m_state = State::Moving;
+        m_strokes++;
+        m_shotStart = m_ball.GetPosition();
+        m_shotTime = 0.0f;
+        m_nextFire = FirstShotDelay;
+        m_trail.Clear();
     }
 }
 
 //------------------------------------------------------------------------------------
-// One fixed step of a moving ball
+// One fixed step of the simulation
 //------------------------------------------------------------------------------------
 void Gameplay::SimulateStep(float dt)
 {
-    // Moves the ball and the obstacles together, starting from this step's time
-    if (Physics::Step(m_ball, m_level, m_levelTime, dt))   // checks to see if the ball has made a collision
+    const bool moving = (m_state == State::Moving);
+
+    // Obstacles always move. The ball only moves while a shot is in play.
+    if (moving)
     {
-        m_audio.PlayHit(0.5f);
+        if (Physics::Step(m_ball, m_level, m_levelTime, dt))   // true if the ball hit something
+            m_audio.PlayHit(0.5f);
+    }
+    else
+    {
+        m_level.SetTime(m_levelTime + dt);
     }
     m_levelTime += dt;
 
     m_trail.AddPoint(m_ball.GetPosition());
 
     // turrets fire on a fixed schedule from the moment of the shot
-    m_shotTime += dt;
-    if (m_shotTime >= m_nextFire)
+    if (moving)
     {
-        for (const Turret& turret : m_level.GetTurrets())
-            m_bullets.Fire(turret.GetBarrelTip(), turret.GetAngle());
-        m_nextFire += FireInterval;
+        m_shotTime += dt;
+        if (m_shotTime >= m_nextFire)
+        {
+            for (const Turret& turret : m_level.GetTurrets())
+                m_bullets.Fire(turret.GetBarrelTip(), turret.GetAngle());
+            m_nextFire += FireInterval;
+        }
     }
 
-    // bullets fly in the same fixed steps as the ball, so hits are the same every time
+    // bullets fly in the same fixed steps in every state
     m_bullets.Update(dt);
     Physics::StopBulletsAtObstacles(m_bullets, m_level.GetObstacles());
+
+    // the rules below are only about a ball in flight
+    if (!moving) return;
 
     // win condition: ball touches the hole
     if (m_level.IsTouchingHole(m_ball))
