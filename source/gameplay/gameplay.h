@@ -7,6 +7,7 @@
 #include "effects/effects.h"
 #include "core/input.h"
 #include "core/event.h"
+#include "ui/hud.h"
 
 #include <vector>
 
@@ -47,7 +48,6 @@ private:
 
     void Emit(EventType type, Vector2 position = { 0, 0 }, float strength = 0.0f);   // record an event
     void DeliverEvents();                    // hand this frame's events to everyone, then clear them
-    void ReactToEvent(const Event& event);   // TEMP: particles and messages, until Effects and HUD exist
 
     void LaunchBall(Vector2 direction, float power);   // the only way the ball gets launched
 
@@ -66,6 +66,7 @@ private:
     Input m_input;
 
     Effects   m_effects;                        // trail and bursts (listens to events)
+    HUD       m_hud;                            // on-screen text (listens to events)
     Bullets   m_bullets{ BulletSpeed };         // turret bullets
 
     State m_state = State::Aiming;
@@ -74,11 +75,6 @@ private:
 
     Vector2 m_shotStart = { 0, 0 };             // where the current shot was taken (for the penalty)
     bool  m_newBest = false;                    // the win beat the saved best
-
-    // a short message on screen (e.g. after a penalty), shown for MessageTime seconds
-    const char* m_message = "";
-    float m_messageTimer = 0.0f;
-    static constexpr float MessageTime = 2.0f;
 
     float m_shotTime = 0.0f;                    // seconds since the shot
     float m_levelTime = 0.0f;                   // seconds since the level started (moves the obstacles)

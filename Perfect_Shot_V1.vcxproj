@@ -169,6 +169,7 @@
     <ClCompile Include="source\gameplay\turret.cpp" />
     <ClCompile Include="source\core\window.cpp" />
     <ClCompile Include="source\main.cpp" />
+    <ClCompile Include="source\ui\hud.cpp" />
     <ClCompile Include="source\ui\mainMenu.cpp" />
     <ClCompile Include="source\ui\theme.cpp" />
   </ItemGroup>
@@ -198,6 +199,7 @@
     <ClInclude Include="source\core\screenManager.h" />
     <ClInclude Include="source\gameplay\turret.h" />
     <ClInclude Include="source\core\window.h" />
+    <ClInclude Include="source\ui\hud.h" />
     <ClInclude Include="source\ui\mainMenu.h" />
     <ClInclude Include="source\ui\theme.h" />
   </ItemGroup>

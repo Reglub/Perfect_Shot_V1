@@ -1,9 +1,7 @@
 #include "gameplay.h"
 #include "levelList.h"
 #include "physics/physics.h"
-#include "ui/theme.h"
 #include "ui/highScore.h"
-#include "core/config.h"
 
 #include "raymath.h"
 #include <algorithm>
@@ -13,6 +11,7 @@ Gameplay::Gameplay(HighScores& scores)
     : m_scores(scores), m_level(LevelList::Build(1)), m_ball(m_level.GetTeePosition())
 {
     AddListener(m_effects);
+    AddListener(m_hud);
 }
 
 // Start a new level and reset the stroke count
@@ -22,8 +21,7 @@ void Gameplay::Start(int levelNumber)
     m_level = LevelList::Build(levelNumber);
     m_strokes = 0;
     m_newBest = false;
-    m_message = "";
-    m_messageTimer = 0.0f;
+    m_hud.Clear();
     m_levelTime = 0.0f;   // Obstacles start moving from the beginning
     m_effects.Clear();
     m_bullets.Clear();
@@ -68,7 +66,7 @@ void Gameplay::Update()
     m_level.UpdateTurrets(m_ball);   // Turrets aim at the ball
     m_effects.Update(deltaTime);   // bursts keep fading in every state
 
-    if (m_messageTimer > 0.0f) m_messageTimer -= deltaTime;   // count down the message
+    m_hud.Update(deltaTime);   // count down the message
 
     // Fixed timestep: the simulation ALWAYS advances in steps of exactly 1/60 s,
     // whatever the state. Leftover time (m_accumulator) carries over to the next frame.
@@ -190,21 +188,11 @@ void Gameplay::DeliverEvents()
 {
     for (const Event& event : m_events)
     {
-        ReactToEvent(event);
         for (EventListener* listener : m_listeners) listener->OnEvent(event);
     }
     m_events.clear();
 }
 
-// TEMP: the message still lives in Gameplay. It moves to the HUD next.
-void Gameplay::ReactToEvent(const Event& event)
-{
-    if (event.type == EventType::BallHitByBullet)
-    {
-        m_message = "Hit by the turret!  +1 stroke";
-        m_messageTimer = MessageTime;
-    }
-}
 
 //------------------------------------------------------------------------------------
 // Draw
@@ -219,44 +207,8 @@ void Gameplay::Draw() const
     m_ball.Draw();
     m_effects.DrawBursts();
 
-    // Text in the theme's colour, so it matches the menu
-    const Color text = Theme::TextColor();
-    const Vector2 strike = m_shot.GetStrikePoint();
-    // strokes and the saved best ("-" until the level has been finished)
-    const int best = m_scores.GetBest(m_levelNumber);
-    const char* bestText = (best > 0) ? TextFormat("%i", best) : "-";
-    DrawText(TextFormat("Level %i     Strokes: %i     Best: %s", m_levelNumber, m_strokes, bestText), 20, 20, 30, text);
-    DrawText(TextFormat("Angle: %.1f     Strike: %+.2f, %+.2f     Power: %i%%",
-        m_shot.GetAngleDegrees(), strike.x, strike.y, (int)(m_shot.GetPower() * 100.0f)),
-        20, 60, 24, text);
+    m_hud.DrawStatus(m_levelNumber, m_strokes, m_scores.GetBest(m_levelNumber), m_shot);
 
-    // Instructions at the bottom of the screen, in a smaller font
-    const char* help = "";
-    switch (m_shot.GetPhase())
-    {
-    case Shot::Phase::Angle: help = "1. Aim: move the mouse, click to lock"; break;
-    case Shot::Phase::Spin:  help = "2. Strike point: move over the ball picture, click to lock  (right-click: back)"; break;
-    case Shot::Phase::Power: help = "3. Power: drag the cue back and release (right-click: back)"; break;
-    }
-    DrawText(TextFormat("%s     R: restart   Backspace: menu", help), 20, Config::DesignHeight - 40, 20, text);
-
-    // messages centred on screen. MeasureText gives a text's width in pixels,
-    // so (screen width - text width) / 2 is where it must start to be centred.
-    auto drawCentered = [](const char* message, int y, int size, Color color)
-        {
-            DrawText(message, (Config::DesignWidth - MeasureText(message, size)) / 2, y, size, color);
-        };
-
-    if (m_state == State::Won)
-    {
-        const char* result = (m_strokes == 1) ? "Hole in one!"
-            : TextFormat("In the hole in %i strokes!", m_strokes);
-        drawCentered(result, 410, 40, Theme::AccentColor());
-        drawCentered(m_newBest ? "New best!  Press R to play again" : "Press R to play again",
-            450, 24, Theme::AccentColor());
-    }
-    else if (m_messageTimer > 0.0f)
-    {
-        drawCentered(m_message, 443, 32, Theme::AccentColor());
-    }
+    if (m_state == State::Won) m_hud.DrawResult(m_strokes, m_newBest);
+    else                       m_hud.DrawMessage();
 }
