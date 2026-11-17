@@ -24,13 +24,7 @@
     <ClCompile Include="source\core\game.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="source\ui\exitPrompt.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="source\ui\highScore.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="source\core\screenManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="source\gameplay\obstacle.cpp">
@@ -63,9 +57,6 @@
     <ClCompile Include="source\core\input.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="source\ui\mainMenu.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="source\external\raygui.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -96,6 +87,15 @@
     <ClCompile Include="source\screens\playScreen.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="source\core\screenStack.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\screens\exitPrompt.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\screens\menuScreen.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="source\core\window.h">
@@ -104,13 +104,7 @@
     <ClInclude Include="source\core\game.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="source\ui\exitPrompt.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="source\ui\highScore.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="source\core\screenManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\gameplay\obstacle.h">
@@ -141,9 +135,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\core\input.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="source\ui\mainMenu.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\external\raygui.h">
@@ -183,6 +174,18 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\screens\playScreen.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\core\screen.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\core\screenStack.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\screens\exitPrompt.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\screens\menuScreen.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

@@ -148,6 +148,7 @@
   <ItemGroup>
     <ClCompile Include="source\audio\audio.cpp" />
     <ClCompile Include="source\core\input.cpp" />
+    <ClCompile Include="source\core\screenStack.cpp" />
     <ClCompile Include="source\effects\effects.cpp" />
     <ClCompile Include="source\effects\particles.cpp" />
     <ClCompile Include="source\effects\trail.cpp" />
@@ -159,19 +160,18 @@
     <ClCompile Include="source\gameplay\match.cpp" />
     <ClCompile Include="source\gameplay\shot.cpp" />
     <ClCompile Include="source\gameplay\surface.cpp" />
+    <ClCompile Include="source\screens\exitPrompt.cpp" />
+    <ClCompile Include="source\screens\menuScreen.cpp" />
     <ClCompile Include="source\screens\playScreen.cpp" />
-    <ClCompile Include="source\ui\exitPrompt.cpp" />
     <ClCompile Include="source\core\game.cpp" />
     <ClCompile Include="source\ui\highScore.cpp" />
     <ClCompile Include="source\gameplay\obstacle.cpp" />
     <ClCompile Include="source\physics\physics.cpp" />
     <ClCompile Include="source\gameplay\ball.cpp" />
-    <ClCompile Include="source\core\screenManager.cpp" />
     <ClCompile Include="source\gameplay\turret.cpp" />
     <ClCompile Include="source\core\window.cpp" />
     <ClCompile Include="source\main.cpp" />
     <ClCompile Include="source\ui\hud.cpp" />
-    <ClCompile Include="source\ui\mainMenu.cpp" />
     <ClCompile Include="source\ui\theme.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -179,6 +179,8 @@
     <ClInclude Include="source\core\config.h" />
     <ClInclude Include="source\core\event.h" />
     <ClInclude Include="source\core\input.h" />
+    <ClInclude Include="source\core\screen.h" />
+    <ClInclude Include="source\core\screenStack.h" />
     <ClInclude Include="source\core\viewport.h" />
     <ClInclude Include="source\effects\effects.h" />
     <ClInclude Include="source\effects\particles.h" />
@@ -191,18 +193,17 @@
     <ClInclude Include="source\gameplay\match.h" />
     <ClInclude Include="source\gameplay\shot.h" />
     <ClInclude Include="source\gameplay\surface.h" />
+    <ClInclude Include="source\screens\exitPrompt.h" />
+    <ClInclude Include="source\screens\menuScreen.h" />
     <ClInclude Include="source\screens\playScreen.h" />
-    <ClInclude Include="source\ui\exitPrompt.h" />
     <ClInclude Include="source\core\game.h" />
     <ClInclude Include="source\ui\highScore.h" />
     <ClInclude Include="source\gameplay\obstacle.h" />
     <ClInclude Include="source\physics\physics.h" />
     <ClInclude Include="source\gameplay\ball.h" />
-    <ClInclude Include="source\core\screenManager.h" />
     <ClInclude Include="source\gameplay\turret.h" />
     <ClInclude Include="source\core\window.h" />
     <ClInclude Include="source\ui\hud.h" />
-    <ClInclude Include="source\ui\mainMenu.h" />
     <ClInclude Include="source\ui\theme.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

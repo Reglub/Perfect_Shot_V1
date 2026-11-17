@@ -1,13 +1,12 @@
 #pragma once
 
-#include "window.h"
-#include "ui/exitprompt.h"
-#include "ui/highscore.h"
-#include "screenManager.h"
+#include "core/window.h"
+#include "core/screen.h"
+#include "core/screenStack.h"
+#include "ui/highScore.h"
 #include "audio/audio.h"
 
-
-// Owns everything in the game and runs the main loop.
+// Runs the main loop until the player quits.
 class Game
 {
 public:
@@ -16,13 +15,12 @@ public:
 
 private:
     void Update();
-    void Draw() const;
+    void Draw();
 
-    // Order matters: members are created top to bottom,
-    // so the window must come first
-    Window        m_window;
-    Audio         m_audio;
-    ExitPrompt    m_exitPrompt;
-    HighScores    m_highScores;   // Use m_highScores.Submit(level, score) / GetBest(level)
-    ScreenManager m_screens;
+    // Order matters: members are created top to bottom, so the window must come first
+    Window      m_window;
+    Audio       m_audio;
+    HighScores  m_highScores;
+    Services    m_services{ m_highScores, m_audio };   // what screens may use
+    ScreenStack m_screens;
 };

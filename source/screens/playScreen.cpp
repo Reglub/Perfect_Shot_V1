@@ -3,44 +3,26 @@
 
 #include <algorithm>
 
-PlayScreen::PlayScreen(HighScores& scores, EventListener& sound)
-    : m_scores(scores)
+PlayScreen::PlayScreen(int levelNumber, Services& services)
+    : m_services(services)
+    , m_match(levelNumber, services.scores)
 {
-    m_listeners = { &m_effects, &m_hud, &sound };
-}
-
-// A brand-new match each time, so nothing has to be reset by hand
-void PlayScreen::Start(int levelNumber)
-{
-    m_match.emplace(levelNumber, m_scores);
-    for (EventListener* listener : m_listeners) m_match->AddListener(*listener);
-
-    m_shot.ResetPhase();
-    m_effects.Clear();
-    m_hud.Clear();
-    m_accumulator = 0.0f;
-}
-
-bool PlayScreen::BackRequested()
-{
-    // Return the flag and reset it so it only triggers once
-    const bool requested = m_backRequested;
-    m_backRequested = false;
-    return requested;
+    m_match.AddListener(m_effects);
+    m_match.AddListener(m_hud);
+    m_match.AddListener(services.sound);
 }
 
 //------------------------------------------------------------------------------------
-// Update
+// Tick
 //------------------------------------------------------------------------------------
-void PlayScreen::Update()
+ScreenRequest PlayScreen::Tick()
 {
-    if (!m_match) return;
+    // Restart at stroke 0: a brand-new play screen replaces this one
+    if (m_input.IsPressed(Action::Restart))
+        return ScreenRequest::Replace(std::make_unique<PlayScreen>(m_match.GetLevelNumber(), m_services));
 
-    // restart at stroke 0
-    if (m_input.IsPressed(Action::Restart)) { Start(m_match->GetLevelNumber()); return; }
-
-    // back to menu quick button
-    if (IsKeyPressed(KEY_BACKSPACE)) { m_backRequested = true; return; }
+    // Back to the menu underneath
+    if (IsKeyPressed(KEY_BACKSPACE)) return ScreenRequest::Pop();
 
     // Limit deltaTime to avoid big jumps after a hitch (e.g. when the window is dragged)
     const float deltaTime = std::min(GetFrameTime(), MaxFrameTime);
@@ -52,19 +34,20 @@ void PlayScreen::Update()
     m_accumulator += deltaTime;
     while (m_accumulator >= Match::FixedStep)
     {
-        m_match->Step();
-        m_effects.FollowBall(m_match->GetBall().GetPosition());
+        m_match.Step();
+        m_effects.FollowBall(m_match.GetBall().GetPosition());
         m_accumulator -= Match::FixedStep;
     }
 
     // The match decides whether the player may shoot; the cue turns the mouse into a shot
-    if (m_match->CanShoot() && m_shot.Update(m_match->GetBall()))
+    if (m_match.CanShoot() && m_shot.Update(m_match.GetBall()))
     {
-        m_match->LaunchBall(m_shot.GetDirection(), m_shot.GetPower());
+        m_match.LaunchBall(m_shot.GetDirection(), m_shot.GetPower());
         m_shot.ResetPhase();   // the next shot starts again at phase 1
     }
 
-    m_match->DeliverEvents();
+    m_match.DeliverEvents();
+    return ScreenRequest::Stay();
 }
 
 //------------------------------------------------------------------------------------
@@ -72,20 +55,17 @@ void PlayScreen::Update()
 //------------------------------------------------------------------------------------
 void PlayScreen::Draw() const
 {
-    if (!m_match) return;
-    const Match& match = *m_match;
-
-    match.GetLevel().Draw();
+    m_match.GetLevel().Draw();
     m_effects.DrawTrail();
-    match.GetBullets().Draw();
+    m_match.GetBullets().Draw();
 
-    if (match.CanShoot()) m_shot.Draw(match.GetBall());
-    match.GetBall().Draw();
+    if (m_match.CanShoot()) m_shot.Draw(m_match.GetBall());
+    m_match.GetBall().Draw();
     m_effects.DrawBursts();
 
-    const int level = match.GetLevelNumber();
-    m_hud.DrawStatus(level, match.GetStrokes(), m_scores.GetBest(level), m_shot);
+    const int level = m_match.GetLevelNumber();
+    m_hud.DrawStatus(level, m_match.GetStrokes(), m_services.scores.GetBest(level), m_shot);
 
-    if (match.IsWon()) m_hud.DrawResult(match.GetStrokes(), match.IsNewBest());
-    else               m_hud.DrawMessage();
+    if (m_match.IsWon()) m_hud.DrawResult(m_match.GetStrokes(), m_match.IsNewBest());
+    else                 m_hud.DrawMessage();
 }
