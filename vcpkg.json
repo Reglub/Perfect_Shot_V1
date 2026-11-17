@@ -1,5 +1,6 @@
 {
   "dependencies": [
-    "raylib"
+    "raylib",
+    "box2d"
   ]
 }

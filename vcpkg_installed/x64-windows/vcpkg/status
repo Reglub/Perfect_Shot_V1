@@ -2,14 +2,14 @@ Package: vcpkg-cmake-config
 Version: 2026-07-21
 Architecture: x64-windows
 Multi-Arch: same
-Abi: 1ce3ec39d11f02e363402d580af4ae621036decb38e72036c4d51a492d8711de
+Abi: c1e54148a79dcdc170233c845f27286fd7bb881911b12cc7eb8da39193d45199
 Status: install ok installed
 
 Package: vcpkg-cmake
 Version: 2025-08-07
 Architecture: x64-windows
 Multi-Arch: same
-Abi: 429a4d78fb5b0d086d890b7521326f2aa4d65dc24cb450e58a99aea3ae41f79f
+Abi: 0fc4844b77141329139a53400386154d5a77ecbb00072093a27f2b64a0f28eff
 Status: install ok installed
 
 Package: stb
@@ -92,7 +92,7 @@ Version: master
 Depends: vcpkg-cmake, vcpkg-cmake-config
 Architecture: x64-windows
 Multi-Arch: same
-Abi: 27708a69eff9acab0eff2bbb96faadc31d3005c973c031c214d62a11df066735
+Abi: 3563d3466540d2aed3b166784864e65028ea5ac1b3468ffe9cc2968b21150203
 Description: raylib from upstream master
 Status: install ok installed
 
@@ -110,4 +110,13 @@ Architecture: x64-windows
 Multi-Arch: same
 Description: Build raylib with audio module
 Status: purge ok not-installed
+
+Package: box2d
+Version: 3.1.1
+Depends: vcpkg-cmake, vcpkg-cmake-config
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 483925e3d970354c72dac64e28915733bf1b618f01ee1584b80a4b2d130e6d8c
+Description: An open source C++ engine for simulating rigid bodies in 2D
+Status: install ok installed
 
