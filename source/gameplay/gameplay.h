@@ -4,8 +4,7 @@
 #include "gameplay/ball.h"
 #include "gameplay/shot.h"
 #include "gameplay/bullet.h"
-#include "effects/trail.h"
-#include "effects/particles.h"
+#include "effects/effects.h"
 #include "core/input.h"
 #include "core/event.h"
 
@@ -66,8 +65,7 @@ private:
     Shot  m_shot;
     Input m_input;
 
-    Trail     m_trail;                          // tail behind the ball
-    Particles m_particles;                      // burst on win / hit
+    Effects   m_effects;                        // trail and bursts (listens to events)
     Bullets   m_bullets{ BulletSpeed };         // turret bullets
 
     State m_state = State::Aiming;

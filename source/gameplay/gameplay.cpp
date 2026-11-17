@@ -12,6 +12,7 @@
 Gameplay::Gameplay(HighScores& scores)
     : m_scores(scores), m_level(LevelList::Build(1)), m_ball(m_level.GetTeePosition())
 {
+    AddListener(m_effects);
 }
 
 // Start a new level and reset the stroke count
@@ -24,7 +25,7 @@ void Gameplay::Start(int levelNumber)
     m_message = "";
     m_messageTimer = 0.0f;
     m_levelTime = 0.0f;   // Obstacles start moving from the beginning
-    m_particles.Clear();
+    m_effects.Clear();
     m_bullets.Clear();
     PlaceBall(m_level.GetTeePosition());
 }
@@ -35,7 +36,6 @@ void Gameplay::PlaceBall(Vector2 position)
     m_ball.Stop();
     m_ball.SetPosition(position);
     m_state = State::Aiming;
-    m_trail.Clear();
     m_shot.ResetPhase();
 }
 
@@ -66,7 +66,7 @@ void Gameplay::Update()
     const float deltaTime = std::min(GetFrameTime(), MaxFrameTime);
 
     m_level.UpdateTurrets(m_ball);   // Turrets aim at the ball
-    m_particles.Update(deltaTime);   // bursts keep fading in every state
+    m_effects.Update(deltaTime);   // bursts keep fading in every state
 
     if (m_messageTimer > 0.0f) m_messageTimer -= deltaTime;   // count down the message
 
@@ -97,7 +97,6 @@ void Gameplay::LaunchBall(Vector2 direction, float power)
     m_shotStart = m_ball.GetPosition();
     m_shotTime = 0.0f;
     m_nextFire = FirstShotDelay;
-    m_trail.Clear();
 }
 
 //------------------------------------------------------------------------------------
@@ -106,7 +105,7 @@ void Gameplay::LaunchBall(Vector2 direction, float power)
 void Gameplay::SimulateStep(float dt)
 {
     AdvancePhysics(dt);
-    m_trail.AddPoint(m_ball.GetPosition());
+    m_effects.FollowBall(m_ball.GetPosition());
     FireTurrets(dt);
     MoveBullets(dt);
     CheckRules();
@@ -197,22 +196,13 @@ void Gameplay::DeliverEvents()
     m_events.clear();
 }
 
-// TEMP: particles and messages still live in Gameplay. They move to Effects and HUD later.
+// TEMP: the message still lives in Gameplay. It moves to the HUD next.
 void Gameplay::ReactToEvent(const Event& event)
 {
-    switch (event.type)
+    if (event.type == EventType::BallHitByBullet)
     {
-    case EventType::BallInHole:
-        m_particles.Burst(event.position, 40, GOLD);
-        break;
-
-    case EventType::BallHitByBullet:
-        m_particles.Burst(event.position, 30, RED);
         m_message = "Hit by the turret!  +1 stroke";
         m_messageTimer = MessageTime;
-        break;
-
-    default: break;
     }
 }
 
@@ -222,12 +212,12 @@ void Gameplay::ReactToEvent(const Event& event)
 void Gameplay::Draw() const
 {
     m_level.Draw();
-    m_trail.Draw();
+    m_effects.DrawTrail();
     m_bullets.Draw();
 
     if (m_state == State::Aiming) m_shot.Draw(m_ball);
     m_ball.Draw();
-    m_particles.Draw();
+    m_effects.DrawBursts();
 
     // Text in the theme's colour, so it matches the menu
     const Color text = Theme::TextColor();

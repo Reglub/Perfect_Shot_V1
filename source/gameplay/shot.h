@@ -37,7 +37,7 @@ public:
 private:
 	void UpdateAngle(const Ball& ball); 
 	void UpdateSpin(const Ball& ball);
-    bool UpdatePower();; // true when fired
+    bool UpdatePower(); // true when fired
 
 	float SideOffset(const Ball& ball) const;   // How far from the centre the cue will strike
 

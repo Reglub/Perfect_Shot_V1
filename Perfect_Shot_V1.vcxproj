@@ -148,6 +148,7 @@
   <ItemGroup>
     <ClCompile Include="source\audio\audio.cpp" />
     <ClCompile Include="source\core\input.cpp" />
+    <ClCompile Include="source\effects\effects.cpp" />
     <ClCompile Include="source\effects\particles.cpp" />
     <ClCompile Include="source\effects\trail.cpp" />
     <ClCompile Include="source\gameplay\bullet.cpp" />
@@ -177,6 +178,7 @@
     <ClInclude Include="source\core\event.h" />
     <ClInclude Include="source\core\input.h" />
     <ClInclude Include="source\core\viewport.h" />
+    <ClInclude Include="source\effects\effects.h" />
     <ClInclude Include="source\effects\particles.h" />
     <ClInclude Include="source\effects\trail.h" />
     <ClInclude Include="source\gameplay\bullet.h" />
