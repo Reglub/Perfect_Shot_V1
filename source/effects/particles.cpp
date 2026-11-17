@@ -1,4 +1,5 @@
 #include "particles.h"
+#include "core/config.h"
 
 #include <algorithm>
 #include <cmath>
@@ -26,8 +27,8 @@ void Particles::Burst(Vector2 position, int count, Color color, float maxSpeed, 
 }
 
 void Particles::Update(float deltaTime) {
-	const float width = (float)GetScreenWidth();
-	const float height = (float)GetScreenHeight();
+	const float width = (float)Config::DesignWidth;
+	const float height = (float)Config::DesignHeight;
 
 	for (Particle& p : m_particles)
 	{

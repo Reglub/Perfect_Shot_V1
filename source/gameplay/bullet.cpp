@@ -1,4 +1,5 @@
 #include "gameplay/bullet.h"
+#include "core/config.h"
 
 #include <algorithm>
 #include <cmath>
@@ -24,8 +25,8 @@ void Bullets::Fire(Vector2 position, float angle, Color color)
 
 void Bullets::Update(float deltaTime)
 {
-    const float width = (float)GetScreenWidth();
-    const float height = (float)GetScreenHeight();
+    const float width = (float)Config::DesignWidth;
+    const float height = (float)Config::DesignHeight;
     const float margin = m_radius * 2.0f;   // Same off-screen margin as the example
 
     for (Bullet& b : m_bullets)

@@ -173,7 +173,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="source\audio\audio.h" />
+    <ClInclude Include="source\core\config.h" />
     <ClInclude Include="source\core\input.h" />
+    <ClInclude Include="source\core\viewport.h" />
     <ClInclude Include="source\effects\particles.h" />
     <ClInclude Include="source\effects\trail.h" />
     <ClInclude Include="source\gameplay\bullet.h" />

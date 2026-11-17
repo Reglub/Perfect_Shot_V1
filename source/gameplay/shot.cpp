@@ -1,5 +1,6 @@
 #include "shot.h"
 #include "ball.h"
+#include "core/config.h"
 #include "raymath.h"
 #include <cmath>
 
@@ -157,14 +158,14 @@ Vector2 Shot::PopupCenter(const Ball& ball) const
 
     // Ball in the left half of the screen -> picture to its right, and vice versa,
     // so the picture always sits toward the middle where there's room
-    const float side = (b.x < GetScreenWidth() / 2.0f) ? 1.0f : -1.0f;
+    const float side = (b.x < Config::DesignWidth / 2.0f) ? 1.0f : -1.0f;
     const float distance = ball.GetRadius() + PopupGap + PopupRadius;   // Centre to centre
 
     // Level with the ball, then nudged to stay fully on screen
     const float edge = PopupRadius + PopupMargin;
     return Vector2{
-        Clamp(b.x + side * distance, edge, GetScreenWidth() - edge),
-        Clamp(b.y,                   edge, GetScreenHeight() - edge)
+        Clamp(b.x + side * distance, edge, Config::DesignWidth - edge),
+        Clamp(b.y,                   edge, Config::DesignHeight - edge)
     };
 }
 

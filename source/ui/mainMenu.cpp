@@ -3,6 +3,7 @@
 #include "highScore.h"
 #include "external/raygui.h"
 #include <algorithm>
+#include "core/config.h"
 
 // unnamed namespace means it is private for this file only - helper functions and constants
 namespace
@@ -15,7 +16,7 @@ namespace
     void DrawCentered(const char* text, int y, int fontSize, Color color)
     {
         // Measure the width of the text and calculate the x position to center it
-        int x = (1600 - MeasureText(text, fontSize)) / 2;
+        int x = (Config::DesignWidth - MeasureText(text, fontSize)) / 2;
         DrawText(text, x, y, fontSize, color);
     }
 }
@@ -48,7 +49,7 @@ void MainMenu::Draw() const
     const int perfectWidth = MeasureText("PERFECT ", titleSize);
     const int titleWidth = perfectWidth + MeasureText("SHOT", titleSize);
     // Calculate the x position to center the title
-    const int titleX = (1600 - titleWidth) / 2;
+    const int titleX = (Config::DesignWidth - titleWidth) / 2;
 
     // Draw the title with "PERFECT" in the normal text color and "SHOT" in the accent color
     DrawText("PERFECT", titleX, 50, titleSize, Theme::TextColor());

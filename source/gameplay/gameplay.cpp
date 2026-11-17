@@ -4,6 +4,7 @@
 #include "ui/theme.h"
 #include "ui/highScore.h"
 #include "audio/audio.h"
+#include "core/config.h"
 
 #include "raymath.h"
 #include <algorithm>
@@ -215,13 +216,13 @@ void Gameplay::Draw() const
     case Shot::Phase::Spin:  help = "2. Strike point: move over the ball picture, click to lock  (right-click: back)"; break;
     case Shot::Phase::Power: help = "3. Power: drag the cue back and release (right-click: back)"; break;
     }
-    DrawText(TextFormat("%s     R: restart   Backspace: menu", help), 20, 900 - 40, 20, text);
+    DrawText(TextFormat("%s     R: restart   Backspace: menu", help), 20, Config::DesignHeight - 40, 20, text);
 
     // messages centred on screen. MeasureText gives a text's width in pixels,
     // so (screen width - text width) / 2 is where it must start to be centred.
     auto drawCentered = [](const char* message, int y, int size, Color color)
         {
-            DrawText(message, (1600 - MeasureText(message, size)) / 2, y, size, color);
+            DrawText(message, (Config::DesignWidth - MeasureText(message, size)) / 2, y, size, color);
         };
 
     if (m_state == State::Won)

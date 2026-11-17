@@ -3,10 +3,12 @@
 #include "ui/theme.h"
 #include "external/raygui.h"
 #include "audio/audio.h"
+#include "config.h"
+#include "viewport.h"
 
 Game::Game()
 // size of the window
-    : m_window(1920, 1080, "Perfect Shot")
+    : m_window(Config::WindowWidth, Config::WindowHeight, "Perfect Shot")
     , m_screens(m_highScores, m_audio)
 {
 }
@@ -25,7 +27,10 @@ void Game::Run()
 void Game::Update()
 {
 
-    SetMouseScale(1.0f / 1.2f, 1.0f / 1.2f);
+    const float scale = Viewport::Scale();
+    const Vector2 offset = Viewport::Offset();
+    SetMouseOffset((int)-offset.x, (int)-offset.y);
+    SetMouseScale(1.0f / scale, 1.0f / scale);
 
     m_audio.Update();
 
@@ -48,7 +53,7 @@ void Game::Update()
 // Draw the current screen and the exit prompt (if open)
 void Game::Draw() const
 {
-    Camera2D view = { Vector2{0,0}, Vector2{0,0}, 0.0f, 1.2f };
+    Camera2D view = { Viewport::Offset(), Vector2{0,0}, 0.0f, Viewport::Scale() };
     // From raylib: start drawing
     BeginDrawing();
 
