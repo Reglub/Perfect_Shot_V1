@@ -18,25 +18,22 @@
     <ClCompile Include="source\main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="source\core\window.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="source\core\game.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="source\ui\highScore.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="source\actor\obstacle.cpp">
+    <ClCompile Include="source\actors\obstacle.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="source\actor\ball.cpp">
+    <ClCompile Include="source\actors\ball.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="source\physics\physics.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="source\actor\turret.cpp">
+    <ClCompile Include="source\actors\turret.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="source\gameplay\shot.cpp">
@@ -51,10 +48,7 @@
     <ClCompile Include="source\effects\particles.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="source\actor\bullet.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="source\core\input.cpp">
+    <ClCompile Include="source\actors\bullet.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="source\external\raygui.cpp">
@@ -66,7 +60,7 @@
     <ClCompile Include="source\gameplay\levelList.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="source\actor\cue.cpp">
+    <ClCompile Include="source\actors\cue.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="source\gameplay\surface.cpp">
@@ -96,33 +90,30 @@
     <ClCompile Include="source\screens\menuScreen.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="source\actor\actor.cpp">
+    <ClCompile Include="source\actors\actor.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="source\actor\hole.cpp">
+    <ClCompile Include="source\actors\hole.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="source\core\window.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="source\core\game.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\ui\highScore.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="source\actor\obstacle.h">
+    <ClInclude Include="source\actors\obstacle.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="source\actor\ball.h">
+    <ClInclude Include="source\actors\ball.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\physics\physics.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="source\actor\turret.h">
+    <ClInclude Include="source\actors\turret.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\gameplay\shot.h">
@@ -137,10 +128,7 @@
     <ClInclude Include="source\effects\particles.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="source\actor\bullet.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="source\core\input.h">
+    <ClInclude Include="source\actors\bullet.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\external\raygui.h">
@@ -152,7 +140,7 @@
     <ClInclude Include="source\gameplay\levelList.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="source\actor\cue.h">
+    <ClInclude Include="source\actors\cue.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\gameplay\surface.h">
@@ -162,9 +150,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\core\config.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="source\core\viewport.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\core\event.h">
@@ -194,10 +179,10 @@
     <ClInclude Include="source\screens\menuScreen.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="source\actor\actor.h">
+    <ClInclude Include="source\actors\actor.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="source\actor\hole.h">
+    <ClInclude Include="source\actors\hole.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
