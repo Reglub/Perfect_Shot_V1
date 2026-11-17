@@ -8,7 +8,7 @@ void ScreenManager::Update()
     switch (m_currentScreen)
     {
     case Screen::Menu:       UpdateMenu();       break;
-    case Screen::Gameplay:    UpdateGameplay();    break;
+    case Screen::Play:    UpdateGameplay();    break;
     }
 }
 
@@ -17,7 +17,7 @@ void ScreenManager::Draw() const
     switch (m_currentScreen)
     {
     case Screen::Menu:       DrawMenu();       break;
-    case Screen::Gameplay:    DrawGameplay();    break;
+    case Screen::Play:    DrawGameplay();    break;
     }
 }
 
@@ -41,8 +41,8 @@ void ScreenManager::UpdateMenu()
     case MenuAction::PlayLevel:
         if (LevelList::Exists(m_mainMenu.GetChosenLevel()))
         {
-            m_gameplay.Start(m_mainMenu.GetChosenLevel());
-            ChangeTo(Screen::Gameplay);
+            m_play.Start(m_mainMenu.GetChosenLevel());
+            ChangeTo(Screen::Play);
         }
         break;
 
@@ -70,15 +70,15 @@ void ScreenManager::DrawMenu() const
 void ScreenManager::UpdateGameplay()
 {
     // update the gameplay screen
-    m_gameplay.Update();
+    m_play.Update();
 
     // if the player clicked the back button, go back to the menu
-    if (m_gameplay.BackRequested()) ChangeTo(Screen::Menu);
+    if (m_play.BackRequested()) ChangeTo(Screen::Menu);
 }
 
 // Draw the gameplay screen (level, ball, bullets, etc.)
 void ScreenManager::DrawGameplay() const
 {
     // Draw the gameplay screen (level, ball, bullets, etc.)
-    m_gameplay.Draw();
+    m_play.Draw();
 }
