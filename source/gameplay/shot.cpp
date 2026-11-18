@@ -1,5 +1,5 @@
 #include "shot.h"
-#include "ball.h"
+#include "actors/ball.h"
 #include "core/config.h"
 #include "raymath.h"
 #include <cmath>
@@ -7,6 +7,57 @@
 // namespace with no name means its contents are only visible in this file, they are helper functions for Shot.cpp
 namespace
 {
+    // The pool cue, drawn behind the ball while the player sets up a shot
+    constexpr float CueLength = 320.0f;
+    constexpr float CueThickness = 10.0f;
+    constexpr float CueTipGap = 4.0f;   // Small gap so the tip never overlaps the ball at rest
+
+    // ballCenter / ballRadius : the ball being hit
+    // direction   : where the ball will travel (length 1); the cue sits on the opposite side
+    // sideOffset  : how far the strike point is from the centre line, in pixels
+    //               (+ = to the right when looking along the shot, - = to the left, 0 = centre)
+    // pullBack    : gap between the cue tip and the ball, in pixels (grows as power is dragged)
+    void DrawCue(Vector2 ballCenter, float ballRadius, Vector2 direction, float sideOffset, float pullBack)
+    {
+        // "Right" when looking along the shot: the direction turned 90 degrees.
+        // (Screen y points down, so (-y, x) is the right-hand side.)
+        const Vector2 side = { -direction.y, direction.x };
+
+        // Keep the strike point on the ball: never further out than its edge
+        const float offset = Clamp(sideOffset, -ballRadius, ballRadius);
+
+        // Where the tip touches the ball's edge: slide sideways by 'offset', then back to the edge.
+        // Pythagoras: at sideways distance 'offset', the edge is sqrt(r^2 - offset^2) behind the centre.
+        const float   behind = sqrtf(ballRadius * ballRadius - offset * offset);
+        const Vector2 contact = Vector2Subtract(Vector2Add(ballCenter, Vector2Scale(side, offset)),
+            Vector2Scale(direction, behind));
+
+        // The tip sits a little further back, plus however far the cue is pulled
+        const Vector2 tip = Vector2Subtract(contact, Vector2Scale(direction, CueTipGap + pullBack));
+
+        // raylib's DrawRectanglePro draws a rotated rectangle:
+        //   - the rectangle's (x, y) is where its 'origin' point is placed (here: the tip)
+        //   - origin { CueLength, thickness / 2 } is the middle of the rectangle's far end,
+        //     so the rectangle stretches BACKWARDS from the tip
+        //   - rotation (in degrees) turns it around that origin to match the shot direction
+        const float rotation = atan2f(direction.y, direction.x) * RAD2DEG;
+        const float half = CueThickness / 2.0f;
+
+        // Shaft (light wood), full length
+        DrawRectanglePro(Rectangle{ tip.x, tip.y, CueLength, CueThickness },
+            Vector2{ CueLength, half }, rotation, BEIGE);
+
+        // Butt (dark wood): the back 35% of the cue, drawn over the shaft
+        const float butt = CueLength * 0.35f;
+        DrawRectanglePro(Rectangle{ tip.x, tip.y, butt, CueThickness },
+            Vector2{ CueLength, half }, rotation, DARKBROWN);
+
+        // Chalked tip: a short blue piece at the very front
+        const float chalk = 8.0f;
+        DrawRectanglePro(Rectangle{ tip.x, tip.y, chalk, CueThickness },
+            Vector2{ chalk, half }, rotation, SKYBLUE);
+    }
+    
     // Like raylib's DrawLineDashed, but with a thickness (DrawLineDashed is always 1 px).
     // Walks from start to end, drawing a dash, skipping a gap, and so on.
     void DrawThickDashedLine(Vector2 start, Vector2 end, float dash, float gap,
@@ -205,5 +256,5 @@ void Shot::Draw(const Ball& ball) const
     // The cue: centred in phase 1, slid sideways from phase 2, pulled back by power in phase 3
     const float side = (m_phase == Phase::Angle) ? 0.0f : SideOffset(ball);
     const float pull = (m_phase == Phase::Power) ? m_power * MaxPull : 0.0f;
-    m_cue.Draw(center, r, m_direction, side, pull);
+    DrawCue(center, r, m_direction, side, pull);
 }

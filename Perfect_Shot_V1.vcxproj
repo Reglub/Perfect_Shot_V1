@@ -146,7 +146,6 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="source\actors\actor.cpp" />
     <ClCompile Include="source\actors\hole.cpp" />
     <ClCompile Include="source\audio\audio.cpp" />
     <ClCompile Include="source\core\screenStack.cpp" />
@@ -155,7 +154,6 @@
     <ClCompile Include="source\effects\trail.cpp" />
     <ClCompile Include="source\actors\bullet.cpp" />
     <ClCompile Include="source\external\raygui.cpp" />
-    <ClCompile Include="source\actors\cue.cpp" />
     <ClCompile Include="source\gameplay\level.cpp" />
     <ClCompile Include="source\gameplay\levelList.cpp" />
     <ClCompile Include="source\gameplay\match.cpp" />
@@ -167,7 +165,6 @@
     <ClCompile Include="source\core\game.cpp" />
     <ClCompile Include="source\ui\highScore.cpp" />
     <ClCompile Include="source\actors\obstacle.cpp" />
-    <ClCompile Include="source\physics\physics.cpp" />
     <ClCompile Include="source\actors\ball.cpp" />
     <ClCompile Include="source\actors\turret.cpp" />
     <ClCompile Include="source\main.cpp" />
@@ -187,7 +184,6 @@
     <ClInclude Include="source\effects\trail.h" />
     <ClInclude Include="source\actors\bullet.h" />
     <ClInclude Include="source\external\raygui.h" />
-    <ClInclude Include="source\actors\cue.h" />
     <ClInclude Include="source\gameplay\level.h" />
     <ClInclude Include="source\gameplay\levelList.h" />
     <ClInclude Include="source\gameplay\match.h" />
@@ -199,7 +195,6 @@
     <ClInclude Include="source\core\game.h" />
     <ClInclude Include="source\ui\highScore.h" />
     <ClInclude Include="source\actors\obstacle.h" />
-    <ClInclude Include="source\physics\physics.h" />
     <ClInclude Include="source\actors\ball.h" />
     <ClInclude Include="source\actors\turret.h" />
     <ClInclude Include="source\ui\hud.h" />
