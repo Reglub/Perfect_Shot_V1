@@ -87,7 +87,10 @@
     <ClCompile Include="source\actors\hole.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="source\core\camera.cpp">
+    <ClCompile Include="source\core\gameCamera.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\core\window.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -173,7 +176,7 @@
     <ClInclude Include="source\actors\hole.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="source\core\camera.h">
+    <ClInclude Include="source\core\gameCamera.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\core\window.h">

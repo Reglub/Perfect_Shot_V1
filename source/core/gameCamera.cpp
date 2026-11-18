@@ -1,4 +1,4 @@
-#include "Camera.h"
+#include "gameCamera.h"
 #include "config.h"
 
 #include "raymath.h"
@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <cmath>
 
-Camera::Camera(Rectangle bounds)
+GameCamera::GameCamera(Rectangle bounds)
     : m_bounds(bounds)
     , m_target{ bounds.x + bounds.width / 2.0f, bounds.y + bounds.height / 2.0f }
 {
@@ -21,7 +21,7 @@ Camera::Camera(Rectangle bounds)
 // Moving
 //------------------------------------------------------------------------------------
 
-void Camera::Follow(Vector2 point, float dt)
+void GameCamera::Follow(Vector2 point, float dt)
 {
     // Close a fraction of the gap each frame: fast when far away, gentle when close.
     // Using exp() makes it look the same at any frame rate.
@@ -30,14 +30,14 @@ void Camera::Follow(Vector2 point, float dt)
     KeepInBounds();
 }
 
-void Camera::Pan(Vector2 screenDelta)
+void GameCamera::Pan(Vector2 screenDelta)
 {
     // Zoomed in, one screen pixel covers less of the level
     m_target = Vector2Add(m_target, Vector2Scale(screenDelta, 1.0f / m_zoom));
     KeepInBounds();
 }
 
-void Camera::Zoom(float steps, Vector2 screenAnchor)
+void GameCamera::Zoom(float steps, Vector2 screenAnchor)
 {
     // Remember what's under the anchor (the mouse), zoom, then slide so it's under the anchor again
     const Vector2 before = ToWorld(screenAnchor);
@@ -50,7 +50,7 @@ void Camera::Zoom(float steps, Vector2 screenAnchor)
 
 // Never show past the level's edges. If the level is smaller than the screen
 // in one direction, centre it in that direction instead.
-void Camera::KeepInBounds()
+void GameCamera::KeepInBounds()
 {
     const float halfW = Config::DesignWidth / 2.0f / m_zoom;    // half the screen, in level units
     const float halfH = Config::DesignHeight / 2.0f / m_zoom;
@@ -66,7 +66,7 @@ void Camera::KeepInBounds()
 // Drawing and converting
 //------------------------------------------------------------------------------------
 
-Camera2D Camera::ToRaylib() const
+Camera2D GameCamera::ToRaylib() const
 {
     // raylib's 2D camera: 'target' (in the level) is drawn at 'offset' (on screen)
     const Vector2 screenCenter = { Config::DesignWidth / 2.0f, Config::DesignHeight / 2.0f };
@@ -76,25 +76,25 @@ Camera2D Camera::ToRaylib() const
 // raylib's BeginMode2D can't be used here: Game already uses it to fit the design
 // screen into the window, and a second BeginMode2D would replace that instead of
 // adding to it. rlgl (the layer under raylib) lets us stack the camera on top.
-void Camera::Begin() const
+void GameCamera::Begin() const
 {
     rlDrawRenderBatchActive();   // finish anything drawn before, with the old view
     rlPushMatrix();              // remember the current view (the screen fit)
     rlMultMatrixf(MatrixToFloat(GetCameraMatrix2D(ToRaylib())));   // and add the camera on top
 }
 
-void Camera::End() const
+void GameCamera::End() const
 {
     rlDrawRenderBatchActive();   // finish the level, with the camera's view
     rlPopMatrix();               // back to the plain screen, for the HUD
 }
 
-Vector2 Camera::ToWorld(Vector2 screenPoint) const
+Vector2 GameCamera::ToWorld(Vector2 screenPoint) const
 {
     return GetScreenToWorld2D(screenPoint, ToRaylib());
 }
 
-Vector2 Camera::ToScreen(Vector2 worldPoint) const
+Vector2 GameCamera::ToScreen(Vector2 worldPoint) const
 {
     return GetWorldToScreen2D(worldPoint, ToRaylib());
 }

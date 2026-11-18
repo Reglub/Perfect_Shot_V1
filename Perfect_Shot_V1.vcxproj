@@ -148,8 +148,9 @@
   <ItemGroup>
     <ClCompile Include="source\actors\hole.cpp" />
     <ClCompile Include="source\audio\audio.cpp" />
-    <ClCompile Include="source\core\camera.cpp" />
+    <ClCompile Include="source\core\gameCamera.cpp" />
     <ClCompile Include="source\core\screenStack.cpp" />
+    <ClCompile Include="source\core\window.cpp" />
     <ClCompile Include="source\effects\effects.cpp" />
     <ClCompile Include="source\effects\particles.cpp" />
     <ClCompile Include="source\effects\trail.cpp" />
@@ -176,7 +177,7 @@
     <ClInclude Include="source\actors\actor.h" />
     <ClInclude Include="source\actors\hole.h" />
     <ClInclude Include="source\audio\audio.h" />
-    <ClInclude Include="source\core\camera.h" />
+    <ClInclude Include="source\core\gameCamera.h" />
     <ClInclude Include="source\core\config.h" />
     <ClInclude Include="source\core\event.h" />
     <ClInclude Include="source\core\screen.h" />

@@ -7,10 +7,10 @@
 //   "screen" = the game's design screen (Config::DesignWidth x DesignHeight), where the HUD lives
 //   "world"  = the level, where actors live
 // (raylib already uses the name Camera for its 3D camera, hence GameCamera.)
-class Camera
+class GameCamera
 {
 public:
-    explicit Camera(Rectangle bounds);   // the level's area
+    explicit GameCamera(Rectangle bounds);   // the level's area
 
     void Follow(Vector2 point, float dt);               // glide toward a point in the level
     void Pan(Vector2 screenDelta);                      // move by an amount on screen
