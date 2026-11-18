@@ -1,5 +1,5 @@
 #include "level.h"
-#include "ball.h"
+#include "actors/ball.h"
 
 Level::Level(Vector2 teePosition, Vector2 holeCenter, float holeRadius, Vector2 size, Surface defaultSurface)
     : m_teePosition(teePosition), m_holeCenter(holeCenter), m_holeRadius(holeRadius), m_size(size), m_defaultSurface(defaultSurface)

@@ -1,6 +1,5 @@
 #pragma once
 
-#include "core/window.h"
 #include "core/screen.h"
 #include "core/screenStack.h"
 #include "ui/highScore.h"

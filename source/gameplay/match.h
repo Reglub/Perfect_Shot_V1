@@ -1,8 +1,8 @@
 #pragma once
 
 #include "level.h"
-#include "ball.h"
-#include "bullet.h"
+#include "actors/ball.h"
+#include "actors/bullet.h"
 #include "core/event.h"
 
 #include <vector>

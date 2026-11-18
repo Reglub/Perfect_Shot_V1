@@ -2,8 +2,8 @@
 
 #include <vector>
 #include "raylib.h"
-#include "obstacle.h"
-#include "turret.h"
+#include "actors/obstacle.h"
+#include "actors/turret.h"
 #include "surface.h"
 
 class Ball;
