@@ -1,6 +1,5 @@
 #include "core/game.h"
 #include "core/config.h"
-#include "core/viewport.h"
 #include "screens/menuScreen.h"
 #include "screens/exitPrompt.h"
 #include "ui/theme.h"
@@ -10,7 +9,6 @@
 #include <memory>
 
 Game::Game()
-    : m_window(Config::WindowWidth, Config::WindowHeight, "Perfect Shot")
 {
     SetExitKey(KEY_NULL);   // Escape opens the exit prompt instead of closing the game
     m_screens.Push(std::make_unique<MenuScreen>(m_services));
