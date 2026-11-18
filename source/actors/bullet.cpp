@@ -1,6 +1,4 @@
 #include "bullet.h"
-#include "gameplay/world.h"
-#include "ball.h"
 #include "raymath.h"
 
 #include <cmath>
@@ -13,22 +11,9 @@ Bullet::Bullet(Vector2 position, float angle, float speed, float radius, Color c
     m_velocity = Vector2{ speed * std::cos(angle), speed * std::sin(angle) };
 }
 
-void Bullet::Tick(float dt, World& world)
+void Bullet::Tick(float dt)
 {
-    // Look along the line this bullet is about to travel. The first thing on it stops the bullet.
-    const Vector2 next = Vector2Add(GetPosition(), Vector2Scale(m_velocity, dt));
-    const LineHit hit = world.CastLine(GetPosition(), next);
-
-    if (!hit.hit)
-    {
-        SetPosition(next);
-        return;
-    }
-
-    if (hit.actor != nullptr && hit.actor == world.GetBall())
-        world.Emit(EventType::BallHitByBullet, hit.actor->GetPosition());
-
-    Destroy();
+    SetPosition(Vector2Add(GetPosition(), Vector2Scale(m_velocity, dt)));
 }
 
 void Bullet::Draw() const

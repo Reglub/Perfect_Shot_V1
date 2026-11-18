@@ -1,5 +1,4 @@
 #include "particles.h"
-#include "core/config.h"
 
 #include <algorithm>
 #include <cmath>
@@ -27,8 +26,6 @@ void Particles::Burst(Vector2 position, int count, Color color, float maxSpeed, 
 }
 
 void Particles::Update(float deltaTime) {
-	const float width = (float)Config::DesignWidth;
-	const float height = (float)Config::DesignHeight;
 
 	for (Particle& p : m_particles)
 	{
@@ -46,8 +43,7 @@ void Particles::Update(float deltaTime) {
 	// remove particles that have faded out or left the screen
 	m_particles.erase(
 		std::remove_if(m_particles.begin(), m_particles.end(), [&](const Particle& p) {
-			return p.age >= p.lifetime || p.position.x < -p.radius || p.position.x > width + p.radius || p.position.y < -p.radius || p.position.y > height + p.radius;
-			}), m_particles.end());
+			return p.age >= p.lifetime;
 }
 
 void Particles::Draw() const
@@ -55,4 +51,3 @@ void Particles::Draw() const
 	for (const Particle& p : m_particles)
 		DrawCircleV(p.position, p.radius, p.color);
 }
-

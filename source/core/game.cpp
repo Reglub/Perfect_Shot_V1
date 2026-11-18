@@ -6,12 +6,14 @@
 
 #include "raylib.h"
 
-#include <algorithm>
 #include <memory>
 
 Game::Game()
     : m_window(Config::WindowWidth, Config::WindowHeight, "Perfect Shot")
 {
+    SetExitKey(KEY_NULL);   // Escape opens the exit prompt instead of closing the game
+    m_screens.Push(std::make_unique<MenuScreen>(m_services));
+}
 
 // Keep going until a screen asks to quit (which empties the stack)
 void Game::Run()

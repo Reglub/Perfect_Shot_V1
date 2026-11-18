@@ -1,52 +1,50 @@
 #pragma once
 
-#include <vector>
 #include "raylib.h"
-#include "actors/obstacle.h"
-#include "actors/turret.h"
-#include "surface.h"
+#include "gameplay/surface.h"
+#include "actors/actor.h"
 
-class Ball;
+#include <memory>
+#include <utility>
+#include <vector>
 
-// One level's layout: its size, the ground (a default surface plus zones of
-// other surfaces), the tee, the hole, and everything placed in between.
-// The ball and shot are owned by gameplay, not the level, since they change every shot.
-
+// One level: the ground (its size, surfaces and tee) and every actor placed on it.
+// It holds actors as Actors, so it never needs to know which kinds exist:
+// LevelLoader decides what goes in, and the Match runs them.
 class Level
 {
 public:
-    Level(Vector2 teePosition, Vector2 holeCenter, float holeRadius,
-        Vector2 size = Vector2{ 1600, 900 }, Surface defaultSurface = Surface::Felt);
-
-    // obstacle
-    void AddObstacle(const Obstacle& obstacle) { m_obstacles.push_back(obstacle); }
-    
-    // turret
-    void AddTurret(const Turret& turret) { m_turrets.push_back(turret); }
+    Level(Vector2 teePosition, Vector2 size = Vector2{ 1600, 900 }, Surface defaultSurface = Surface::Felt);
 
     // Surface zones are laid on top of the default surface. Where zones overlap,
     // the one added LAST wins (it's drawn on top, and it's what the ball feels).
     void AddSurfaceRect(Rectangle area, Surface surface);
     void AddSurfaceCircle(Vector2 center, float radius, Surface surface);
 
-    // Turrets aim at the ball
-    void UpdateTurrets(const Ball& ball);
-    void SetTime(float seconds);
-    void Draw() const;
+    // Create an actor in the level and return it, e.g. Spawn<Hole>(Vector2{ 1450, 160 }, 30.0f).
+    // Actors are drawn in the order they're spawned.
+    template <class T, class... Args>
+    T& Spawn(Args&&... args)
+    {
+        auto actor = std::make_unique<T>(std::forward<Args>(args)...);
+        T& spawned = *actor;
+        m_actors.push_back(std::move(actor));
+        return spawned;
+    }
+
+    std::vector<std::unique_ptr<Actor>>& GetActors() { return m_actors; }
+    const std::vector<std::unique_ptr<Actor>>& GetActors() const { return m_actors; }
+    void RemoveDestroyed();   // drop every actor that has been destroyed
+
+    void DrawGround() const;   // surfaces and the tee (the actors are drawn by whoever runs them)
 
     // What's under a point (the ball checks its centre)
     Surface SurfaceAt(Vector2 position) const;
 
-    // Rule checks (from shapes_collision_area: yes/no overlap tests)
-    bool IsTouchingHole(const Ball& ball) const;     // Win
-
-    Vector2 GetTeePosition() const { return m_teePosition; }
+    Vector2   GetTeePosition() const { return m_teePosition; }
     Rectangle GetBounds() const { return Rectangle{ 0, 0, m_size.x, m_size.y }; }
-    const std::vector<Obstacle>& GetObstacles() const { return m_obstacles; }
-    const std::vector<Turret>& GetTurrets() const { return m_turrets; }
 
 private:
-    
     // A patch of a different surface: a rectangle or a circle
     struct SurfaceZone
     {
@@ -57,13 +55,10 @@ private:
         Surface   surface;
     };
 
-    Vector2   m_teePosition;
-    Vector2   m_holeCenter;
-    float     m_holeRadius;
-    Vector2   m_size;
-    Surface   m_defaultSurface;
+    Vector2 m_teePosition;
+    Vector2 m_size;
+    Surface m_defaultSurface;
 
     std::vector<SurfaceZone> m_zones;
-    std::vector<Obstacle> m_obstacles;
-    std::vector<Turret>   m_turrets;
+    std::vector<std::unique_ptr<Actor>> m_actors;   // drawn in this order
 };

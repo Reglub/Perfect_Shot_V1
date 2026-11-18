@@ -1,5 +1,9 @@
 #include "surface.h"
 
+#include <algorithm>
+#include <cctype>
+#include <iterator>
+
 namespace
 {
     // One row per surface, in the SAME ORDER as the Surface enum in surface.h.
@@ -23,4 +27,23 @@ const SurfaceInfo& GetSurfaceInfo(Surface surface)
     // An enum class can be turned into a number: Felt = 0, Ice = 1, Sand = 2,
     // which is that surface's row in the table
     return SurfaceTable[static_cast<int>(surface)];
+}
+
+bool FindSurface(const std::string& name, Surface& surface)
+{
+    // Walk the table's rows, comparing names letter by letter, ignoring upper/lower case
+    for (int row = 0; row < (int)std::size(SurfaceTable); ++row)
+    {
+        const std::string rowName = SurfaceTable[row].name;
+        const bool same = rowName.size() == name.size()
+            && std::equal(rowName.begin(), rowName.end(), name.begin(),
+                [](char a, char b) { return std::tolower((unsigned char)a) == std::tolower((unsigned char)b); });
+
+        if (same)
+        {
+            surface = static_cast<Surface>(row);   // the row number is the enum value
+            return true;
+        }
+    }
+    return false;
 }

@@ -1,8 +1,9 @@
-#include "level.h"
-#include "actors/ball.h"
+#include "gameplay/level.h"
 
-Level::Level(Vector2 teePosition, Vector2 holeCenter, float holeRadius, Vector2 size, Surface defaultSurface)
-    : m_teePosition(teePosition), m_holeCenter(holeCenter), m_holeRadius(holeRadius), m_size(size), m_defaultSurface(defaultSurface)
+#include <algorithm>
+
+Level::Level(Vector2 teePosition, Vector2 size, Surface defaultSurface)
+    : m_teePosition(teePosition), m_size(size), m_defaultSurface(defaultSurface)
 {
 }
 
@@ -36,29 +37,20 @@ Surface Level::SurfaceAt(Vector2 position) const
 }
 
 //------------------------------------------------------------------------------------
-// Turrets
-void Level::UpdateTurrets(const Ball& ball)
-{
-    for (Turret& turret : m_turrets) turret.AimAt(ball.GetPosition());
-}
+// Actors
+//------------------------------------------------------------------------------------
 
-void Level::SetTime(float seconds)
+void Level::RemoveDestroyed()
 {
-    // Each obstacle works out its own position and angle from the time
-    for (Obstacle& obstacle : m_obstacles) obstacle.SetTime(seconds);
-}
-
-// Win condition: ball touches the hole
-bool Level::IsTouchingHole(const Ball& ball) const
-{
-    return CheckCollisionCircles(ball.GetPosition(), ball.GetRadius(), m_holeCenter, m_holeRadius);
+    m_actors.erase(std::remove_if(m_actors.begin(), m_actors.end(),
+        [](const std::unique_ptr<Actor>& actor) { return actor->IsDestroyed(); }), m_actors.end());
 }
 
 //------------------------------------------------------------------------------------
 // Draw
 //------------------------------------------------------------------------------------
 
-void Level::Draw() const
+void Level::DrawGround() const
 {
     // 1. The default surface covers the whole level
     DrawRectangleRec(GetBounds(), GetSurfaceInfo(m_defaultSurface).color);
@@ -74,12 +66,4 @@ void Level::Draw() const
     // 3. Tee: a white ring and dot marking where the first shot is taken
     DrawRing(m_teePosition, 30.0f, 33.0f, 0.0f, 360.0f, 48, Fade(RAYWHITE, 0.8f));
     DrawCircleV(m_teePosition, 4.0f, Fade(RAYWHITE, 0.8f));
-
-    // 4. Hole
-    DrawCircleV(m_holeCenter, m_holeRadius, BLACK);
-    DrawCircleLinesV(m_holeCenter, m_holeRadius + 3.0f, DARKGRAY);
-
-    // 5. Obstacles and turrets on top
-    for (const Obstacle& obstacle : m_obstacles) obstacle.Draw();
-    for (const Turret& turret : m_turrets)       turret.Draw();
 }

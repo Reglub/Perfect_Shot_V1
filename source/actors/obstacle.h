@@ -19,7 +19,7 @@ public:
     Obstacle& Moving(Vector2 offset, float period);                          // Moves by 'offset' and back every 'period' seconds
     Obstacle& Rotating(float degreesPerSecond, float startDegrees = 0.0f);   // Positive spins clockwise
 
-    void Tick(float dt, World& world) override;   // follows its path
+    void Tick(float dt) override;   // follows its path
     void Draw() const override;
 
 private:

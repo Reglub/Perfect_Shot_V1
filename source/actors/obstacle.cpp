@@ -41,7 +41,7 @@ Obstacle& Obstacle::Rotating(float degreesPerSecond, float startDegrees)
     return *this;
 }
 
-void Obstacle::Tick(float dt, World&)
+void Obstacle::Tick(float dt)
 {
     m_time += dt;
 

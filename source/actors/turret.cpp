@@ -1,7 +1,4 @@
 #include "turret.h"
-#include "gameplay/world.h"
-#include "ball.h"
-#include "bullet.h"
 
 #include <cmath>
 
@@ -10,27 +7,44 @@ Turret::Turret(Vector2 position, float baseRadius, float barrelLength)
 {
 }
 
-void Turret::Tick(float dt, World& world)
+void Turret::OnEvent(const Event& event)
 {
-    const Ball* ball = world.GetBall();
-    if (ball == nullptr) return;
-
-    // Angle from the turret to the ball (same maths as the following-eyes example)
-    const Vector2 to = { ball->GetPosition().x - GetPosition().x, ball->GetPosition().y - GetPosition().y };
-    SetAngle(std::atan2(to.y, to.x));
-
-    // Only fire while the ball rolls; start the schedule again for the next shot
-    if (!ball->IsInPlay())
+    switch (event.type)
     {
+    case EventType::PawnSpawned:
+        m_target = event.actor;
+        break;
+
+    case EventType::ShotFired:   // start the schedule from the moment of the shot
+        m_firing = true;
         m_shotTime = 0.0f;
         m_nextFire = FirstShotDelay;
-        return;
+        break;
+
+    case EventType::ShotEnded:
+        m_firing = false;
+        break;
+
+    default:
+        break;
     }
+}
+
+void Turret::Tick(float dt)
+{
+    // Angle from the turret to the target (same maths as the following-eyes example)
+    if (m_target != nullptr)
+    {
+        const Vector2 to = { m_target->GetPosition().x - GetPosition().x, m_target->GetPosition().y - GetPosition().y };
+        SetAngle(std::atan2(to.y, to.x));
+    }
+
+    if (!m_firing) return;
 
     m_shotTime += dt;
     if (m_shotTime >= m_nextFire)
     {
-        world.Spawn<Bullet>(GetBarrelTip(), GetAngle(), BulletSpeed);
+        Emit(Event{ EventType::TurretFired, GetBarrelTip(), BulletSpeed, GetAngle() });
         m_nextFire += FireInterval;
     }
 }

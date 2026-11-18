@@ -1,22 +1,29 @@
 #include "hole.h"
-#include "gameplay/world.h"
-#include "ball.h"
 
 Hole::Hole(Vector2 center, float radius)
     : Actor(center), m_radius(radius)
 {
 }
 
-void Hole::Tick(float, World& world)
+void Hole::OnEvent(const Event& event)
 {
-    const Ball* ball = world.GetBall();
+    switch (event.type)
+    {
+    case EventType::PawnSpawned: m_pawn = event.actor;  break;
+    case EventType::ShotFired:   m_shotInPlay = true;   break;
+    case EventType::ShotEnded:   m_shotInPlay = false;  break;
+    default: break;
+    }
+}
 
-    // From shapes_collision_area: a yes/no overlap test
-    const bool inside = ball != nullptr && ball->IsInPlay()
-        && CheckCollisionCircles(ball->GetPosition(), ball->GetRadius(), GetPosition(), m_radius);
+void Hole::Tick(float)
+{
+    // The ball drops in once its centre is over the hole (from shapes_collision_area: a yes/no test)
+    const bool inside = m_pawn != nullptr && m_shotInPlay
+        && CheckCollisionPointCircle(m_pawn->GetPosition(), GetPosition(), m_radius);
 
-    if (inside && !m_ballInside) world.Emit(EventType::BallInHole, ball->GetPosition());
-    m_ballInside = inside;
+    if (inside && !m_pawnInside) Emit(Event{ EventType::BallInHole, m_pawn->GetPosition() });
+    m_pawnInside = inside;
 }
 
 void Hole::Draw() const

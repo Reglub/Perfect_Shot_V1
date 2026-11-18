@@ -3,6 +3,7 @@
 #include "raylib.h"
 
 class Ball;
+class GameCamera;
 
 // Setting up and taking a shot with the pool cue, in three phases (mouse only):
 //   1. Angle : move the mouse around the ball to aim; click to lock.
@@ -17,9 +18,10 @@ public:
     enum class Phase { Angle, Spin, Power };
 
 
-    // Returns true on the frame the ball was fired
-    bool Update(const Ball& ball);
-    void Draw(const Ball& ball) const;
+    // Returns true on the frame the ball was fired. The camera turns the mouse into a point in the level.
+    bool Update(const Ball& ball, const GameCamera& camera);
+    void Draw(const Ball& ball) const;                                 // aim line, power ring, cue (in the level)
+    void DrawPopup(const Ball& ball, const GameCamera& camera) const;  // phase 2's ball picture (on the screen, over everything)
 
     // back to phase 1 on reset
     void ResetPhase() { m_phase = Phase::Angle; m_dragging = false; }
@@ -34,14 +36,13 @@ public:
     void SetPower(float power);
 
 private:
-	void UpdateAngle(const Ball& ball); 
-	void UpdateSpin(const Ball& ball);
-    bool UpdatePower(); // true when fired
+    void UpdateAngle(const Ball& ball, Vector2 mouse);         // mouse in the level
+    void UpdateSpin(const Ball& ball, const GameCamera& camera);
+    bool UpdatePower(Vector2 mouse);                           // true when fired
 
 	float SideOffset(const Ball& ball) const;   // How far from the centre the cue will strike
 
-    Vector2 PopupCenter(const Ball& ball) const;    // Where the enlarged ball picture is drawn
-    void    DrawStrikePopup(const Ball& ball) const;
+    Vector2 PopupCenter(const Ball& ball, const GameCamera& camera) const;   // where the picture is, on screen
 
     Vector2 m_direction = { 1.0f, 0.0f };   // Unit vector the ball will travel
     Vector2 m_strike = { 0.0f, 0.0f };   // Where the cue strikes; (0, 0) = dead centre

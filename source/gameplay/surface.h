@@ -1,6 +1,7 @@
 #pragma once
 
 #include "raylib.h"
+#include <string>
 
 // The kinds of ground the ball can roll over. Each level has a default surface
 // (usually Felt) plus zones of other surfaces laid on top.
@@ -23,3 +24,6 @@ struct SurfaceInfo
 
 // Look up a surface's info, e.g. GetSurfaceInfo(Surface::Ice).friction
 const SurfaceInfo& GetSurfaceInfo(Surface surface);
+
+// Find a surface by its name ("ice", "Ice" and "ICE" all work). False if there's no such surface.
+bool FindSurface(const std::string& name, Surface& surface);

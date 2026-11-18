@@ -16,7 +16,7 @@ public:
     bool    IsInPlay() const { return m_inPlay; }     // rolling after a shot (not resting, not sunk)
 
 private:
-    friend class World;   // only the world launches, moves and stops the ball
+    friend class Match;   // only the match launches, moves and stops the ball
 
     Vector2 m_velocity = { 0, 0 };
     float   m_radius;

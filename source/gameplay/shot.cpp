@@ -1,6 +1,9 @@
 #include "shot.h"
+
 #include "actors/ball.h"
 #include "core/config.h"
+#include "core/gameCamera.h"
+
 #include "raymath.h"
 #include <cmath>
 
@@ -80,8 +83,11 @@ namespace
 // Update: one phase at a time
 //------------------------------------------------------------------------------------
 
-bool Shot::Update(const Ball& ball)
+bool Shot::Update(const Ball& ball, const GameCamera& camera)
 {
+    // where the mouse is in the level
+    const Vector2 mouse = camera.ToWorld(GetMousePosition());
+
     // Can't aim while the ball is still moving
     if (Vector2Length(ball.GetVelocity()) > 0.0f) { m_dragging = false; return false; }
 
@@ -96,19 +102,19 @@ bool Shot::Update(const Ball& ball)
 
     switch (m_phase)
     {
-    case Phase::Angle: UpdateAngle(ball); return false;
-    case Phase::Spin:  UpdateSpin(ball);  return false;
-    case Phase::Power: return UpdatePower();
+    case Phase::Angle: UpdateAngle(ball, mouse); return false;
+    case Phase::Spin:  UpdateSpin(ball, camera);  return false;
+    case Phase::Power: return UpdatePower(mouse);
     }
     return false;
 }
 
 // Phase 1: aim toward the mouse
-void Shot::UpdateAngle(const Ball& ball)
+void Shot::UpdateAngle(const Ball& ball, Vector2 mouse)
 {
 	// Only follow the mouse when it is not on top of the ball, so the player 
     // can click to lock the angle without it jumping around
-    const Vector2 toMouse = Vector2Subtract(GetMousePosition(), ball.GetPosition());
+    const Vector2 toMouse = Vector2Subtract(mouse, ball.GetPosition());
     if (Vector2Length(toMouse) > ball.GetRadius())
         m_direction = Vector2Normalize(toMouse);
 
@@ -118,12 +124,12 @@ void Shot::UpdateAngle(const Ball& ball)
 }
 
 // Phase 2: slide the cue sideways to choose the strike point
-void Shot::UpdateSpin(const Ball& ball)
+void Shot::UpdateSpin(const Ball& ball, const GameCamera& camera)
 {
     // Mouse position relative to the picture's centre, scaled so the furthest allowed
     // strike point (80% of the radius) is 1. The picture is the ball seen from behind
     // the cue: right on the picture = the shot's right, up on the picture = a high hit.
-    const Vector2 toMouse = Vector2Subtract(GetMousePosition(), PopupCenter(ball));
+    const Vector2 toMouse = Vector2Subtract(GetMousePosition(), PopupCenter(ball, camera));
     const float   usable = PopupRadius * MaxSpinOffset;
 
     // Screen y points down, but "up" on the picture means a high hit, so flip y
@@ -135,12 +141,12 @@ void Shot::UpdateSpin(const Ball& ball)
 }
 
 // Phase 3: drag the cue back, release to strike
-bool Shot::UpdatePower()
+bool Shot::UpdatePower(Vector2 mouse)
 {
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
         m_dragging = true;
-        m_dragStart = GetMousePosition();
+        m_dragStart = mouse;
         SetPower(0.0f);   // A new drag starts from nothing
     }
 
@@ -148,7 +154,7 @@ bool Shot::UpdatePower()
     {
         // Only movement BACKWARDS along the aim line counts: the dot product with the
         // shot direction is negative when the mouse moves back, so flip its sign
-        const Vector2 moved = Vector2Subtract(GetMousePosition(), m_dragStart);
+        const Vector2 moved = Vector2Subtract(mouse, m_dragStart);
         const float   pull = -Vector2DotProduct(moved, m_direction);
         SetPower(pull / MaxPull);   // SetPower clamps to 0..1
 
@@ -193,14 +199,14 @@ float Shot::SideOffset(const Ball& ball) const
     return m_strike.x * ball.GetRadius() * MaxSpinOffset;
 }
 
-Vector2 Shot::PopupCenter(const Ball& ball) const
+Vector2 Shot::PopupCenter(const Ball& ball, const GameCamera& camera) const
 {
-    const Vector2 b = ball.GetPosition();
+    const Vector2 b = camera.ToScreen(ball.GetPosition());   // the ball, on screen
 
     // Ball in the left half of the screen -> picture to its right, and vice versa,
     // so the picture always sits toward the middle where there's room
     const float side = (b.x < Config::DesignWidth / 2.0f) ? 1.0f : -1.0f;
-    const float distance = ball.GetRadius() + PopupGap + PopupRadius;   // Centre to centre
+    const float distance = ball.GetRadius() * camera.GetZoom() + PopupGap + PopupRadius;
 
     // Level with the ball, then nudged to stay fully on screen
     const float edge = PopupRadius + PopupMargin;
@@ -214,9 +220,11 @@ Vector2 Shot::PopupCenter(const Ball& ball) const
 // Draw
 //------------------------------------------------------------------------------------
 
-void Shot::DrawStrikePopup(const Ball& ball) const
+void Shot::DrawPopup(const Ball& ball, const GameCamera& camera) const
 {
-    const Vector2 c = PopupCenter(ball);
+    if (m_phase != Phase::Spin) return;   // only in phase 2
+
+    const Vector2 c = PopupCenter(ball, camera);
     const float   usable = PopupRadius * MaxSpinOffset;
 
     // The enlarged ball, see-through so the level shows behind it
@@ -239,9 +247,6 @@ void Shot::Draw(const Ball& ball) const
 {
     const Vector2 center = ball.GetPosition();
     const float   r = ball.GetRadius();
-
-    // Phase 2: the enlarged ball picture, drawn first so the aim line stays on top of it
-    if (m_phase == Phase::Spin) DrawStrikePopup(ball);
 
     // Aim line: dashed, from the ball's edge forward
     const Vector2 start = Vector2Add(center, Vector2Scale(m_direction, r + 4.0f));
