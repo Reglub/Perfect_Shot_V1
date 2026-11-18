@@ -73,3 +73,22 @@ void Obstacle::Draw() const
         break;
     }
 }
+
+Collision Obstacle::GetCollision() const
+{
+    Collision collision;
+    const bool moves = (m_period > 0.0f) || (m_spin != 0.0f);
+    collision.type = moves ? BodyType::Kinematic : BodyType::Static;
+
+    if (m_shape == Shape::Circle)
+    {
+        collision.shape.kind = CollisionShape::Kind::Circle;
+        collision.shape.radius = m_radius;
+    }
+    else
+    {
+        collision.shape.kind = CollisionShape::Kind::Box;
+        collision.shape.halfSize = m_halfSize;
+    }
+    return collision;
+}

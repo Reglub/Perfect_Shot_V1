@@ -53,8 +53,6 @@ private:
 	bool m_dragging = false;    // true while the mouse is held down on the ball
 	Vector2 m_dragStart = { 0.0f, 0.0f };   // Where the mouse was pressed down on the ball
 
-	Cue m_cue;
-
 	static constexpr float MaxPull = 150.0f;        // How far back the cue can be pulled (pixels) for 100% power
 	static constexpr float MaxSpinOffset = 0.8f;    // furthest strike point from the centre of the ball, as a fraction of the ball's radius
 

@@ -11,6 +11,7 @@ public:
 
     void Tick(float dt) override;                  // aims, then fires on schedule
     void Draw() const override;
+    Collision GetCollision() const override;       // its base: a circle that never moves
     void OnEvent(const Event& event) override;     // who to aim at, and when to fire
 
 private:

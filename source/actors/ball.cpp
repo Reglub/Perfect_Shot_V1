@@ -14,3 +14,12 @@ void Ball::Draw() const
     const Vector2 edge = Vector2Rotate(Vector2{ m_radius * 0.8f, 0 }, GetAngle());
     DrawLineEx(Vector2Subtract(GetPosition(), edge), Vector2Add(GetPosition(), edge), 3.0f, Fade(WHITE, 0.6f));
 }
+
+Collision Ball::GetCollision() const
+{
+    Collision collision;
+    collision.type = BodyType::Dynamic;
+    collision.shape.kind = CollisionShape::Kind::Circle;
+    collision.shape.radius = m_radius;
+    return collision;
+}

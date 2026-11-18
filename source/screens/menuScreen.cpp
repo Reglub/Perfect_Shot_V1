@@ -1,7 +1,8 @@
-#include "screens/menuScreen.h"
-#include "screens/playScreen.h"
-#include "screens/exitPrompt.h"
-#include "gameplay/levelList.h"
+#include "menuScreen.h"
+#include "playScreen.h"
+#include "exitPrompt.h"
+
+#include "gameplay/levelLoader.h"
 #include "ui/theme.h"
 #include "ui/highScore.h"
 #include "core/config.h"
@@ -95,7 +96,7 @@ ScreenRequest MenuScreen::Gui()
         const Rectangle button = { 590, 290.0f + row * 75, 420, 60 };
 
         // Start the level, if it has been made yet
-        if (GuiButton(button, TextFormat("Level %d        Best: %s", level, best)) && LevelList::Exists(level))
+        if (GuiButton(button, TextFormat("Level %d        Best: %s", level, best)) && LevelLoader::Exists(level))
             request = ScreenRequest::Push(std::make_unique<PlayScreen>(level, m_services));
 
         GuiEnable();

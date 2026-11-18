@@ -9,6 +9,7 @@ public:
     explicit Ball(Vector2 position, float radius = 20.0f, Color color = MAROON);
 
     void Draw() const override;
+    Collision GetCollision() const override;   // a circle that physics moves
 
     Vector2 GetVelocity() const { return m_velocity; }   // pixels per second
     float   GetRadius() const { return m_radius; }

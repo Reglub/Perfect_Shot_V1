@@ -44,6 +44,7 @@ void Particles::Update(float deltaTime) {
 	m_particles.erase(
 		std::remove_if(m_particles.begin(), m_particles.end(), [&](const Particle& p) {
 			return p.age >= p.lifetime;
+			}), m_particles.end());
 }
 
 void Particles::Draw() const

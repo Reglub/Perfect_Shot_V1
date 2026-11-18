@@ -1,7 +1,9 @@
 #pragma once
 
 #include "raylib.h"
+
 #include "core/event.h"
+#include "physics/physics.h"
 
 #include <vector>
 #include <utility>
@@ -24,6 +26,11 @@ public:
     void    SetPosition(Vector2 position) { m_position = position; }
     void    SetAngle(float radians) { m_angle = radians; }
 
+    // How this actor takes part in physics. Most actors don't (the default).
+    virtual Collision GetCollision() const { return {}; }
+    BodyId GetBody() const { return m_body; }
+    void   SetBody(BodyId body) { m_body = body; }   // the match does this when it adds the body
+
     bool IsDestroyed() const { return m_destroyed; }
     void Destroy() { m_destroyed = true; }   // the match removes it at the end of the step
 
@@ -38,5 +45,6 @@ private:
     Vector2 m_position;
     float   m_angle;
     bool    m_destroyed = false;
+    BodyId  m_body = 0;    // 0 = no body
     std::vector<Event> m_outbox;   // announced, not yet collected
 };

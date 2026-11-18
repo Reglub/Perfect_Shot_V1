@@ -13,7 +13,8 @@ public:
     void Tick(float dt) override;   // flies straight
     void Draw() const override;
 
-    float GetRadius() const { return m_radius; }
+    float   GetRadius() const { return m_radius; }
+    Vector2 GetVelocity() const { return m_velocity; }   // the match checks the path it just flew
 
 private:
     Vector2 m_velocity;   // pixels per second

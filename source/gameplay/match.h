@@ -1,7 +1,9 @@
 #pragma once
 
-#include "gameplay/level.h"
+#include "level.h"
+
 #include "core/event.h"
+#include "physics/physics.h"
 
 #include <vector>
 
@@ -45,27 +47,34 @@ public:
 private:
     enum class State { Aiming, Moving, Won };
 
+    // Setting up physics
+    void AddEdgeWalls();      // the level's border, so the ball bounces off it
+    void AddMissingBodies();  // a body for every actor that wants one and doesn't have one yet
+
     // The parts of one step, in order
     void TickActors();
+    void MoveKinematicBodies();   // bodies follow the actors that move themselves
     void ApplyGroundFriction();
-    void MoveBall();          // TEMP: until Box2D
-    void CheckBulletHits();   // TEMP: until Box2D
+    void StepPhysics();           // the ball moves and bounces
+    void CheckBulletHits();
     void CheckBallStopped();
-    void Deliver();           // hand out every waiting event: the rules first, then actors, then listeners
-    void RemoveDestroyed();   // and anything that has left the level
+    void Deliver();               // hand out every waiting event: the rules first, then actors, then listeners
+    void RemoveDestroyed();       // and anything that has left the level
 
     void Publish(const Event& event) { m_pending.push_back(event); }   // waits for Deliver
     void ApplyRules(const Event& event);   // what something that happened means for the match
 
-    // The ball
+    // The ball (its body and the Ball actor are always changed together)
+    void SetBallVelocity(Vector2 velocity);
     void StopBall();                     // out of play, at rest where it is
     void PlaceBall(Vector2 position);    // out of play, at rest here
 
     HighScores& m_scores;
     int m_levelNumber;
 
-    Level m_level;            // the ground and every actor on it
-    Ball* m_ball = nullptr;   // one of the level's actors
+    Physics m_physics;        // the actors' bodies (before m_level, so it's destroyed after the actors)
+    Level   m_level;          // the ground and every actor on it
+    Ball* m_ball = nullptr; // one of the level's actors
 
     State   m_state = State::Aiming;
     int     m_strokes = 0;
@@ -77,4 +86,5 @@ private:
 
     static constexpr float MaxShotSpeed = 1600.0f;   // ball speed at 100% power, pixels/second
     static constexpr float StopSpeed = 1.0f;         // slower than this counts as stopped, pixels/second
+    static constexpr float EdgeThickness = 100.0f;   // the invisible walls around the level, pixels
 };

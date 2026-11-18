@@ -64,3 +64,12 @@ void Turret::Draw() const
     DrawCircleV(GetPosition(), m_baseRadius, GRAY);               // Base
     DrawCircleV(GetPosition(), m_baseRadius * 0.4f, DARKGRAY);    // Centre cap
 }
+
+Collision Turret::GetCollision() const
+{
+    Collision collision;
+    collision.type = BodyType::Static;
+    collision.shape.kind = CollisionShape::Kind::Circle;
+    collision.shape.radius = m_baseRadius;
+    return collision;
+}

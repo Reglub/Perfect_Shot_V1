@@ -21,6 +21,7 @@ public:
 
     void Tick(float dt) override;   // follows its path
     void Draw() const override;
+    Collision GetCollision() const override;   // still if it never moves, kinematic if it slides or spins
 
 private:
     Obstacle() = default;   // Use MakeRect / MakeCircle instead
