@@ -6,6 +6,7 @@
 
 #include "raylib.h"
 
+#include <algorithm>
 #include <memory>
 
 Game::Game()

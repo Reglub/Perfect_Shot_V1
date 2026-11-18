@@ -17,7 +17,6 @@ private:
     void Draw();
 
     // Order matters: members are created top to bottom, so the window must come first
-    Window      m_window;
     Audio       m_audio;
     HighScores  m_highScores;
     Services    m_services{ m_highScores, m_audio };   // what screens may use
