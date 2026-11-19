@@ -4,7 +4,8 @@
 #include "effects/trail.h"
 #include "effects/particles.h"
 
-// Shows the trail and bursts for what happened in the game.
+// one sentence: connect game events to visual effects
+
 class Effects : public EventListener
 {
 public:
@@ -12,7 +13,6 @@ public:
 
     void FollowBall(Vector2 position);   // add a trail point at the ball (once per fixed step)
     void Update(float deltaTime);        // fade the bursts
-    void Clear();                        // remove everything (new level)
 
     void DrawTrail() const;    // drawn under the ball
     void DrawBursts() const;   // drawn over everything

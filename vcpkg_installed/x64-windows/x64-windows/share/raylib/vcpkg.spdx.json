@@ -3,13 +3,13 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "documentNamespace": "https://spdx.org/spdxdocs/raylib-x64-windows-master-9df44cc7-fb14-4943-9868-860652075483",
-  "name": "raylib:x64-windows@master 27708a69eff9acab0eff2bbb96faadc31d3005c973c031c214d62a11df066735",
+  "documentNamespace": "https://spdx.org/spdxdocs/raylib-x64-windows-master-5912dd50-c142-49cb-8b9a-0e8fef983608",
+  "name": "raylib:x64-windows@master 3563d3466540d2aed3b166784864e65028ea5ac1b3468ffe9cc2968b21150203",
   "creationInfo": {
     "creators": [
       "Tool: vcpkg-2026-09-26-51bf87ca6e9bf3e622d84ff323bd202ab1ca0c0b"
     ],
-    "created": "2026-09-29T20:22:33Z"
+    "created": "2026-11-17T22:36:03Z"
   },
   "relationships": [
     {
@@ -146,7 +146,7 @@
     {
       "name": "raylib:x64-windows",
       "SPDXID": "SPDXRef-binary",
-      "versionInfo": "27708a69eff9acab0eff2bbb96faadc31d3005c973c031c214d62a11df066735",
+      "versionInfo": "3563d3466540d2aed3b166784864e65028ea5ac1b3468ffe9cc2968b21150203",
       "downloadLocation": "NONE",
       "licenseConcluded": "Zlib",
       "licenseDeclared": "NOASSERTION",
@@ -199,7 +199,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "bb2f60e2bdf2ca792ffca5dafc03b4fbe7b53a7564dfb3c2959a7eb185eb585f"
+          "checksumValue": "794a45145115f290af973506013c037f6348338a00b51ed94ce8ecc3a28e24bf"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -223,7 +223,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "49d7db07724c2a3fc74943c4d2f61d904121db9c6521a02f7b353b0780a2d94f"
+          "checksumValue": "4e0b0d6d4c628630bcb1ec7c5df4ea8658a4c8e8249c062cbe72491cc5696242"
         }
       ],
       "licenseConcluded": "NOASSERTION",

@@ -1,22 +1,28 @@
 #pragma once
 
-#include <string>
+#include "raylib.h"
 
-// raylib window. constructor and destructor.
+// one sentence: open the game window and scale it to the screen size
+
+// The game's window. It opens on construction and closes on destruction, and it fits the
+// design screen (Config::DesignWidth x DesignHeight) into whatever size the window really is:
+// scaled up or down, centred, with bars on the sides if the shapes don't match.
+// Everything inside BeginFrame / EndFrame is drawn in design pixels.
 class Window
 {
 public:
-    // constructor
-    Window(int width, int height, const std::string& title, int targetFPS = 60);
-
-	// destructor
+    Window(int width, int height, const char* title, int targetFPS = 60);
     ~Window();
 
     // Only one raylib window can exist, so copying makes no sense
     Window(const Window&) = delete;
     Window& operator=(const Window&) = delete;
 
+    void FitMouse() const;                      // once per frame, before input is read: the mouse reports design pixels
+    void BeginFrame(Color background) const;    // start drawing a frame, in design pixels
+    void EndFrame() const;                      // show it
+
 private:
-    int m_width;
-    int m_height;
+    float   GetScale() const;    // how much the design screen is enlarged to fit
+    Vector2 GetOffset() const;   // where its top-left corner sits, so it's centred
 };

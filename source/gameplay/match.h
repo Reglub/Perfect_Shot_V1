@@ -1,34 +1,43 @@
 #pragma once
 
-#include "level.h"
-#include "ball.h"
-#include "bullet.h"
+#include "gameplay/level.h"
 #include "core/event.h"
+#include "physics/physics.h"
 
 #include <vector>
 
+// forward declarations
+class Ball;
 class HighScores;
 
-// Advances one game of golf and announces what happened.
+// one sentence: a match plays a simulation of the golf game
+
+
+// Plays one game of golf on one level: it owns the level (the ground and its actors),
+// advances it one fixed step at a time, applies the rules, and announces what happened.
 // It never reads input, the clock or the window: the play screen feeds it time and shots.
 // A new Match is made every time a level starts or restarts.
 //   Stroke:  every shot counts one stroke (fewer is better).
 //   Stop:    friction stops the ball -> aim again from where it rests.
 //   Hit:     a turret's bullet hits the ball -> +1 stroke, back to where the shot was taken.
-//   Win:     the ball touches the hole -> the strokes are saved as the level's best (if better).
+//   Win:     the ball drops into the hole -> the strokes are saved as the level's best (if better).
 class Match
 {
 public:
     Match(int levelNumber, HighScores& scores);
 
-    // The match always advances in steps of exactly this long, so a shot always plays out the same
-    static constexpr float FixedStep = 1.0f / 60.0f;
+    Match(const Match&) = delete;              // the match owns its actors
+    Match& operator=(const Match&) = delete;
 
-    void Step();                                       // advance by one FixedStep
-    void LaunchBall(Vector2 direction, float power);   // the only way the ball gets launched
+    void Update(float frameTime);                      // move time forward (runs as many fixed steps as fit)
+    
+    // The only way the ball gets launched. strike: where the cue hits, as a fraction of the ball's
+    // radius, seen from behind the cue (x: + right, y: + high)
+    void LaunchBall(Vector2 direction, float power, Vector2 strike);
+   
+    void Draw() const;   // the ground and every actor except the ball (the screen draws the ball over the cue)
 
-    void AddListener(EventListener& listener) { m_listeners.push_back(&listener); }
-    void DeliverEvents();   // hand everything that happened to the listeners, then clear it
+    void AddListener(EventListener& listener) { m_listeners.push_back(&listener); }   // not owned
 
     // Read-only views, for the screen
     bool CanShoot() const { return m_state == State::Aiming; }
@@ -36,44 +45,51 @@ public:
     bool IsNewBest() const { return m_newBest; }
     int  GetLevelNumber() const { return m_levelNumber; }
     int  GetStrokes() const { return m_strokes; }
-    const Level& GetLevel() const { return m_level; }
-    const Ball& GetBall() const { return m_ball; }
-    const Bullets& GetBullets() const { return m_bullets; }
+    const Ball& GetBall() const { return *m_ball; }
+    Rectangle   GetBounds() const { return m_level.GetBounds(); }   // the level's area, for the camera
 
 private:
     enum class State { Aiming, Moving, Won };
 
-    void AdvancePhysics(float dt);   // obstacles always move; the ball moves while a shot is in play
-    void FireTurrets(float dt);      // turrets fire on a schedule counted from the shot
-    void MoveBullets(float dt);      // bullets fly, and stop at obstacles
-    void CheckRules();               // win, turret hit, ball stopped
+    // Setting up physics
+    void AddEdgeWalls();   // the level's border, so the ball bounces off it
+    void AddBodies();      // a body for every actor that asks for one (GetCollision)
 
-    void PlaceBall(Vector2 position);   // put the ball down, stopped, ready to aim
-    void Emit(EventType type, Vector2 position = { 0, 0 }, float strength = 0.0f);
+    // One fixed step, and its parts in order
+    void Step();
+    void TickActors();         // actors move themselves and announce things
+    void StepPhysics();        // bodies move; what they hit is announced
+    void Deliver();            // hand out every waiting event: the rules first, then actors, then listeners
+    void RemoveDestroyed();    // and anything that has left the level
 
-    // Order matters: members are created top to bottom, and the ball starts at the level's tee
-    HighScores& m_scores;          // TEMP: saving a win moves to GameMode later
-    int     m_levelNumber;
-    Level   m_level;
-    Ball    m_ball;
-    Bullets m_bullets{ BulletSpeed };
+    void Publish(const Event& event) { m_pending.push_back(event); }   // waits for Deliver
+    void ApplyRules(const Event& event);   // what something that happened means for the match
 
-    State m_state = State::Aiming;
-    int   m_strokes = 0;
-    bool  m_newBest = false;                // the win beat the saved best
-    Vector2 m_shotStart = { 0, 0 };         // where the current shot was taken (for the penalty)
+    // The ball (its body and the Ball actor are always changed together)
+    void SetBallVelocity(Vector2 velocity);
+    void StopBall();                     // out of play, at rest where it is
+    void PlaceBall(Vector2 position);    // out of play, at rest here
 
-    float m_levelTime = 0.0f;               // seconds since the level started (moves the obstacles)
-    float m_shotTime = 0.0f;                // seconds since the shot
-    float m_nextFire = 0.0f;                // when turrets fire next
+    HighScores& m_scores;
+    int m_levelNumber;
 
-    std::vector<Event>          m_events;      // what happened since the last delivery
-    std::vector<EventListener*> m_listeners;   // who wants to know (not owned)
+    Physics m_physics;        // the actors' bodies (before m_level, so it's destroyed after the actors)
+    Level   m_level;          // the ground and every actor on it
+    Ball* m_ball = nullptr; // one of the level's actors
 
-    static constexpr float MaxShotSpeed = 1600.0f;   // ball speed at 100% power, pixels/second
+    State   m_state = State::Aiming;
+    int     m_strokes = 0;
+    bool    m_newBest = false;             // the win beat the saved best
+    Vector2 m_shotStart = { 0, 0 };        // where the current shot was taken (for the penalty)
 
-    // turret timing, counted from the moment of the shot (these values were used to test level 1)
-    static constexpr float FirstShotDelay = 0.8f;    // seconds before the first bullet
-    static constexpr float FireInterval = 1.2f;      // seconds between bullets
-    static constexpr float BulletSpeed = 500.0f;     // pixels per second
+    float m_unsimulated = 0.0f;                // time Update was given that isn't a full step yet
+
+    std::vector<Event> m_pending;              // announced, not delivered yet
+    std::vector<EventListener*> m_listeners;   // outside the match: effects, HUD, audio
+
+    // The match always advances in steps of exactly this long, so a shot always plays out the same
+    static constexpr float FixedStep = 1.0f / 60.0f;
+
+    static constexpr float MaxShotSpeed = 2400.0f;   // ball speed at 100% power (centre hit), pixels/second
+    static constexpr float EdgeThickness = 100.0f;   // the invisible walls around the level, pixels
 };

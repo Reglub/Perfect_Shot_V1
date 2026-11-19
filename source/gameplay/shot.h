@@ -1,9 +1,11 @@
 #pragma once
 
 #include "raylib.h"
-#include "cue.h"
+
+// one sentence: handles the three phases of the shot
 
 class Ball;
+class GameCamera;
 
 // Setting up and taking a shot with the pool cue, in three phases (mouse only):
 //   1. Angle : move the mouse around the ball to aim; click to lock.
@@ -18,9 +20,10 @@ public:
     enum class Phase { Angle, Spin, Power };
 
 
-    // Returns true on the frame the ball was fired
-    bool Update(const Ball& ball);
-    void Draw(const Ball& ball) const;
+    // Returns true on the frame the ball was fired. The camera turns the mouse into a point in the level.
+    bool Update(const Ball& ball, const GameCamera& camera);
+    void Draw(const Ball& ball) const;                                 // aim line, power ring, cue (in the level)
+    void DrawPopup(const Ball& ball, const GameCamera& camera) const;  // phase 2's ball picture (on the screen, over everything)
 
     // back to phase 1 on reset
     void ResetPhase() { m_phase = Phase::Angle; m_dragging = false; }
@@ -28,21 +31,23 @@ public:
 	Phase GetPhase() const { return m_phase; }
     float GetAngleDegrees() const;              // 0 = right, 90 = up
     Vector2 GetStrikePoint() const { return m_strike; }  // x: -1 left, 1 right, y: -1 low, 1 high
-    float GetPower() const { return m_power; }   // 0.0 to 1.0
+    Vector2 GetStrikeOffset() const;                     // the same point as a fraction of the ball's radius
+    float GetPower() const { return m_power; }   // 0.0 to 1.0: how hard the cue moves
+    float GetBallPower() const;                  // what the ball gets after spin's cost (= power for a centre hit)
     Vector2 GetDirection() const { return m_direction; }   // unit vector the ball will travel
 
+
+private:
     void SetStrikePoint(Vector2 strike);
     void SetPower(float power);
 
-private:
-	void UpdateAngle(const Ball& ball); 
-	void UpdateSpin(const Ball& ball);
-    bool UpdatePower(); // true when fired
+    void UpdateAngle(const Ball& ball, Vector2 mouse);         // mouse in the level
+    void UpdateSpin(const Ball& ball, const GameCamera& camera);
+    bool UpdatePower(Vector2 mouse);                           // true when fired
 
 	float SideOffset(const Ball& ball) const;   // How far from the centre the cue will strike
 
-    Vector2 PopupCenter(const Ball& ball) const;    // Where the enlarged ball picture is drawn
-    void    DrawStrikePopup(const Ball& ball) const;
+    Vector2 PopupCenter(const Ball& ball, const GameCamera& camera) const;   // where the picture is, on screen
 
     Vector2 m_direction = { 1.0f, 0.0f };   // Unit vector the ball will travel
     Vector2 m_strike = { 0.0f, 0.0f };   // Where the cue strikes; (0, 0) = dead centre
@@ -52,8 +57,6 @@ private:
 
 	bool m_dragging = false;    // true while the mouse is held down on the ball
 	Vector2 m_dragStart = { 0.0f, 0.0f };   // Where the mouse was pressed down on the ball
-
-	Cue m_cue;
 
 	static constexpr float MaxPull = 150.0f;        // How far back the cue can be pulled (pixels) for 100% power
 	static constexpr float MaxSpinOffset = 0.8f;    // furthest strike point from the centre of the ball, as a fraction of the ball's radius

@@ -1,8 +1,9 @@
 #pragma once
 
-#include "core/screen.h"
+#include "screen.h"
 
-// Lets the player pick a level and settings.
+// one sentence: lets the player pick a level and settings.
+
 class MenuScreen : public Screen
 {
 public:

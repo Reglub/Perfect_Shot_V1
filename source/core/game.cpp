@@ -1,6 +1,5 @@
 #include "core/game.h"
 #include "core/config.h"
-#include "core/viewport.h"
 #include "screens/menuScreen.h"
 #include "screens/exitPrompt.h"
 #include "ui/theme.h"
@@ -28,11 +27,7 @@ void Game::Run()
 
 void Game::Update()
 {
-    // Keep the mouse lined up with the scaled, centred picture
-    const float scale = Viewport::Scale();
-    const Vector2 offset = Viewport::Offset();
-    SetMouseOffset((int)-offset.x, (int)-offset.y);
-    SetMouseScale(1.0f / scale, 1.0f / scale);
+    m_window.FitMouse();   // before any screen reads the mouse
 
     m_audio.Update();
 
@@ -47,16 +42,7 @@ void Game::Update()
 
 void Game::Draw()
 {
-    Camera2D view = { Viewport::Offset(), Vector2{ 0, 0 }, 0.0f, Viewport::Scale() };
-
-    // From raylib: start drawing
-    BeginDrawing();
-    ClearBackground(Theme::BackgroundColor());
-    BeginMode2D(view);
-
+    m_window.BeginFrame(Theme::BackgroundColor());
     m_screens.Draw();
-
-    // From raylib: end drawing
-    EndMode2D();
-    EndDrawing();
+    m_window.EndFrame();
 }

@@ -1,9 +1,11 @@
 #pragma once
 
-#include "core/screen.h"
+#include "screen.h"
 
-// Asks the player to confirm quitting. Yes (or Enter) quits, No (or Escape) closes it.
+// one sentence: asks the player to confirm quitting. Yes (or Enter) quits, No (or Escape) closes it.
+
 // The message box is from raylib's example library.
+
 class ExitPrompt : public Screen
 {
 public:
