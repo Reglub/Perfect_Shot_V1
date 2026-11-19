@@ -5,16 +5,6 @@
 
 #include "raylib.h"
 
-namespace
-{
-    // MeasureText gives a text's width in pixels, so (screen width - text width) / 2
-    // is where it must start to be centred.
-    void DrawCentered(const char* message, int y, int size, Color color)
-    {
-        DrawText(message, (Config::DesignWidth - MeasureText(message, size)) / 2, y, size, color);
-    }
-}
-
 // Decides which events get a message
 void HUD::OnEvent(const Event& event)
 {
@@ -30,12 +20,6 @@ void HUD::Update(float deltaTime)
     if (m_messageTimer > 0.0f) m_messageTimer -= deltaTime;
 }
 
-void HUD::Clear()
-{
-    m_message = "";
-    m_messageTimer = 0.0f;
-}
-
 void HUD::DrawStatus(int level, int strokes, int best, const Shot& shot) const
 {
     // Text in the theme's colour, so it matches the menu
@@ -45,8 +29,8 @@ void HUD::DrawStatus(int level, int strokes, int best, const Shot& shot) const
     // strokes and the saved best ("-" until the level has been finished)
     const char* bestText = (best > 0) ? TextFormat("%i", best) : "-";
     DrawText(TextFormat("Level %i     Strokes: %i     Best: %s", level, strokes, bestText), 20, 20, 30, text);
-    DrawText(TextFormat("Angle: %.1f     Strike: %+.2f, %+.2f     Power: %i%%",
-        shot.GetAngleDegrees(), strike.x, strike.y, (int)(shot.GetPower() * 100.0f)),
+    DrawText(TextFormat("Angle: %.1f     Strike: %+.2f, %+.2f     Power: %i%% (ball %i%%)",
+        shot.GetAngleDegrees(), strike.x, strike.y, (int)(shot.GetPower() * 100.0f), (int)(shot.GetBallPower() * 100.0f)),
         20, 60, 24, text);
 
     // Instructions at the bottom of the screen, in a smaller font
@@ -64,12 +48,12 @@ void HUD::DrawResult(int strokes, bool newBest) const
 {
     const char* result = (strokes == 1) ? "Hole in one!"
         : TextFormat("In the hole in %i strokes!", strokes);
-    DrawCentered(result, 410, 40, Theme::AccentColor());
-    DrawCentered(newBest ? "New best!  Press R to play again" : "Press R to play again",
+    Theme::DrawCentered(result, 410, 40, Theme::AccentColor());
+    Theme::DrawCentered(newBest ? "New best!  Press R to play again" : "Press R to play again",
         450, 24, Theme::AccentColor());
 }
 
 void HUD::DrawMessage() const
 {
-    if (m_messageTimer > 0.0f) DrawCentered(m_message, 443, 32, Theme::AccentColor());
+    if (m_messageTimer > 0.0f) Theme::DrawCentered(m_message, 443, 32, Theme::AccentColor());
 }

@@ -1,13 +1,15 @@
 #pragma once
 
-#include "core/screen.h"
+#include "screen.h"
+
 #include "core/gameCamera.h"
 #include "gameplay/match.h"
 #include "gameplay/shot.h"
 #include "effects/effects.h"
 #include "ui/hud.h"
 
-// Shows one match on screen and feeds it the player's input.
+// one sentence: shows the match to the player
+
 class PlayScreen : public Screen
 {
 public:

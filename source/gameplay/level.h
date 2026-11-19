@@ -8,6 +8,8 @@
 #include <utility>
 #include <vector>
 
+// one sentence: template for level class
+
 // One level: the ground (its size, surfaces and tee) and every actor placed on it.
 // It holds actors as Actors, so it never needs to know which kinds exist:
 // LevelLoader decides what goes in, and the Match runs them.

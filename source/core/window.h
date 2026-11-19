@@ -2,6 +2,8 @@
 
 #include "raylib.h"
 
+// one sentence: open the game window and scale it to the screen size
+
 // The game's window. It opens on construction and closes on destruction, and it fits the
 // design screen (Config::DesignWidth x DesignHeight) into whatever size the window really is:
 // scaled up or down, centred, with bars on the sides if the shapes don't match.

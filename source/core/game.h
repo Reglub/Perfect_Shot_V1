@@ -1,13 +1,14 @@
 #pragma once
 
-#include "screen.h"
-#include "screenStack.h"
 #include "window.h"
 
+#include "screens/screen.h"
+#include "screens/screenStack.h"
 #include "ui/highScore.h"
 #include "audio/audio.h"
 
-// Runs the main loop until the player quits.
+// one sentence: Runs the main loop until the player quits.
+
 class Game
 {
 public:

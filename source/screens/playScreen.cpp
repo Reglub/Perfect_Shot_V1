@@ -38,7 +38,7 @@ ScreenRequest PlayScreen::Tick()
     // The match decides whether the player may shoot; the cue turns the mouse into a shot
     if (m_match.CanShoot() && m_shot.Update(m_match.GetBall(), m_camera))
     {
-        m_match.LaunchBall(m_shot.GetDirection(), m_shot.GetPower());
+        m_match.LaunchBall(m_shot.GetDirection(), m_shot.GetPower(), m_shot.GetStrikeOffset());
         m_shot.ResetPhase();   // the next shot starts again at phase 1
     }
 

@@ -4,6 +4,7 @@
 #include "actors/ball.h"
 #include "actors/bullet.h"
 #include "ui/highScore.h"
+#include "physics/spinPhysics.h"
 
 #include "raymath.h"
 
@@ -101,14 +102,12 @@ void Match::TickActors()
 // and the rules reacting to what happened (Deliver). Anything it finds out is announced as an event.
 void Match::StepPhysics()
 {
-    // 1. The ground slows the ball by the surface's friction, without changing its direction
-    //    (also when it's resting: a moving obstacle can push it)
-    const float speed = Vector2Length(m_ball->m_velocity);
-    if (speed > 0.0f)
-    {
-        const float friction = GetSurfaceInfo(m_level.SurfaceAt(m_ball->GetPosition())).friction;
-        SetBallVelocity(Vector2Scale(m_ball->m_velocity, std::max(0.0f, speed - friction * FixedStep) / speed));
-    }
+    // 1. The ground acts on the ball: grip while it slides (that's where topspin and backspin take
+       //    effect), rolling friction once it rolls. Also when it's resting: a moving obstacle can push it.
+    const SurfaceInfo& ground = GetSurfaceInfo(m_level.SurfaceAt(m_ball->GetPosition()));
+    Vector2 velocity = m_ball->m_velocity;
+    spinPhysics::RollOnGround(velocity, m_ball->m_roll, ground.grip, ground.friction, FixedStep);
+    SetBallVelocity(velocity);
 
     // 2. Obstacles that slide or spin moved themselves in Tick: their bodies follow
     for (auto& actor : m_level.GetActors())
@@ -159,11 +158,15 @@ void Match::RemoveDestroyed()
 //------------------------------------------------------------------------------------
 // The shot and the ball
 //------------------------------------------------------------------------------------
-void Match::LaunchBall(Vector2 direction, float power)
+void Match::LaunchBall(Vector2 direction, float power, Vector2 strike)
 {
     if (m_state != State::Aiming) return;   // the match protects its own rules
 
-    SetBallVelocity(Vector2Scale(direction, MaxShotSpeed * power));
+    // The cue gives the ball its speed, its topspin or backspin, and its side spin, all from one push
+    const spinPhysics::Strike hit = spinPhysics::StrikeBall(direction, MaxShotSpeed * power, strike, m_ball->GetRadius());
+    SetBallVelocity(hit.velocity);
+    m_ball->m_roll = hit.roll;
+    m_physics.SetSpin(m_ball->GetBody(), hit.sideSpin);
     m_ball->m_inPlay = true;
 
     m_state = State::Moving;
@@ -183,6 +186,7 @@ void Match::SetBallVelocity(Vector2 velocity)
 void Match::StopBall()
 {
     SetBallVelocity(Vector2{ 0, 0 });
+    m_ball->m_roll = Vector2{ 0, 0 };
     m_physics.SetSpin(m_ball->GetBody(), 0.0f);
     m_ball->m_inPlay = false;
 }

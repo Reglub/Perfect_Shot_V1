@@ -8,20 +8,19 @@ namespace
 {
     // One row per surface, in the SAME ORDER as the Surface enum in surface.h.
     // Friction = how much speed the ball loses each second (pixels/second per second).
-    // A full-power shot is 1600 px/s, so on:
-    //   Felt (400): stops after about 4 s, rolling about 3200 px
-    //   Ice   (60): stops after about 27 s, almost frictionless
-    //   Sand (1500): stops after about 1 s, rolling about 850 px
+    // Grip = how hard the surface grabs a ball that's sliding instead of rolling (after a hit, or with
+    // spin). High grip: spin takes effect almost at once. Low grip: the ball skids, keeping its spin
+    // until it reaches a grippier surface.
+    // A full-power shot is 2400 px/s
     // These are starting values: tune them by feel.
     const SurfaceInfo SurfaceTable[] =
     {
-        //  name     color                       friction
-        { "Felt", Color{  39, 119,  63, 255 },   400.0f },
-        { "Ice",  Color{ 170, 220, 245, 255 },    60.0f },
-        { "Sand", Color{ 214, 190, 140, 255 },  1500.0f },
+        //  name     color                       friction   grip
+        { "Felt", Color{  39, 119,  63, 255 },   300.0f,  1500.0f },
+        { "Ice",  Color{ 170, 220, 245, 255 },    60.0f,   150.0f },
+        { "Sand", Color{ 214, 190, 140, 255 },  1500.0f,  6000.0f },
     };
 }
-
 const SurfaceInfo& GetSurfaceInfo(Surface surface)
 {
     // An enum class can be turned into a number: Felt = 0, Ice = 1, Sand = 2,

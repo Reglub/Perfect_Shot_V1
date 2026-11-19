@@ -4,6 +4,8 @@
 
 #include <cstdint>
 
+// one sentence: moves bodies and handles collisions using box2d
+
 // Our own handle to a body, so nothing outside physics/ needs Box2D. 0 means "no body".
 using BodyId = uint64_t;
 

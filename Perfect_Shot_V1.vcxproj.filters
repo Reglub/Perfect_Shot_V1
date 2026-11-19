@@ -72,7 +72,7 @@
     <ClCompile Include="source\screens\playScreen.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="source\core\screenStack.cpp">
+    <ClCompile Include="source\screens\screenStack.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="source\screens\exitPrompt.cpp">
@@ -94,6 +94,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="source\physics\physics.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\physics\spinPhysics.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -158,10 +161,10 @@
     <ClInclude Include="source\screens\playScreen.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="source\core\screen.h">
+    <ClInclude Include="source\screens\screen.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="source\core\screenStack.h">
+    <ClInclude Include="source\screens\screenStack.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\screens\exitPrompt.h">
@@ -186,6 +189,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\physics\physics.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\physics\spinPhysics.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

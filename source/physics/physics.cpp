@@ -10,8 +10,8 @@ namespace
     constexpr float PixelsPerMetre = 50.0f;
 
     constexpr float Bounciness = 1.0f;   // walls give back all the speed (the ground's friction slows the ball instead)
-    constexpr float Grip = 0.2f;         // how much a glancing hit turns into spin
-    constexpr float SpinFade = 2.0f;     // how quickly the ball's spin dies away
+    constexpr float Grip = 0.5f;         // how hard walls grab the ball: turns glancing hits into spin, and side spin into a bent rebound
+    constexpr float SpinFade = 0.5f;     // how quickly side spin dies away on the ground
     constexpr int   SubSteps = 4;        // Box2D's own smaller steps inside each step
 
     b2Vec2   ToB2(Vector2 v) { return b2Vec2{ v.x, v.y }; }

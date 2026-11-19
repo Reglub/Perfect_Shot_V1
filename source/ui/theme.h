@@ -24,4 +24,7 @@ namespace Theme
 
 	// Difficulty Color of the style
 	Color AccentColor();
+
+	// Draws text centred across the design screen, at height y
+	void DrawCentered(const char* text, int y, int fontSize, Color color);
 }

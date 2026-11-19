@@ -13,6 +13,7 @@ public:
     Collision GetCollision() const override;   // a circle that physics moves
 
     Vector2 GetVelocity() const { return m_velocity; }   // pixels per second
+    Vector2 GetRoll() const { return m_roll; }           // topspin / backspin (see physics/ballPhysics.h)
     float   GetRadius() const { return m_radius; }
     Color   GetColor() const { return m_color; }
     bool    IsInPlay() const { return m_inPlay; }     // rolling after a shot (not resting, not sunk)
@@ -21,6 +22,7 @@ private:
     friend class Match;   // only the match launches, moves and stops the ball
 
     Vector2 m_velocity = { 0, 0 };
+    Vector2 m_roll = { 0, 0 };
     float   m_radius;
     Color   m_color;
     bool    m_inPlay = false;

@@ -6,8 +6,12 @@
 
 #include <vector>
 
+// forward declarations
 class Ball;
 class HighScores;
+
+// one sentence: a match plays a simulation of the golf game
+
 
 // Plays one game of golf on one level: it owns the level (the ground and its actors),
 // advances it one fixed step at a time, applies the rules, and announces what happened.
@@ -26,7 +30,11 @@ public:
     Match& operator=(const Match&) = delete;
 
     void Update(float frameTime);                      // move time forward (runs as many fixed steps as fit)
-    void LaunchBall(Vector2 direction, float power);   // the only way the ball gets launched
+    
+    // The only way the ball gets launched. strike: where the cue hits, as a fraction of the ball's
+    // radius, seen from behind the cue (x: + right, y: + high)
+    void LaunchBall(Vector2 direction, float power, Vector2 strike);
+   
     void Draw() const;   // the ground and every actor except the ball (the screen draws the ball over the cue)
 
     void AddListener(EventListener& listener) { m_listeners.push_back(&listener); }   // not owned
@@ -82,6 +90,6 @@ private:
     // The match always advances in steps of exactly this long, so a shot always plays out the same
     static constexpr float FixedStep = 1.0f / 60.0f;
 
-    static constexpr float MaxShotSpeed = 1600.0f;   // ball speed at 100% power, pixels/second
+    static constexpr float MaxShotSpeed = 2400.0f;   // ball speed at 100% power (centre hit), pixels/second
     static constexpr float EdgeThickness = 100.0f;   // the invisible walls around the level, pixels
 };

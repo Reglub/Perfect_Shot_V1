@@ -2,6 +2,8 @@
 
 #include "raylib.h"
 
+// one sentence: handles the three phases of the shot
+
 class Ball;
 class GameCamera;
 
@@ -29,13 +31,16 @@ public:
 	Phase GetPhase() const { return m_phase; }
     float GetAngleDegrees() const;              // 0 = right, 90 = up
     Vector2 GetStrikePoint() const { return m_strike; }  // x: -1 left, 1 right, y: -1 low, 1 high
-    float GetPower() const { return m_power; }   // 0.0 to 1.0
+    Vector2 GetStrikeOffset() const;                     // the same point as a fraction of the ball's radius
+    float GetPower() const { return m_power; }   // 0.0 to 1.0: how hard the cue moves
+    float GetBallPower() const;                  // what the ball gets after spin's cost (= power for a centre hit)
     Vector2 GetDirection() const { return m_direction; }   // unit vector the ball will travel
 
+
+private:
     void SetStrikePoint(Vector2 strike);
     void SetPower(float power);
 
-private:
     void UpdateAngle(const Ball& ball, Vector2 mouse);         // mouse in the level
     void UpdateSpin(const Ball& ball, const GameCamera& camera);
     bool UpdatePower(Vector2 mouse);                           // true when fired

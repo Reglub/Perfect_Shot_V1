@@ -3,7 +3,8 @@
 #include <vector>
 #include "raylib.h"
 
-// One-off bursts of particles that spray out, srink and fade
+// one sentence: One-off bursts of particles
+
 // will be used when the ball sinks or gets destroyed
 // based on raylib's shapes_simple_particles example
 // purely visual: randomness here never affects gameplay
@@ -16,8 +17,6 @@ public:
 
 	void Update(float deltaTime);
 	void Draw() const;
-
-	void Clear() { m_particles.clear(); }
 
 private:
 

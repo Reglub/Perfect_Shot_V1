@@ -17,12 +17,6 @@ namespace
     const int kLevelCount = 18;
     const int kLevelsPerPage = 6;
 
-    // Draws text centered horizontally at the given y position
-    void DrawCentered(const char* text, int y, int fontSize, Color color)
-    {
-        int x = (Config::DesignWidth - MeasureText(text, fontSize)) / 2;
-        DrawText(text, x, y, fontSize, color);
-    }
 }
 
 MenuScreen::MenuScreen(Services& services) : m_services(services) {}
@@ -50,7 +44,7 @@ void MenuScreen::Draw() const
     DrawText("PERFECT", titleX, 50, titleSize, Theme::TextColor());
     DrawText("SHOT", titleX + perfectWidth, 50, titleSize, Theme::AccentColor());
 
-    DrawCentered("Made by: Michael Persaud, Eren Ayaz, Michael Bulger", 850, 20, Theme::AccentColor());
+    Theme::DrawCentered("Made by: Michael Persaud, Eren Ayaz, Michael Bulger", 850, 20, Theme::AccentColor());
 }
 
 ScreenRequest MenuScreen::Gui()

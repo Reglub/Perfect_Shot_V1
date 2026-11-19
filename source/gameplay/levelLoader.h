@@ -2,6 +2,8 @@
 
 #include "gameplay/level.h"
 
+// one sentence: reads levels from text files
+
 // Reads levels from text files: assets/levels/level1.txt, level2.txt, ...
 // Each line places one thing; the first word says what. Lines starting with # are notes.
 //

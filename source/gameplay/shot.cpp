@@ -3,6 +3,7 @@
 #include "actors/ball.h"
 #include "core/config.h"
 #include "core/gameCamera.h"
+#include "physics/spinPhysics.h"
 
 #include "raymath.h"
 #include <cmath>
@@ -194,6 +195,16 @@ void Shot::SetPower(float power)
     m_power = Clamp(power, 0.0f, 1.0f);
 }
 
+Vector2 Shot::GetStrikeOffset() const
+{
+    return Vector2Scale(m_strike, MaxSpinOffset);
+}
+
+float Shot::GetBallPower() const
+{
+    return m_power * spinPhysics::SpeedFactor(GetStrikeOffset());
+}
+
 float Shot::SideOffset(const Ball& ball) const
 {
     return m_strike.x * ball.GetRadius() * MaxSpinOffset;
@@ -248,9 +259,11 @@ void Shot::Draw(const Ball& ball) const
     const Vector2 center = ball.GetPosition();
     const float   r = ball.GetRadius();
 
-    // Aim line: dashed, from the ball's edge forward
+    // Aim line: dashed, from the ball's edge forward. It shortens as the strike point moves off-centre,
+    // showing how much of the shot's speed the spin will cost.
+    const float   length = AimLineLength * spinPhysics::SpeedFactor(GetStrikeOffset());
     const Vector2 start = Vector2Add(center, Vector2Scale(m_direction, r + 4.0f));
-    const Vector2 end = Vector2Add(center, Vector2Scale(m_direction, r + AimLineLength));
+    const Vector2 end = Vector2Add(center, Vector2Scale(m_direction, r + length));
     DrawThickDashedLine(start, end, 10.0f, 8.0f, AimLineWidth, Fade(ball.GetColor(), m_phase == Phase::Angle ? 1.0f : 0.5f));
 
     // Power ring around the ball in phase 3, filling clockwise from the top

@@ -3,6 +3,8 @@
 #include "raylib.h"
 #include <string>
 
+// one sentence: holds data on the surfaces in the game
+
 // The kinds of ground the ball can roll over. Each level has a default surface
 // (usually Felt) plus zones of other surfaces laid on top.
 enum class Surface
@@ -19,7 +21,8 @@ struct SurfaceInfo
 {
     const char* name;       // For debugging or a future HUD ("Ice")
     Color       color;      // How it's drawn
-    float       friction;   // How fast it slows the ball, in pixels per second, per second
+    float       friction;   // How fast it slows a rolling ball, in pixels per second squared
+    float       grip;       // How hard it grabs a sliding ball (and its spin), in the same units
 };
 
 // Look up a surface's info, e.g. GetSurfaceInfo(Surface::Ice).friction
