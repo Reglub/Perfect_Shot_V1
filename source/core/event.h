@@ -9,7 +9,8 @@ enum class EventType
 {
     PawnSpawned,       // the player's ball was placed in the level      (actor: the ball)
     ShotFired,         // the player hit the ball                        (strength: power 0..1)
-    ShotEnded,         // the ball stopped, dropped in, or was sent back
+    ShotEnded,         // the shot is over: the ball stopped, dropped in, or was sent back
+    BallStopped,       // the ball has slowed enough to count as still   (actor: the ball)
     BallHitWall,       // the ball bounced off something
     BallHitByBullet,   // a turret's bullet hit the ball
     BallInHole,        // the ball dropped into the hole

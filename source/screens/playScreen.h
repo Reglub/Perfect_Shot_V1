@@ -27,7 +27,6 @@ private:
     void UpdateCamera(float dt);
     bool m_lookingAround = false;   // the player moved the camera away from the ball
 
-    float m_accumulator = 0.0f;                    // frame time not simulated yet
     static constexpr float MaxFrameTime = 0.05f;   // avoid big jumps after a hitch
     static constexpr float PanSpeed = 900.0f;      // looking around, screen pixels per second
 };

@@ -2,12 +2,13 @@
 
 #include "actor.h"
 
-// The ball the player hits. The world moves it while it's in play.
+// The ball the player hits. Physics moves it; the ball notices when it has stopped
 class Ball : public Actor
 {
 public:
     explicit Ball(Vector2 position, float radius = 20.0f, Color color = MAROON);
 
+    void Tick(float dt) override;              // announces BallStopped when it's slow enough
     void Draw() const override;
     Collision GetCollision() const override;   // a circle that physics moves
 
@@ -23,4 +24,5 @@ private:
     float   m_radius;
     Color   m_color;
     bool    m_inPlay = false;
+    static constexpr float StopSpeed = 1.0f;   // slower than this counts as stopped, pixels/second
 };

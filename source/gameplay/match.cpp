@@ -18,7 +18,7 @@ Match::Match(int levelNumber, HighScores& scores)
     m_ball = &m_level.Spawn<Ball>(m_level.GetTeePosition());
 
     AddEdgeWalls();
-    AddMissingBodies();
+    AddBodies();
 
     // Tell the level who the player's ball is (the hole and turrets need to know)
     Publish(Event{ EventType::PawnSpawned, m_ball->GetPosition(), 0.0f, 0.0f, m_ball });
@@ -51,34 +51,40 @@ void Match::AddEdgeWalls()
     m_physics.AddBody(BodyType::Static, upright, Vector2{ b.x + b.width + t / 2.0f, midY });
 }
 
-// Each actor says what body it wants (GetCollision); the match makes it and remembers it on the actor
-void Match::AddMissingBodies()
+// Each actor says what body it wants (GetCollision); the match makes it and remembers it on the actor.
+// Done once, when the level starts. (Bullets, the only actors spawned later, don't have bodies.)
+void Match::AddBodies()
 {
     for (auto& actor : m_level.GetActors())
     {
-        if (actor->GetBody() != 0) continue;
-
         const Collision collision = actor->GetCollision();
-        if (collision.type == BodyType::None) continue;
-
-        actor->SetBody(m_physics.AddBody(collision.type, collision.shape, actor->GetPosition(), actor->GetAngle()));
+        if (collision.type != BodyType::None)
+            actor->SetBody(m_physics.AddBody(collision.type, collision.shape, actor->GetPosition(), actor->GetAngle()));
     }
 }
 
 //------------------------------------------------------------------------------------
-// One fixed step
+// Time
 //------------------------------------------------------------------------------------
+
+// The screen hands over however long the frame took. The match turns that into whole fixed steps;
+// the leftover waits for the next frame.
+void Match::Update(float frameTime)
+{
+    m_unsimulated += frameTime;
+    while (m_unsimulated >= FixedStep)
+    {
+        Step();
+        m_unsimulated -= FixedStep;
+    }
+}
+
 void Match::Step()
 {
-    TickActors();
-    MoveKinematicBodies();
-    ApplyGroundFriction();
-    StepPhysics();
-    CheckBulletHits();
-    CheckBallStopped();
-    Deliver();
-    AddMissingBodies();   // for anything spawned this step
-    RemoveDestroyed();
+	TickActors();           // move actors and collect their events
+    StepPhysics();          // move physics bodies and handle collisions/overlaps
+    Deliver();              // deliver events
+	RemoveDestroyed();      // remove actors that left the level or were destroyed
 }
 
 // Every actor takes its turn, then the match collects what each one announced
@@ -91,48 +97,34 @@ void Match::TickActors()
     }
 }
 
-// Obstacles that slide or spin have just moved themselves in Tick.
-// Their bodies are sent to the same place, arriving at the end of this physics step.
-void Match::MoveKinematicBodies()
+// Physics happens once for the whole level, between the actors deciding where they go (Tick)
+// and the rules reacting to what happened (Deliver). Anything it finds out is announced as an event.
+void Match::StepPhysics()
 {
+    // 1. The ground slows the ball by the surface's friction, without changing its direction
+    //    (also when it's resting: a moving obstacle can push it)
+    const float speed = Vector2Length(m_ball->m_velocity);
+    if (speed > 0.0f)
+    {
+        const float friction = GetSurfaceInfo(m_level.SurfaceAt(m_ball->GetPosition())).friction;
+        SetBallVelocity(Vector2Scale(m_ball->m_velocity, std::max(0.0f, speed - friction * FixedStep) / speed));
+    }
+
+    // 2. Obstacles that slide or spin moved themselves in Tick: their bodies follow
     for (auto& actor : m_level.GetActors())
         if (actor->GetBody() != 0 && actor->GetCollision().type == BodyType::Kinematic)
             m_physics.MoveTo(actor->GetBody(), actor->GetPosition(), actor->GetAngle(), FixedStep);
-}
 
-// Reduce the ball's speed by the surface's friction, without changing its direction.
-// Also when it's not in play: a moving obstacle can push a resting ball.
-void Match::ApplyGroundFriction()
-{
-    const Vector2 velocity = m_physics.GetVelocity(m_ball->GetBody());
-    const float speed = Vector2Length(velocity);
-    if (speed == 0.0f) return;
+    // 3. Box2D moves the ball: bounces off walls, obstacles and turrets
+    if (m_physics.Step(FixedStep)) Publish(Event{ EventType::BallHitWall, m_ball->GetPosition() });
 
-    const float friction = GetSurfaceInfo(m_level.SurfaceAt(m_ball->GetPosition())).friction;
-    const float ratio = std::max(0.0f, speed - friction * FixedStep) / speed;
-    SetBallVelocity(Vector2Scale(velocity, ratio));
-}
-
-// Box2D moves the ball (bouncing off walls, obstacles and turrets), then the actors catch up with their bodies
-void Match::StepPhysics()
-{
-    const bool touched = m_physics.Step(FixedStep);
-
-    for (auto& actor : m_level.GetActors())
-        if (actor->GetBody() != 0 && actor->GetCollision().type == BodyType::Dynamic)
-        {
-            actor->SetPosition(m_physics.GetPosition(actor->GetBody()));
-            actor->SetAngle(m_physics.GetAngle(actor->GetBody()));
-        }
+    // 4. The ball catches up with its body
+    m_ball->SetPosition(m_physics.GetPosition(m_ball->GetBody()));
+    m_ball->SetAngle(m_physics.GetAngle(m_ball->GetBody()));
     m_ball->m_velocity = m_physics.GetVelocity(m_ball->GetBody());
 
-    if (touched) Publish(Event{ EventType::BallHitWall, m_ball->GetPosition() });
-}
-
-// Each bullet checks the path it flew this step with a ray: it stops at the first thing it touches.
-// Bullets have no body: a ray can't miss a thin wall the way a fast small body could.
-void Match::CheckBulletHits()
-{
+    // 5. Bullets: a ray along the path each one flew this step. It stops at the first thing it
+    //    touches. (Bullets have no body: a ray can't skip through a thin wall the way a small fast body can.)
     for (auto& actor : m_level.GetActors())
     {
         Bullet* bullet = dynamic_cast<Bullet*>(actor.get());
@@ -144,25 +136,7 @@ void Match::CheckBulletHits()
         if (!hit.hit) continue;
 
         bullet->Destroy();
-        if (hit.body == m_ball->GetBody())
-            Publish(Event{ EventType::BallHitByBullet, hit.point });
-    }
-}
-
-// Slow enough counts as stopped. If a shot was rolling, aim again from where it rests.
-void Match::CheckBallStopped()
-{
-    if (Vector2Length(m_ball->m_velocity) >= StopSpeed) return;
-
-    if (m_state == State::Moving)
-    {
-        StopBall();
-        m_state = State::Aiming;
-        Publish(Event{ EventType::ShotEnded, m_ball->GetPosition() });
-    }
-    else if (m_ball->m_velocity.x != 0.0f || m_ball->m_velocity.y != 0.0f)
-    {
-        StopBall();   // a resting ball that was nudged (by a moving obstacle) settles again
+        if (hit.body == m_ball->GetBody()) Publish(Event{ EventType::BallHitByBullet, hit.point });
     }
 }
 
@@ -229,6 +203,13 @@ void Match::ApplyRules(const Event& event)
     {
     case EventType::TurretFired:   // the turret asked; the match decides what a shot creates
         m_level.Spawn<Bullet>(event.position, event.angle, event.strength);
+        break;
+
+    case EventType::BallStopped:   // the ball says it's still: make it exactly still, and end a rolling shot
+        StopBall();
+        if (m_state != State::Moving) break;
+        m_state = State::Aiming;
+        Publish(Event{ EventType::ShotEnded, m_ball->GetPosition() });
         break;
 
     case EventType::BallInHole:

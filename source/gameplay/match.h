@@ -1,7 +1,6 @@
 #pragma once
 
-#include "level.h"
-
+#include "gameplay/level.h"
 #include "core/event.h"
 #include "physics/physics.h"
 
@@ -26,10 +25,7 @@ public:
     Match(const Match&) = delete;              // the match owns its actors
     Match& operator=(const Match&) = delete;
 
-    // The match always advances in steps of exactly this long, so a shot always plays out the same
-    static constexpr float FixedStep = 1.0f / 60.0f;
-
-    void Step();                                       // advance by one FixedStep
+    void Update(float frameTime);                      // move time forward (runs as many fixed steps as fit)
     void LaunchBall(Vector2 direction, float power);   // the only way the ball gets launched
     void Draw() const;   // the ground and every actor except the ball (the screen draws the ball over the cue)
 
@@ -48,18 +44,15 @@ private:
     enum class State { Aiming, Moving, Won };
 
     // Setting up physics
-    void AddEdgeWalls();      // the level's border, so the ball bounces off it
-    void AddMissingBodies();  // a body for every actor that wants one and doesn't have one yet
+    void AddEdgeWalls();   // the level's border, so the ball bounces off it
+    void AddBodies();      // a body for every actor that asks for one (GetCollision)
 
-    // The parts of one step, in order
-    void TickActors();
-    void MoveKinematicBodies();   // bodies follow the actors that move themselves
-    void ApplyGroundFriction();
-    void StepPhysics();           // the ball moves and bounces
-    void CheckBulletHits();
-    void CheckBallStopped();
-    void Deliver();               // hand out every waiting event: the rules first, then actors, then listeners
-    void RemoveDestroyed();       // and anything that has left the level
+    // One fixed step, and its parts in order
+    void Step();
+    void TickActors();         // actors move themselves and announce things
+    void StepPhysics();        // bodies move; what they hit is announced
+    void Deliver();            // hand out every waiting event: the rules first, then actors, then listeners
+    void RemoveDestroyed();    // and anything that has left the level
 
     void Publish(const Event& event) { m_pending.push_back(event); }   // waits for Deliver
     void ApplyRules(const Event& event);   // what something that happened means for the match
@@ -81,10 +74,14 @@ private:
     bool    m_newBest = false;             // the win beat the saved best
     Vector2 m_shotStart = { 0, 0 };        // where the current shot was taken (for the penalty)
 
+    float m_unsimulated = 0.0f;                // time Update was given that isn't a full step yet
+
     std::vector<Event> m_pending;              // announced, not delivered yet
     std::vector<EventListener*> m_listeners;   // outside the match: effects, HUD, audio
 
+    // The match always advances in steps of exactly this long, so a shot always plays out the same
+    static constexpr float FixedStep = 1.0f / 60.0f;
+
     static constexpr float MaxShotSpeed = 1600.0f;   // ball speed at 100% power, pixels/second
-    static constexpr float StopSpeed = 1.0f;         // slower than this counts as stopped, pixels/second
     static constexpr float EdgeThickness = 100.0f;   // the invisible walls around the level, pixels
 };

@@ -2,8 +2,6 @@
 
 #include <box2d/box2d.h>
 
-#include <cmath>
-
 namespace
 {
     // Box2D is tuned for objects from 0.1 to 10 metres. With 50 pixels to a metre,
@@ -88,20 +86,11 @@ void Physics::RemoveBody(BodyId body)
     if (body != 0) b2DestroyBody(Body(body));
 }
 
-// Give the body exactly the speed and spin it needs to reach the target in dt seconds.
-// Moving it by speed (instead of teleporting it) lets Box2D push the ball properly.
+// Box2D works out the speed and spin that bring the body here by the end of the next step.
+// Moving it by speed (instead of teleporting it) is what lets it push the ball properly.
 void Physics::MoveTo(BodyId kinematic, Vector2 position, float angle, float dt)
 {
-    const b2BodyId body = Body(kinematic);
-    const b2Vec2 now = b2Body_GetPosition(body);
-    const float nowAngle = b2Rot_GetAngle(b2Body_GetRotation(body));
-
-    // Turn the short way round: angles repeat every full turn
-    float turn = angle - nowAngle;
-    turn = std::atan2(std::sin(turn), std::cos(turn));
-
-    b2Body_SetLinearVelocity(body, b2Vec2{ (position.x - now.x) / dt, (position.y - now.y) / dt });
-    b2Body_SetAngularVelocity(body, turn / dt);
+    b2Body_SetTargetTransform(Body(kinematic), b2Transform{ ToB2(position), b2MakeRot(angle) }, dt);
 }
 
 void Physics::SetPosition(BodyId body, Vector2 position)

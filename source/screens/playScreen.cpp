@@ -32,15 +32,8 @@ ScreenRequest PlayScreen::Tick()
     m_effects.Update(deltaTime);
     m_hud.Update(deltaTime);
 
-    // Fixed timestep: the match always advances in steps of exactly Match::FixedStep.
-    // Leftover time carries over to the next frame.
-    m_accumulator += deltaTime;
-    while (m_accumulator >= Match::FixedStep)
-    {
-        m_match.Step();
-        m_effects.FollowBall(m_match.GetBall().GetPosition());
-        m_accumulator -= Match::FixedStep;
-    }
+    m_match.Update(deltaTime);
+    m_effects.FollowBall(m_match.GetBall().GetPosition());
 
     // The match decides whether the player may shoot; the cue turns the mouse into a shot
     if (m_match.CanShoot() && m_shot.Update(m_match.GetBall(), m_camera))
