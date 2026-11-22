@@ -5,7 +5,7 @@
 
 Window::Window(int width, int height, const char* title, int targetFPS)
 {
-    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_FULLSCREEN_MODE);   // smoother shapes (must be before InitWindow)
+    SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE);   // smoother shapes (must be before InitWindow)
     InitWindow(width, height, title);
     SetTargetFPS(targetFPS);
 }
@@ -55,4 +55,9 @@ void Window::EndFrame() const
 {
     EndMode2D();
     EndDrawing();
+}
+
+void Window::ToggleFullscreen() const
+{
+    ToggleBorderlessWindowed();
 }

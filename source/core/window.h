@@ -21,6 +21,7 @@ public:
     void FitMouse() const;                      // once per frame, before input is read: the mouse reports design pixels
     void BeginFrame(Color background) const;    // start drawing a frame, in design pixels
     void EndFrame() const;                      // show it
+    void ToggleFullscreen() const;              // switch between windowed and fullscreen
 
 private:
     float   GetScale() const;    // how much the design screen is enlarged to fit

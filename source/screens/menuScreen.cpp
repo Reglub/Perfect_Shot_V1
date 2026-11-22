@@ -30,6 +30,12 @@ ScreenRequest MenuScreen::Tick()
         m_appliedDifficulty = m_difficulty;
         m_appliedDarkMode = m_darkMode;
     }
+
+    if (IsKeyPressed(KEY_ESCAPE))
+    {
+        return ScreenRequest::Push(std::make_unique<ExitPrompt>());
+    }
+		
     return ScreenRequest::Stay();
 }
 

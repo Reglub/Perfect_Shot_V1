@@ -41,8 +41,15 @@ void HUD::DrawStatus(int level, int strokes, int best, const Shot& shot) const
     case Shot::Phase::Spin:  help = "2. Strike point: move over the ball picture, click to lock  (right-click: back)"; break;
     case Shot::Phase::Power: help = "3. Power: drag the cue back and release (right-click: back)"; break;
     }
-    DrawText(TextFormat("%s     R: restart   Backspace: menu", help), 20, Config::DesignHeight - 40, 20, text);
+    DrawText(TextFormat("%s", help), 20, Config::DesignHeight - 40, 20, text);
+
+	// F11 toggles between windowed and fullscreen, and the text changes depending on which mode you're in
+    const bool fullscreen = IsWindowState(FLAG_BORDERLESS_WINDOWED_MODE);
+    DrawText(fullscreen ? "R: restart   Escape: menu   F11: windowed"
+                        : "R: restart   Escape: menu   F11: fullscreen",
+                        1150, Config::DesignHeight - 40, 20, text);
 }
+    
 
 void HUD::DrawResult(int strokes, bool newBest) const
 {

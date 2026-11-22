@@ -25,7 +25,7 @@ ScreenRequest PlayScreen::Tick()
         return ScreenRequest::Replace(std::make_unique<PlayScreen>(m_match.GetLevelNumber(), m_services));
 
     // Back to the menu underneath
-    if (IsKeyPressed(KEY_BACKSPACE)) return ScreenRequest::Pop();
+    if (IsKeyPressed(KEY_ESCAPE)) return ScreenRequest::Pop();
 
     // Limit deltaTime to avoid big jumps after a hitch (e.g. when the window is dragged)
     const float deltaTime = std::min(GetFrameTime(), MaxFrameTime);
