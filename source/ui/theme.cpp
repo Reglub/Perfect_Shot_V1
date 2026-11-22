@@ -42,6 +42,11 @@ Color Theme::TextColor()
 	return GetColor(GuiGetStyle(DEFAULT, TEXT_COLOR_NORMAL));
 }
 
+Color Theme::MutedColor()
+{
+	return GetColor(GuiGetStyle(DEFAULT, TEXT_COLOR_DISABLED));
+}
+
 Color Theme::AccentColor()
 {
 	return GetColor(GuiGetStyle(DEFAULT, BORDER_COLOR_NORMAL));

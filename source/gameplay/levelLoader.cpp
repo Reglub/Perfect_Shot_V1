@@ -127,9 +127,9 @@ namespace LevelLoader
 
         // Pass 1: the level's size and tee are needed before anything can be placed,
         // so they're found first, wherever they are in the file
-        Vector2 size = { 1600, 900 };
+        Vector2 size = { 1600, 800 };
         Surface ground = Surface::Felt;
-        Vector2 tee = { 800, 450 };
+        Vector2 tee = { 800, 400 };
         for (const Line& line : lines)
         {
             std::istringstream in(line.text);

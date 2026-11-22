@@ -11,4 +11,8 @@ namespace Config
     constexpr int WindowWidth = 1920;
     constexpr int WindowHeight = 1080;
 
+    // The bar at the bottom of the screen. The level is shown only above it.
+    constexpr int HudHeight = 100;
+    constexpr int PlayAreaHeight = DesignHeight - HudHeight;
+
 }

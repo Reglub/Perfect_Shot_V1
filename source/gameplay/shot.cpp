@@ -207,7 +207,7 @@ Vector2 Shot::PopupCenter(const Ball& ball, const GameCamera& camera) const
     const float edge = PopupRadius + PopupMargin;
     return Vector2{
         Clamp(b.x + side * distance, edge, Config::DesignWidth - edge),
-        Clamp(b.y,                   edge, Config::DesignHeight - edge)
+        Clamp(b.y,                   edge, Config::PlayAreaHeight - edge)
     };
 }
 

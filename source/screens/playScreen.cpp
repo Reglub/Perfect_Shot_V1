@@ -71,7 +71,7 @@ void PlayScreen::UpdateCamera(float dt)
     }
 
     const float wheel = GetMouseWheelMove();
-    if (wheel != 0.0f) m_camera.Zoom(wheel, Vector2{ Config::DesignWidth / 2.0f, Config::DesignHeight / 2.0f });
+    if (wheel != 0.0f) m_camera.Zoom(wheel, Vector2{ Config::DesignWidth / 2.0f, Config::PlayAreaHeight / 2.0f });
 
     if (!m_lookingAround) m_camera.Follow(m_match.GetBall().GetPosition(), dt);
 }

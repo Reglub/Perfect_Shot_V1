@@ -12,7 +12,7 @@ public:
 
     void Update(float deltaTime);   // counts the message down
 
-    void DrawStatus(int level, int strokes, int best, const Shot& shot) const;   // top lines and help text
+    void DrawStatus(int level, int strokes, int best, const Shot& shot) const;   // the bar under the level
     void DrawResult(int strokes, bool newBest) const;                            // the win text
     void DrawMessage() const;                                                    // the short message, if one is showing
 

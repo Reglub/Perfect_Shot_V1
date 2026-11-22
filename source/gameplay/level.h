@@ -16,7 +16,7 @@
 class Level
 {
 public:
-    Level(Vector2 teePosition, Vector2 size = Vector2{ 1600, 900 }, Surface defaultSurface = Surface::Felt);
+    Level(Vector2 teePosition, Vector2 size = Vector2{}, Surface defaultSurface = Surface::Felt);
 
     // Surface zones are laid on top of the default surface. Where zones overlap,
     // the one added LAST wins (it's drawn on top, and it's what the ball feels).
