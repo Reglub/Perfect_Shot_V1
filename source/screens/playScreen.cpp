@@ -2,6 +2,7 @@
 #include "actors/ball.h"
 #include "ui/highScore.h"
 #include "raymath.h"
+#include "core/config.h"
 
 #include <algorithm>
 
@@ -36,7 +37,7 @@ ScreenRequest PlayScreen::Tick()
     m_effects.FollowBall(m_match.GetBall().GetPosition());
 
     // The match decides whether the player may shoot; the cue turns the mouse into a shot
-    if (m_match.CanShoot() && m_shot.Update(m_match.GetBall(), m_camera))
+    if (m_match.CanShoot() && m_shot.Update(m_match.GetBall(), GetMouseDelta()))
     {
         m_match.LaunchBall(m_shot.GetDirection(), m_shot.GetPower(), m_shot.GetStrikeOffset());
         m_shot.ResetPhase();   // the next shot starts again at phase 1
@@ -70,7 +71,7 @@ void PlayScreen::UpdateCamera(float dt)
     }
 
     const float wheel = GetMouseWheelMove();
-    if (wheel != 0.0f) m_camera.Zoom(wheel, GetMousePosition());
+    if (wheel != 0.0f) m_camera.Zoom(wheel, Vector2{ Config::DesignWidth / 2.0f, Config::DesignHeight / 2.0f });
 
     if (!m_lookingAround) m_camera.Follow(m_match.GetBall().GetPosition(), dt);
 }

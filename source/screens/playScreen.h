@@ -28,6 +28,7 @@ private:
 
     void UpdateCamera(float dt);
     bool m_lookingAround = false;   // the player moved the camera away from the ball
+	bool ShowCursor() const override { return false; } // hides the mouse cursor while playing
 
     static constexpr float MaxFrameTime = 0.05f;   // avoid big jumps after a hitch
     static constexpr float PanSpeed = 900.0f;      // looking around, screen pixels per second

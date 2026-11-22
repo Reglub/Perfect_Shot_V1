@@ -27,6 +27,7 @@ public:
     virtual void Draw() const {}                       // draw only: change nothing
     virtual ScreenRequest Gui();                       // raygui widgets, which draw AND report clicks
     virtual bool IsOverlay() const { return false; }   // true: the screen underneath stays visible
+	virtual bool ShowCursor() const { return true; }   // show/hide the mouse cursor
 };
 
 // What a screen asks the stack to do after its Tick or Gui

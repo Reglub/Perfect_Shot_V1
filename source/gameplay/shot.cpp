@@ -84,11 +84,8 @@ namespace
 // Update: one phase at a time
 //------------------------------------------------------------------------------------
 
-bool Shot::Update(const Ball& ball, const GameCamera& camera)
+bool Shot::Update(const Ball& ball, Vector2 mouseDelta)
 {
-    // where the mouse is in the level
-    const Vector2 mouse = camera.ToWorld(GetMousePosition());
-
     // Can't aim while the ball is still moving
     if (Vector2Length(ball.GetVelocity()) > 0.0f) { m_dragging = false; return false; }
 
@@ -103,51 +100,39 @@ bool Shot::Update(const Ball& ball, const GameCamera& camera)
 
     switch (m_phase)
     {
-    case Phase::Angle: UpdateAngle(ball, mouse); return false;
-    case Phase::Spin:  UpdateSpin(ball, camera);  return false;
-    case Phase::Power: return UpdatePower(mouse);
+    case Phase::Angle: UpdateAngle(mouseDelta); return false;
+    case Phase::Spin:  UpdateSpin(mouseDelta);  return false;
+    case Phase::Power: return UpdatePower(mouseDelta);
     }
     return false;
 }
 
-// Phase 1: aim toward the mouse
-void Shot::UpdateAngle(const Ball& ball, Vector2 mouse)
+// Phase 1: mouse movement stays on a circle around the ball, so the aim follows it round.
+void Shot::UpdateAngle(Vector2 delta)
 {
-	// Only follow the mouse when it is not on top of the ball, so the player 
-    // can click to lock the angle without it jumping around
-    const Vector2 toMouse = Vector2Subtract(mouse, ball.GetPosition());
-    if (Vector2Length(toMouse) > ball.GetRadius())
-        m_direction = Vector2Normalize(toMouse);
+    // Mouse movement pushes the end of the aim line
+    const Vector2 aim = Vector2Add(Vector2Scale(m_direction, AimLineLength), Vector2Scale(delta, AimSensitivity));
+    if (Vector2Length(aim) > 0.0f) m_direction = Vector2Normalize(aim);
 
-    // Click locks the angle
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
-        m_phase = Phase::Spin;
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) m_phase = Phase::Spin;   // click locks the angle
 }
 
-// Phase 2: slide the cue sideways to choose the strike point
-void Shot::UpdateSpin(const Ball& ball, const GameCamera& camera)
+// Phase 2: moving the mouse slides the strike point over the ball picture
+void Shot::UpdateSpin(Vector2 delta)
 {
-    // Mouse position relative to the picture's centre, scaled so the furthest allowed
-    // strike point (80% of the radius) is 1. The picture is the ball seen from behind
-    // the cue: right on the picture = the shot's right, up on the picture = a high hit.
-    const Vector2 toMouse = Vector2Subtract(GetMousePosition(), PopupCenter(ball, camera));
-    const float   usable = PopupRadius * MaxSpinOffset;
-
     // Screen y points down, but "up" on the picture means a high hit, so flip y
-    SetStrikePoint(Vector2{ toMouse.x / usable, -toMouse.y / usable });
+    SetStrikePoint(Vector2{ m_strike.x + delta.x * StrikeSensitivity,
+                            m_strike.y - delta.y * StrikeSensitivity });   // SetStrikePoint keeps it inside the circle
 
-    // Click locks the strike point (anywhere: the dot stays inside the allowed circle)
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
-        m_phase = Phase::Power;
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) m_phase = Phase::Power;  // click locks the strike point
 }
 
 // Phase 3: drag the cue back, release to strike
-bool Shot::UpdatePower(Vector2 mouse)
+bool Shot::UpdatePower(Vector2 delta)
 {
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
         m_dragging = true;
-        m_dragStart = mouse;
         SetPower(0.0f);   // A new drag starts from nothing
     }
 
@@ -155,9 +140,8 @@ bool Shot::UpdatePower(Vector2 mouse)
     {
         // Only movement BACKWARDS along the aim line counts: the dot product with the
         // shot direction is negative when the mouse moves back, so flip its sign
-        const Vector2 moved = Vector2Subtract(mouse, m_dragStart);
-        const float   pull = -Vector2DotProduct(moved, m_direction);
-        SetPower(pull / MaxPull);   // SetPower clamps to 0..1
+        const float pull = -Vector2DotProduct(delta, m_direction);
+        SetPower(m_power + pull / MaxPull);   // SetPower clamps to 0..1
 
         if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT))
         {

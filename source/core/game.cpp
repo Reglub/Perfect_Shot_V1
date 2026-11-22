@@ -40,6 +40,15 @@ void Game::Update()
         m_screens.Push(std::make_unique<ExitPrompt>());
     else
         m_screens.Tick();
+
+    // Lock or free the mouse only when the top screen's choice changes
+    const bool mouseLock = !m_screens.TopShowCursor();
+    if (mouseLock != m_mouseLocked)
+    {
+        if (mouseLock) DisableCursor();   // hidden inside the game, aim with movement
+        else           EnableCursor();
+        m_mouseLocked = mouseLock;
+    }
 }
 
 void Game::Draw()

@@ -20,8 +20,8 @@ public:
     enum class Phase { Angle, Spin, Power };
 
 
-    // Returns true on the frame the ball was fired. The camera turns the mouse into a point in the level.
-    bool Update(const Ball& ball, const GameCamera& camera);
+    // Returns true on the frame the ball was fired.
+    bool Update(const Ball& ball, Vector2 mouseDelta);
     void Draw(const Ball& ball) const;                                 // aim line, power ring, cue (in the level)
     void DrawPopup(const Ball& ball, const GameCamera& camera) const;  // phase 2's ball picture (on the screen, over everything)
 
@@ -41,9 +41,9 @@ private:
     void SetStrikePoint(Vector2 strike);
     void SetPower(float power);
 
-    void UpdateAngle(const Ball& ball, Vector2 mouse);         // mouse in the level
-    void UpdateSpin(const Ball& ball, const GameCamera& camera);
-    bool UpdatePower(Vector2 mouse);                           // true when fired
+    void UpdateAngle(Vector2 delta);
+    void UpdateSpin(Vector2 delta);
+    bool UpdatePower(Vector2 delta);
 
 	float SideOffset(const Ball& ball) const;   // How far from the centre the cue will strike
 
@@ -56,16 +56,18 @@ private:
 
 
 	bool m_dragging = false;    // true while the mouse is held down on the ball
-	Vector2 m_dragStart = { 0.0f, 0.0f };   // Where the mouse was pressed down on the ball
 
-	static constexpr float MaxPull = 150.0f;        // How far back the cue can be pulled (pixels) for 100% power
-	static constexpr float MaxSpinOffset = 0.8f;    // furthest strike point from the centre of the ball, as a fraction of the ball's radius
+	static constexpr float MaxPull = 150.0f;            // How far back the cue can be pulled (pixels) for 100% power
+	static constexpr float MaxSpinOffset = 0.8f;        // furthest strike point from the centre of the ball, as a fraction of the ball's radius
 
-	static constexpr float AimLineLength = 220.0f;  // how far in pixels the aim line extends from the ball
-    static constexpr float AimLineWidth = 3.0f;     // Pixels
+	static constexpr float AimLineLength = 220.0f;      // how far in pixels the aim line extends from the ball
+    static constexpr float AimLineWidth = 3.0f;         // Pixels
 
-    static constexpr float PopupRadius = 70.0f;     // Size of the enlarged ball picture
-    static constexpr float PopupGap = 40.0f;        // Space between the real ball and the picture
-    static constexpr float PopupMargin = 8.0f;      // Keep the picture this far inside the screen edges
-    static constexpr float PopupOpacity = 0.7f;     // See-through, so the level shows behind it
+    static constexpr float AimSensitivity = 0.5f;       // how far the aim dot moves per pixel of mouse movement
+    static constexpr float StrikeSensitivity = 0.01f;   // strike-point travel per pixel
+
+    static constexpr float PopupRadius = 70.0f;         // Size of the enlarged ball picture
+    static constexpr float PopupGap = 40.0f;            // Space between the real ball and the picture
+    static constexpr float PopupMargin = 8.0f;          // Keep the picture this far inside the screen edges
+    static constexpr float PopupOpacity = 0.7f;         // See-through, so the level shows behind it
 };
