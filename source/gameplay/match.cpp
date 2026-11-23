@@ -17,6 +17,7 @@ Match::Match(int levelNumber, HighScores& scores)
 {
     // The ball goes in last, so it's on top of everything in the level
     m_ball = &m_level.Spawn<Ball>(m_level.GetTeePosition());
+    m_shotStart = m_ball->GetPosition();   // before the first shot, "back to the shot" means the tee
 
     AddEdgeWalls();
     AddBodies();
@@ -104,9 +105,23 @@ void Match::StepPhysics()
 {
     // 1. The ground acts on the ball: grip while it slides (that's where topspin and backspin take
        //    effect), rolling friction once it rolls. Also when it's resting: a moving obstacle can push it.
-    const SurfaceInfo& ground = GetSurfaceInfo(m_level.SurfaceAt(m_ball->GetPosition()));
-    Vector2 velocity = m_ball->m_velocity;
+    //    Slopes push it downhill before friction, so on a gentle slope friction holds it still.
+    //    Actors that pull (black holes) pull it after friction, so friction can never hold it: inside
+    //    a pull the ball keeps moving until it's swallowed. Both change its roll as much as its speed:
+    //    it rolls, it doesn't slide.
+    const Vector2 position = m_ball->GetPosition();
+    const SurfaceInfo& ground = GetSurfaceInfo(m_level.SurfaceAt(position));
+    const Vector2 downhill = Vector2Scale(m_level.GetHills().SlopeAt(position), -SlopeStrength * FixedStep);
+    Vector2 velocity = Vector2Add(m_ball->m_velocity, downhill);
+    m_ball->m_roll = Vector2Add(m_ball->m_roll, downhill);
     spinPhysics::RollOnGround(velocity, m_ball->m_roll, ground.grip, ground.friction, FixedStep);
+
+    Vector2 pull = { 0, 0 };
+    for (const auto& actor : m_level.GetActors())
+        if (actor.get() != m_ball) pull = Vector2Add(pull, actor->PullAt(position));
+    pull = Vector2Scale(pull, FixedStep);
+    velocity = Vector2Add(velocity, pull);
+    m_ball->m_roll = Vector2Add(m_ball->m_roll, pull);
     SetBallVelocity(velocity);
 
     // 2. Obstacles that slide or spin moved themselves in Tick: their bodies follow
@@ -227,10 +242,14 @@ void Match::ApplyRules(const Event& event)
         Publish(Event{ EventType::ShotEnded, m_ball->GetPosition() });
         break;
 
+    case EventType::BallInBlackHole:
+        // Pulled in between shots (only if the tee or the last shot sits inside a pull): back, no penalty
+        if (m_state == State::Aiming) { PlaceBall(m_shotStart); break; }
+        [[fallthrough]];
     case EventType::BallHitByBullet:
         if (m_state != State::Moving) break;
 
-        // +1 penalty stroke, the other bullets go, and back to where this shot was taken
+        // +1 penalty stroke, the bullets go, and back to where this shot was taken
         m_strokes++;
         for (auto& actor : m_level.GetActors())
             if (dynamic_cast<Bullet*>(actor.get()) != nullptr) actor->Destroy();
@@ -265,9 +284,13 @@ void Match::Deliver()
 //------------------------------------------------------------------------------------
 // Draw
 //------------------------------------------------------------------------------------
-void Match::Draw() const
+void Match::DrawGround() const
 {
     m_level.DrawGround();
+}
+
+void Match::DrawActors() const
+{
     for (const auto& actor : m_level.GetActors())
         if (actor.get() != m_ball) actor->Draw();
 }

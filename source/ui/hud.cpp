@@ -5,12 +5,117 @@
 
 #include "raylib.h"
 
+namespace
+{
+    constexpr int Margin = 30;            // space between the hud elements and the screen edges
+    constexpr int AccentLine = 4;         // the coloured line along the bar's top edge
+    constexpr int GaugesWidth = 400;      // the power and angle gauges on the right, plus the ball with the strike point
+
+    // Draws text and returns the x where the next piece of text should start
+    int DrawWord(const char* text, int x, int y, int size, Color color)
+    {
+        DrawText(text, x, y, size, color);
+        return x + MeasureText(text, size);
+    }
+
+	// Draws the keys in a small box and the action beside it
+    int DrawKey(const char* key, const char* action, int x, int y)
+    {
+        const int size = 16;
+        const int boxWidth = MeasureText(key, size) + 12;
+        DrawRectangleLinesEx(Rectangle{ (float)x, (float)y - 3, (float)boxWidth, size + 6.0f }, 2.0f, Theme::MutedColor());
+        DrawText(key, x + 6, y, size, Theme::TextColor());
+        return DrawWord(action, x + boxWidth + 6, y, size, Theme::MutedColor()) + 18;
+    }
+
+    // --- Left: Level and Score ---------------------------------------------
+    void DrawScore(int level, int strokes, int best, int top)
+    {
+        const Color text = Theme::AccentColor();
+        const int x = DrawWord(TextFormat("%i", strokes), Margin, top + 20, 64, text) + 18;
+
+        const char* bestText = (best > 0) ? TextFormat("%i", best) : "-";   // "-" until the level has been finished
+        DrawText("strokes", x, top + 28, 20, Theme::MutedColor());
+        DrawText(TextFormat("Level %i   Best %s", level, bestText), x, top + 54, 20, Theme::MutedColor());
+    }
+
+    // --- Centre: Phases ----------------------------------------------------
+    void DrawPhases(Shot::Phase phase, int top)
+    {
+        const Color now = Theme::AccentColor();
+        const Color other = Theme::MutedColor();
+        const int y = top + 10;
+
+        int x = (Config::DesignWidth - MeasureText("1 Aim  >  2 Strike  >  3 Power", 22)) / 2;
+        x = DrawWord("1 Aim", x, y, 22, phase == Shot::Phase::Angle ? now : other);
+        x = DrawWord("  >  ", x, y, 22, other);
+        x = DrawWord("2 Strike", x, y, 22, phase == Shot::Phase::Spin ? now : other);
+        x = DrawWord("  >  ", x, y, 22, other);
+        DrawWord("3 Power", x, y, 22, phase == Shot::Phase::Power ? now : other);
+
+        const char* help = "";
+        switch (phase)
+        {
+            case Shot::Phase::Angle: help = "Move the mouse to turn the aim line, click to lock"; break;
+            case Shot::Phase::Spin:  help = "Move the mouse to place the dot, click to lock"; break;
+            case Shot::Phase::Power: help = "Hold and pull the mouse back, release to shoot"; break;
+        }
+        Theme::DrawCentered(help, top + 40, 18, Theme::TextColor());
+    }
+
+    // --- Centre: Controls --------------------------------------------------
+    void DrawKeys(bool fullscreen, int top)
+    {
+        int x = Config::DesignWidth / 2 - 260;   // the row is about 440 pixels wide
+        const int y = top + 70;
+        x = DrawKey("LMB", "Lock", x, y);
+        x = DrawKey("RMB", "Back", x, y);
+        x = DrawKey("R", "Restart", x, y);
+        x = DrawKey("Esc", "Menu", x, y);
+        DrawKey("F11", fullscreen ? "Windowed" : "Fullscreen", x, y);
+    }
+
+    // --- Right: Shot Gauges ------------------------------------------------
+    void DrawShotGauges(const Shot& shot, int top)
+    {
+        const Color text = Theme::TextColor();
+        const float left = (float)(Config::DesignWidth - Margin - GaugesWidth);
+
+        // The ball seen from behind the cue, similar to phase 2
+        const Vector2 center = { left + 32.0f, top + 52.0f };
+        const float radius = 30.0f;
+        const Vector2 strike = shot.GetStrikeOffset();   // as a fraction of the radius
+        DrawCircleV(center, radius, Fade(text, 0.15f));
+        DrawCircleLinesV(center, radius, Theme::MutedColor());
+        DrawCircleV(Vector2{ center.x + strike.x * radius, center.y - strike.y * radius }, 6.0f, SKYBLUE);
+
+        // Power bar: filled to the cue's power; the tick marks what the ball gets after spin's cost
+        const float barX = left + 86.0f;
+        const float barWidth = Config::DesignWidth - Margin - barX;
+        const char* percent = TextFormat("%i%%", (int)(shot.GetPower() * 100.0f));
+        DrawText("Power", (int)barX, top + 14, 18, Theme::MutedColor());
+        DrawText(percent, (int)(barX + barWidth) - MeasureText(percent, 18), top + 14, 18, text);
+        DrawRectangleRounded(Rectangle{ barX, top + 40.0f, barWidth, 12.0f }, 1.0f, 6, Fade(text, 0.15f));
+        if (shot.GetPower() > 0.0f)
+            DrawRectangleRounded(Rectangle{ barX, top + 40.0f, barWidth * shot.GetPower(), 12.0f }, 1.0f, 6, Theme::AccentColor());
+        DrawRectangle((int)(barX + barWidth * shot.GetBallPower()) - 1, top + 36, 3, 20, text);
+
+        DrawText("Angle", (int)barX, top + 66, 18, Theme::MutedColor());
+        DrawText(TextFormat("%.0f", shot.GetAngleDegrees()), (int)barX + MeasureText("Angle ", 18), top + 66, 18, text);
+    }
+}
+
 // Decides which events get a message
 void HUD::OnEvent(const Event& event)
 {
     if (event.type == EventType::BallHitByBullet)
     {
         m_message = "Hit by the turret!  +1 stroke";
+        m_messageTimer = MessageTime;
+    }
+    else if (event.type == EventType::BallInBlackHole)
+    {
+        m_message = "Swallowed by the black hole!  +1 stroke";
         m_messageTimer = MessageTime;
     }
 }
@@ -22,26 +127,16 @@ void HUD::Update(float deltaTime)
 
 void HUD::DrawStatus(int level, int strokes, int best, const Shot& shot) const
 {
-    // Text in the theme's colour, so it matches the menu
-    const Color text = Theme::TextColor();
-    const Vector2 strike = shot.GetStrikePoint();
+    const int top = Config::PlayAreaHeight;
 
-    // strokes and the saved best ("-" until the level has been finished)
-    const char* bestText = (best > 0) ? TextFormat("%i", best) : "-";
-    DrawText(TextFormat("Level %i     Strokes: %i     Best: %s", level, strokes, bestText), 20, 20, 30, text);
-    DrawText(TextFormat("Angle: %.1f     Strike: %+.2f, %+.2f     Power: %i%% (ball %i%%)",
-        shot.GetAngleDegrees(), strike.x, strike.y, (int)(shot.GetPower() * 100.0f), (int)(shot.GetBallPower() * 100.0f)),
-        20, 60, 24, text);
+    // The bar under the level, in the theme's colours, with one accent line along its top edge
+    DrawRectangle(0, top, Config::DesignWidth, Config::HudHeight, Theme::BackgroundColor());
+    DrawRectangle(0, top, Config::DesignWidth, AccentLine, Theme::AccentColor());
 
-    // Instructions at the bottom of the screen, in a smaller font
-    const char* help = "";
-    switch (shot.GetPhase())
-    {
-    case Shot::Phase::Angle: help = "1. Aim: move the mouse, click to lock"; break;
-    case Shot::Phase::Spin:  help = "2. Strike point: move over the ball picture, click to lock  (right-click: back)"; break;
-    case Shot::Phase::Power: help = "3. Power: drag the cue back and release (right-click: back)"; break;
-    }
-    DrawText(TextFormat("%s     R: restart   Backspace: menu", help), 20, Config::DesignHeight - 40, 20, text);
+    DrawScore(level, strokes, best, top);
+    DrawPhases(shot.GetPhase(), top);
+    DrawKeys(IsWindowState(FLAG_BORDERLESS_WINDOWED_MODE), top);   // F11 switches to borderless fullscreen
+    DrawShotGauges(shot, top);
 }
 
 void HUD::DrawResult(int strokes, bool newBest) const

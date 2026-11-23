@@ -25,4 +25,6 @@ private:
     HighScores  m_highScores;
     Services    m_services{ m_highScores, m_audio };   // what screens may use
     ScreenStack m_screens;
+
+	bool m_mouseLocked = false;   // locks the mouse during gameplay
 };

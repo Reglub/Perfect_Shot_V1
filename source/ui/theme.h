@@ -22,6 +22,9 @@ namespace Theme
 	// Text color of the style
 	Color TextColor();
 
+	// Quieter text: labels and things that aren't happening now
+	Color MutedColor();
+
 	// Difficulty Color of the style
 	Color AccentColor();
 

@@ -146,6 +146,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="source\actors\blackHole.cpp" />
     <ClCompile Include="source\actors\hole.cpp" />
     <ClCompile Include="source\audio\audio.cpp" />
     <ClCompile Include="source\core\gameCamera.cpp" />
@@ -161,6 +162,8 @@
     <ClCompile Include="source\gameplay\match.cpp" />
     <ClCompile Include="source\gameplay\shot.cpp" />
     <ClCompile Include="source\gameplay\surface.cpp" />
+    <ClCompile Include="source\gameplay\hills.cpp" />
+    <ClCompile Include="source\effects\groundShading.cpp" />
     <ClCompile Include="source\physics\physics.cpp" />
     <ClCompile Include="source\physics\spinPhysics.cpp" />
     <ClCompile Include="source\screens\exitPrompt.cpp" />
@@ -177,6 +180,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="source\actors\actor.h" />
+    <ClInclude Include="source\actors\blackHole.h" />
     <ClInclude Include="source\actors\hole.h" />
     <ClInclude Include="source\audio\audio.h" />
     <ClInclude Include="source\core\gameCamera.h" />
@@ -195,6 +199,8 @@
     <ClInclude Include="source\gameplay\match.h" />
     <ClInclude Include="source\gameplay\shot.h" />
     <ClInclude Include="source\gameplay\surface.h" />
+    <ClInclude Include="source\gameplay\hills.h" />
+    <ClInclude Include="source\effects\groundShading.h" />
     <ClInclude Include="source\physics\physics.h" />
     <ClInclude Include="source\physics\spinPhysics.h" />
     <ClInclude Include="source\screens\exitPrompt.h" />

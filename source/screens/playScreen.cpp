@@ -2,6 +2,7 @@
 #include "actors/ball.h"
 #include "ui/highScore.h"
 #include "raymath.h"
+#include "core/config.h"
 
 #include <algorithm>
 
@@ -9,6 +10,7 @@ PlayScreen::PlayScreen(int levelNumber, Services& services)
     : m_services(services)
     , m_match(levelNumber, services.scores)
     , m_camera(m_match.GetBounds())
+    , m_shading(m_match.GetHills(), m_match.GetBounds())
 {
     m_match.AddListener(m_effects);
     m_match.AddListener(m_hud);
@@ -25,7 +27,7 @@ ScreenRequest PlayScreen::Tick()
         return ScreenRequest::Replace(std::make_unique<PlayScreen>(m_match.GetLevelNumber(), m_services));
 
     // Back to the menu underneath
-    if (IsKeyPressed(KEY_BACKSPACE)) return ScreenRequest::Pop();
+    if (IsKeyPressed(KEY_ESCAPE)) return ScreenRequest::Pop();
 
     // Limit deltaTime to avoid big jumps after a hitch (e.g. when the window is dragged)
     const float deltaTime = std::min(GetFrameTime(), MaxFrameTime);
@@ -36,7 +38,7 @@ ScreenRequest PlayScreen::Tick()
     m_effects.FollowBall(m_match.GetBall().GetPosition());
 
     // The match decides whether the player may shoot; the cue turns the mouse into a shot
-    if (m_match.CanShoot() && m_shot.Update(m_match.GetBall(), m_camera))
+    if (m_match.CanShoot() && m_shot.Update(m_match.GetBall(), GetMouseDelta()))
     {
         m_match.LaunchBall(m_shot.GetDirection(), m_shot.GetPower(), m_shot.GetStrikeOffset());
         m_shot.ResetPhase();   // the next shot starts again at phase 1
@@ -70,7 +72,7 @@ void PlayScreen::UpdateCamera(float dt)
     }
 
     const float wheel = GetMouseWheelMove();
-    if (wheel != 0.0f) m_camera.Zoom(wheel, GetMousePosition());
+    if (wheel != 0.0f) m_camera.Zoom(wheel, Vector2{ Config::DesignWidth / 2.0f, Config::PlayAreaHeight / 2.0f });
 
     if (!m_lookingAround) m_camera.Follow(m_match.GetBall().GetPosition(), dt);
 }
@@ -84,7 +86,9 @@ void PlayScreen::Draw() const
 
     // The level, seen through the camera
     m_camera.Begin();
-    m_match.Draw();
+    m_match.DrawGround();
+    m_shading.Draw();     // over the surfaces, under the actors
+    m_match.DrawActors();
     m_effects.DrawTrail();
     if (m_match.CanShoot()) m_shot.Draw(ball);
     ball.Draw();

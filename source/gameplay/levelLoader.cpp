@@ -3,6 +3,9 @@
 #include "actors/hole.h"
 #include "actors/obstacle.h"
 #include "actors/turret.h"
+#include "actors/blackHole.h"
+
+#include "raymath.h"
 
 #include <fstream>
 #include <sstream>
@@ -110,6 +113,58 @@ namespace
         }
         return false;
     }
+
+    // "blackhole x y radius pull p strength s": the ball is swallowed inside radius,
+    // and pulled from as far as p, with strength s at the centre
+    bool ReadBlackHole(std::istringstream& in, Level& level)
+    {
+        Vector2 center;
+        float radius;
+        if (!(in >> center.x >> center.y >> radius)) return false;
+
+        float pullRadius = 0.0f;
+        float strength = 0.0f;
+        std::string option;
+        while (in >> option)
+        {
+            float value;
+            if (!(in >> value)) return false;
+
+            if (option == "pull")          pullRadius = value;
+            else if (option == "strength") strength = value;
+            else return false;
+        }
+        if (pullRadius <= radius || strength <= 0.0f) return false;   // both are needed
+
+        level.Spawn<BlackHole>(center, radius, pullRadius, strength);
+        return true;
+    }
+
+    // "hill x y width length height h falloff f", optionally "round r"
+    bool ReadHill(std::istringstream& in, Level& level)
+    {
+        Rectangle area;
+        if (!(in >> area.x >> area.y >> area.width >> area.height)) return false;
+
+        float height = 0.0f;
+        float falloff = 0.0f;
+        float roundness = 1.0f;   // fully round unless the line says otherwise
+        std::string option;
+        while (in >> option)
+        {
+            float value;
+            if (!(in >> value)) return false;
+
+            if (option == "height" || option == "h")            height = value;
+            else if (option == "falloff" || option == "f")      falloff = value;
+            else if (option == "roundness" || option == "r")    roundness = Clamp(value, 0.0f, 1.0f);
+            else return false;
+        }
+        if (height == 0.0f || falloff <= 0.0f) return false;   // both are needed
+
+        level.GetHills().Add(area, roundness, height, falloff);
+        return true;
+    }
 }
 
 namespace LevelLoader
@@ -127,9 +182,9 @@ namespace LevelLoader
 
         // Pass 1: the level's size and tee are needed before anything can be placed,
         // so they're found first, wherever they are in the file
-        Vector2 size = { 1600, 900 };
+        Vector2 size = { 1600, 800 };
         Surface ground = Surface::Felt;
-        Vector2 tee = { 800, 450 };
+        Vector2 tee = { 800, 400 };
         for (const Line& line : lines)
         {
             std::istringstream in(line.text);
@@ -160,7 +215,9 @@ namespace LevelLoader
 
             bool ok = false;
             if (word == "zone")          ok = ReadZone(in, level);
+            else if (word == "hill")     ok = ReadHill(in, level);
             else if (word == "obstacle") ok = ReadObstacle(in, level);
+            else if (word == "blackhole") ok = ReadBlackHole(in, level);
             else if (word == "hole")
             {
                 float x, y, r;

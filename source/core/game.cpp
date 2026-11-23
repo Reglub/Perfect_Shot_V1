@@ -27,17 +27,28 @@ void Game::Run()
 
 void Game::Update()
 {
+	// Toggles between windowed and fullscreen when F11 is pressed
+	if (IsKeyPressed(KEY_F11)) m_window.ToggleFullscreen();
+
     m_window.FitMouse();   // before any screen reads the mouse
 
     m_audio.Update();
 
-    // Escape or the window's X opens the exit prompt from anywhere,
-    // unless an overlay (like the prompt itself) is on top: it handles Escape on its own
-    const bool quitPressed = WindowShouldClose() || IsKeyPressed(KEY_ESCAPE);
-    if (quitPressed && !m_screens.TopIsOverlay())
+    // The window's X opens the exit prompt from anywhere, unless an overlay is on top
+	// Escape belongs  to each screen, to allow going back to menu when in game.
+    if (WindowShouldClose() && !m_screens.TopIsOverlay())
         m_screens.Push(std::make_unique<ExitPrompt>());
     else
         m_screens.Tick();
+
+    // Lock or free the mouse only when the top screen's choice changes
+    const bool mouseLock = !m_screens.TopShowCursor();
+    if (mouseLock != m_mouseLocked)
+    {
+        if (mouseLock) DisableCursor();   // hidden inside the game, aim with movement
+        else           EnableCursor();
+        m_mouseLocked = mouseLock;
+    }
 }
 
 void Game::Draw()

@@ -12,7 +12,7 @@ GameCamera::GameCamera(Rectangle bounds)
     , m_target{ bounds.x + bounds.width / 2.0f, bounds.y + bounds.height / 2.0f }
 {
     // How far out to see the whole level (never past 1: a small level isn't blown up)
-    const float fit = std::min(Config::DesignWidth / bounds.width, Config::DesignHeight / bounds.height);
+    const float fit = std::min(Config::DesignWidth / bounds.width, Config::PlayAreaHeight / bounds.height);
     m_minZoom = std::min(fit, 1.0f);
     KeepInBounds();
 }
@@ -53,7 +53,7 @@ void GameCamera::Zoom(float steps, Vector2 screenAnchor)
 void GameCamera::KeepInBounds()
 {
     const float halfW = Config::DesignWidth / 2.0f / m_zoom;    // half the screen, in level units
-    const float halfH = Config::DesignHeight / 2.0f / m_zoom;
+    const float halfH = Config::PlayAreaHeight / 2.0f / m_zoom;
 
     if (m_bounds.width <= halfW * 2.0f) m_target.x = m_bounds.x + m_bounds.width / 2.0f;
     else m_target.x = Clamp(m_target.x, m_bounds.x + halfW, m_bounds.x + m_bounds.width - halfW);
@@ -69,7 +69,7 @@ void GameCamera::KeepInBounds()
 Camera2D GameCamera::ToRaylib() const
 {
     // raylib's 2D camera: 'target' (in the level) is drawn at 'offset' (on screen)
-    const Vector2 screenCenter = { Config::DesignWidth / 2.0f, Config::DesignHeight / 2.0f };
+    const Vector2 screenCenter = { Config::DesignWidth / 2.0f, Config::PlayAreaHeight / 2.0f };
     return Camera2D{ screenCenter, m_target, 0.0f, m_zoom };
 }
 

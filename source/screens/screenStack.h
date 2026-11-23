@@ -17,6 +17,7 @@ public:
 
     bool IsEmpty() const { return m_screens.empty(); }
     bool TopIsOverlay() const { return !m_screens.empty() && m_screens.back()->IsOverlay(); }
+	bool TopShowCursor() const { return !m_screens.empty() && m_screens.back()->ShowCursor(); }
 
 private:
     void Apply(ScreenRequest request);
