@@ -2,7 +2,7 @@
 # One thing per line. See gameplay/levelLoader.h for every word and what its numbers mean.
 # TEMP: the ice and sand zones are examples to see the surfaces; the real
 
-size     4000 1500 felt
+size     4000 2000 felt
 tee      60 750
 
 # Surface zones (later ones are drawn on top and win where they overlap)
