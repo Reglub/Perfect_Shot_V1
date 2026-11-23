@@ -57,6 +57,12 @@
     <ClCompile Include="source\gameplay\surface.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="source\gameplay\hills.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\effects\groundShading.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="source\audio\audio.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -138,6 +144,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\gameplay\surface.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\gameplay\hills.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\effects\groundShading.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\audio\audio.h">

@@ -9,6 +9,12 @@ tee      180 530
 zone     ice  rect   820 650 600 150      # icy strip along the bottom
 zone     sand circle 1250 330 80          # sand bunker near the hole
 
+# Topography
+hill     190 140 80 80     h 120 f 300		 # round hill: x y width length
+hill     500 600 200 200   r 0 h 60 f 50	 # square hill: x y width length
+hill     1100 600 180 40   h 35 f 70		 # ridge with round ends
+hill     1440 150 20 20    h -40 f 80		 # negative height = a bowl
+
 # Actors, drawn in this order
 hole     1450 160 30
 obstacle rect   720 0 40 480              # wall

@@ -162,10 +162,14 @@ The same goes for the rest:
   `Tick` returns a `ScreenRequest`: stay, push, pop or replace. Only the top screen
   ticks; screens under a see-through one are still drawn.
 - **Ground** is read through the `Landscape` interface: the `PhysicalMaterial`
-  (friction) and the slope at a point. `SurfaceZones` is the first implementation;
-  `DistanceField` is the second.
-- **Course edges and obstacles** are collision shapes handed to physics. The distance
-  field is for the ground only; it never duplicates an edge.
+  (friction) and the slope at a point. Two parts answer together, not as
+  alternatives: `SurfaceZones` gives the friction, and `Hills` gives the height and
+  slope from shapes measured with signed distances (a distance field).
+- **Course edges and obstacles** are collision shapes handed to physics. Hills are
+  for the ground only; they never duplicate an edge.
+- **Hills are drawn** by `GroundShading` in `effects/`: built once per level from the
+  hills' slopes, lit from one fixed direction, with contour lines. Gameplay never
+  makes textures, so a `Match` still runs with no window.
 - **Scores** are reached through the `Scores` interface: `SaveGame` (a local file)
   now, `OnlineScores` later.
 - **Sounds** are played by id (`audio.Play(SoundId::Hit, volume)`), from a table.
@@ -239,7 +243,7 @@ of the refactor.
 | `Hole` | Detects the ball arriving. | from `Level` |
 | `Landscape` (interface) | Answers "what is the ground like at this point?" | new |
 | `SurfaceZones` | Answers that from felt, ice and sand patches. | from `Surface` |
-| `DistanceField` | Answers that from a signed distance field. | later |
+| `Hills` | Answers how high and how steep the ground is, from signed distance shapes. | new |
 | `LevelLoader` | Converts between a level file and a `LevelData`. | from `LevelList` |
 | `ActorFactory` | Maps an actor name to the code that creates it. | new |
 
@@ -259,6 +263,7 @@ of the refactor.
 | `Effects` | `effects/` | Shows the trail and bursts for what happened. | new |
 | `Trail` | `effects/` | Draws a fading line behind the ball. | exists |
 | `Particles` | `effects/` | Draws short bursts of dots. | exists |
+| `GroundShading` | `effects/` | Draws the hills as light and shade over the ground. | new |
 | `Audio` | `audio/` | Plays sounds and music by id. | exists |
 | `Scores` (interface) | `save/` | Promises saving and reading best scores. | new |
 | `SaveGame` | `save/` | Keeps scores in a local text file. | from `HighScores` |
@@ -280,7 +285,7 @@ its owner (below) and added to the match's listener list by the play screen.
   `ScreenStack`.
 - `ScreenStack` owns the screens.
 - `PlayScreen` owns `PlayerCamera`, `StepClock`, `PlayerController`, `CueView`,
-  `HUD`, `Effects` and one `Match`.
+  `HUD`, `Effects`, `GroundShading` and one `Match`.
 - `Match` owns `World`, `GameMode` and the list of listeners (pointers, not owned).
 - `GameMode` owns `GameState` and the `PlayerState`s.
 - `World` owns the actors, the `Landscape` and `Physics`.

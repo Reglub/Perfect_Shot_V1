@@ -35,7 +35,8 @@ public:
     // radius, seen from behind the cue (x: + right, y: + high)
     void LaunchBall(Vector2 direction, float power, Vector2 strike);
    
-    void Draw() const;   // the ground and every actor except the ball (the screen draws the ball over the cue)
+    void DrawGround() const;   // the surfaces and the tee
+    void DrawActors() const;   // every actor except the ball (the screen draws the ball over the cue)
 
     void AddListener(EventListener& listener) { m_listeners.push_back(&listener); }   // not owned
 
@@ -47,6 +48,7 @@ public:
     int  GetStrokes() const { return m_strokes; }
     const Ball& GetBall() const { return *m_ball; }
     Rectangle   GetBounds() const { return m_level.GetBounds(); }   // the level's area, for the camera
+    const Hills& GetHills() const { return m_level.GetHills(); }    // for the ground shading
 
 private:
     enum class State { Aiming, Moving, Won };
@@ -92,4 +94,5 @@ private:
 
     static constexpr float MaxShotSpeed = 2400.0f;   // ball speed at 100% power (centre hit), pixels/second
     static constexpr float EdgeThickness = 100.0f;   // the invisible walls around the level, pixels
+    static constexpr float SlopeStrength = 500.0f;   // how hard a slope of 1 (45 degrees) pushes the ball, pixels/second per second
 };

@@ -161,6 +161,8 @@
     <ClCompile Include="source\gameplay\match.cpp" />
     <ClCompile Include="source\gameplay\shot.cpp" />
     <ClCompile Include="source\gameplay\surface.cpp" />
+    <ClCompile Include="source\gameplay\hills.cpp" />
+    <ClCompile Include="source\effects\groundShading.cpp" />
     <ClCompile Include="source\physics\physics.cpp" />
     <ClCompile Include="source\physics\spinPhysics.cpp" />
     <ClCompile Include="source\screens\exitPrompt.cpp" />
@@ -195,6 +197,8 @@
     <ClInclude Include="source\gameplay\match.h" />
     <ClInclude Include="source\gameplay\shot.h" />
     <ClInclude Include="source\gameplay\surface.h" />
+    <ClInclude Include="source\gameplay\hills.h" />
+    <ClInclude Include="source\effects\groundShading.h" />
     <ClInclude Include="source\physics\physics.h" />
     <ClInclude Include="source\physics\spinPhysics.h" />
     <ClInclude Include="source\screens\exitPrompt.h" />

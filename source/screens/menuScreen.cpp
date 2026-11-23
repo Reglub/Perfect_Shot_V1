@@ -133,7 +133,7 @@ ScreenRequest MenuScreen::Gui()
         if (GuiButton({ 1315, 570, 205, 60 }, "Reset Scores"))   m_services.scores.ResetBestScores();
     }
 
-    GuiToggle({ 1100, 650, 420, 60 }, m_darkMode ? "Dark Mode" : "Light Mode", &m_darkMode);
+    GuiToggle({ 1100, 650, 420, 60 }, m_darkMode ? "Switch to Light Mode" : "Switch to Dark Mode", &m_darkMode);
 
     if (GuiButton({ 1100, 730, 420, 60 }, "Quit"))
         request = ScreenRequest::Push(std::make_unique<ExitPrompt>());

@@ -10,6 +10,7 @@ PlayScreen::PlayScreen(int levelNumber, Services& services)
     : m_services(services)
     , m_match(levelNumber, services.scores)
     , m_camera(m_match.GetBounds())
+    , m_shading(m_match.GetHills(), m_match.GetBounds())
 {
     m_match.AddListener(m_effects);
     m_match.AddListener(m_hud);
@@ -85,7 +86,9 @@ void PlayScreen::Draw() const
 
     // The level, seen through the camera
     m_camera.Begin();
-    m_match.Draw();
+    m_match.DrawGround();
+    m_shading.Draw();     // over the surfaces, under the actors
+    m_match.DrawActors();
     m_effects.DrawTrail();
     if (m_match.CanShoot()) m_shot.Draw(ball);
     ball.Draw();

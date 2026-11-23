@@ -4,6 +4,8 @@
 #include "actors/obstacle.h"
 #include "actors/turret.h"
 
+#include "raymath.h"
+
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -110,6 +112,32 @@ namespace
         }
         return false;
     }
+
+    // "hill x y width length height h falloff f", optionally "round r"
+    bool ReadHill(std::istringstream& in, Level& level)
+    {
+        Rectangle area;
+        if (!(in >> area.x >> area.y >> area.width >> area.height)) return false;
+
+        float height = 0.0f;
+        float falloff = 0.0f;
+        float roundness = 1.0f;   // fully round unless the line says otherwise
+        std::string option;
+        while (in >> option)
+        {
+            float value;
+            if (!(in >> value)) return false;
+
+            if (option == "height" || option == "h")            height = value;
+            else if (option == "falloff" || option == "f")      falloff = value;
+            else if (option == "roundness" || option == "r")    roundness = Clamp(value, 0.0f, 1.0f);
+            else return false;
+        }
+        if (height == 0.0f || falloff <= 0.0f) return false;   // both are needed
+
+        level.GetHills().Add(area, roundness, height, falloff);
+        return true;
+    }
 }
 
 namespace LevelLoader
@@ -160,6 +188,7 @@ namespace LevelLoader
 
             bool ok = false;
             if (word == "zone")          ok = ReadZone(in, level);
+            else if (word == "hill")     ok = ReadHill(in, level);
             else if (word == "obstacle") ok = ReadObstacle(in, level);
             else if (word == "hole")
             {

@@ -2,6 +2,7 @@
 
 #include "raylib.h"
 #include "gameplay/surface.h"
+#include "gameplay/hills.h"
 #include "actors/actor.h"
 
 #include <memory>
@@ -22,6 +23,10 @@ public:
     // the one added LAST wins (it's drawn on top, and it's what the ball feels).
     void AddSurfaceRect(Rectangle area, Surface surface);
     void AddSurfaceCircle(Vector2 center, float radius, Surface surface);
+
+    // Hills and bowls: the loader adds them, the match reads their slope, the screen shades them
+    Hills&       GetHills() { return m_hills; }
+    const Hills& GetHills() const { return m_hills; }
 
     // Create an actor in the level and return it, e.g. Spawn<Hole>(Vector2{ 1450, 160 }, 30.0f).
     // Actors are drawn in the order they're spawned.
@@ -60,6 +65,7 @@ private:
     Vector2 m_teePosition;
     Vector2 m_size;
     Surface m_defaultSurface;
+    Hills   m_hills;
 
     std::vector<SurfaceZone> m_zones;
     std::vector<std::unique_ptr<Actor>> m_actors;   // drawn in this order

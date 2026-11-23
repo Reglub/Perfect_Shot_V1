@@ -104,8 +104,12 @@ void Match::StepPhysics()
 {
     // 1. The ground acts on the ball: grip while it slides (that's where topspin and backspin take
        //    effect), rolling friction once it rolls. Also when it's resting: a moving obstacle can push it.
+    //    Slopes push it downhill first, so on a gentle slope friction holds it still, and on a steep one
+    //    it rolls. The push changes its roll as much as its speed: it rolls downhill, it doesn't slide.
     const SurfaceInfo& ground = GetSurfaceInfo(m_level.SurfaceAt(m_ball->GetPosition()));
-    Vector2 velocity = m_ball->m_velocity;
+    const Vector2 downhill = Vector2Scale(m_level.GetHills().SlopeAt(m_ball->GetPosition()), -SlopeStrength * FixedStep);
+    Vector2 velocity = Vector2Add(m_ball->m_velocity, downhill);
+    m_ball->m_roll = Vector2Add(m_ball->m_roll, downhill);
     spinPhysics::RollOnGround(velocity, m_ball->m_roll, ground.grip, ground.friction, FixedStep);
     SetBallVelocity(velocity);
 
@@ -265,9 +269,13 @@ void Match::Deliver()
 //------------------------------------------------------------------------------------
 // Draw
 //------------------------------------------------------------------------------------
-void Match::Draw() const
+void Match::DrawGround() const
 {
     m_level.DrawGround();
+}
+
+void Match::DrawActors() const
+{
     for (const auto& actor : m_level.GetActors())
         if (actor.get() != m_ball) actor->Draw();
 }

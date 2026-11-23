@@ -7,6 +7,7 @@
 #include "gameplay/shot.h"
 #include "effects/effects.h"
 #include "ui/hud.h"
+#include "effects/groundShading.h"
 
 // one sentence: shows the match to the player
 
@@ -22,6 +23,7 @@ private:
     Services& m_services;
     Match      m_match;     // every start and restart makes a new PlayScreen, so a new Match
     GameCamera m_camera;    // which part of the level is on screen (after m_match: it needs the level's size)
+    GroundShading m_shading;   // the hills' light and shade (after m_match: it's built from the level's hills)
     Shot    m_shot;       // turns the mouse into a shot
     Effects m_effects;    // trail and bursts (listens to events)
     HUD     m_hud;        // on-screen text (listens to events)

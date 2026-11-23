@@ -11,6 +11,7 @@
 //   tee      180 530                          where the ball starts
 //   zone     ice  rect   820 650 600 150      a patch of surface: x y width height
 //   zone     sand circle 1250 330 80          ...or centreX centreY radius
+//   hill     190 140 80 80 r 1 h 60 f 110     hill: x y, width, length, roundness, height, falloff
 //   hole     1450 160 30                      centreX centreY radius
 //   obstacle rect   720 0 40 480              x y width height
 //   obstacle circle 1000 650 55               centreX centreY radius

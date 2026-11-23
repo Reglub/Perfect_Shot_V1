@@ -66,12 +66,13 @@ namespace
     // --- Centre: Controls --------------------------------------------------
     void DrawKeys(bool fullscreen, int top)
     {
-        int x = Config::DesignWidth / 2 - 220;   // the row is about 440 pixels wide
+        int x = Config::DesignWidth / 2 - 260;   // the row is about 440 pixels wide
         const int y = top + 70;
-        x = DrawKey("RMB", "back", x, y);
-        x = DrawKey("R", "restart", x, y);
-        x = DrawKey("Esc", "menu", x, y);
-        DrawKey("F11", fullscreen ? "windowed" : "fullscreen", x, y);
+        x = DrawKey("LMB", "Lock", x, y);
+        x = DrawKey("RMB", "Back", x, y);
+        x = DrawKey("R", "Restart", x, y);
+        x = DrawKey("Esc", "Menu", x, y);
+        DrawKey("F11", fullscreen ? "Windowed" : "Fullscreen", x, y);
     }
 
     // --- Right: Shot Gauges ------------------------------------------------
