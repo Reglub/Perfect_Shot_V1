@@ -3,6 +3,7 @@
 #include "actors/hole.h"
 #include "actors/obstacle.h"
 #include "actors/turret.h"
+#include "actors/blackHole.h"
 
 #include "raymath.h"
 
@@ -113,6 +114,32 @@ namespace
         return false;
     }
 
+    // "blackhole x y radius pull p strength s": the ball is swallowed inside radius,
+    // and pulled from as far as p, with strength s at the centre
+    bool ReadBlackHole(std::istringstream& in, Level& level)
+    {
+        Vector2 center;
+        float radius;
+        if (!(in >> center.x >> center.y >> radius)) return false;
+
+        float pullRadius = 0.0f;
+        float strength = 0.0f;
+        std::string option;
+        while (in >> option)
+        {
+            float value;
+            if (!(in >> value)) return false;
+
+            if (option == "pull")          pullRadius = value;
+            else if (option == "strength") strength = value;
+            else return false;
+        }
+        if (pullRadius <= radius || strength <= 0.0f) return false;   // both are needed
+
+        level.Spawn<BlackHole>(center, radius, pullRadius, strength);
+        return true;
+    }
+
     // "hill x y width length height h falloff f", optionally "round r"
     bool ReadHill(std::istringstream& in, Level& level)
     {
@@ -190,6 +217,7 @@ namespace LevelLoader
             if (word == "zone")          ok = ReadZone(in, level);
             else if (word == "hill")     ok = ReadHill(in, level);
             else if (word == "obstacle") ok = ReadObstacle(in, level);
+            else if (word == "blackhole") ok = ReadBlackHole(in, level);
             else if (word == "hole")
             {
                 float x, y, r;

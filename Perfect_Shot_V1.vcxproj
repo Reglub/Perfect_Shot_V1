@@ -146,6 +146,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="source\actors\blackHole.cpp" />
     <ClCompile Include="source\actors\hole.cpp" />
     <ClCompile Include="source\audio\audio.cpp" />
     <ClCompile Include="source\core\gameCamera.cpp" />
@@ -179,6 +180,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="source\actors\actor.h" />
+    <ClInclude Include="source\actors\blackHole.h" />
     <ClInclude Include="source\actors\hole.h" />
     <ClInclude Include="source\audio\audio.h" />
     <ClInclude Include="source\core\gameCamera.h" />

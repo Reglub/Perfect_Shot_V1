@@ -6,13 +6,14 @@ Ball::Ball(Vector2 position, float radius, Color color)
 {
 }
 
-void Ball::Tick(float)
+void Ball::Tick(float dt)
 {
     // Its spin must be spent too: topspin can turn a ball that has just stopped against a wall
         // and carry it back.
     const float speed = Vector2Length(m_velocity);
     const bool  spinning = Vector2Length(m_roll) >= StopSpeed;
-    if (speed < StopSpeed && !spinning && (m_inPlay || speed > 0.0f))
+    m_slowTime = (speed < StopSpeed && !spinning) ? m_slowTime + dt : 0.0f;
+    if (m_slowTime >= StopTime && (m_inPlay || speed > 0.0f))
         Emit(Event{ EventType::BallStopped, GetPosition(), 0.0f, 0.0f, this });
 }
 

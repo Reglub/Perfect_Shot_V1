@@ -17,6 +17,8 @@
 //   obstacle circle 1000 650 55               centreX centreY radius
 //       ...either can end with:  move dx dy seconds   and/or   spin degreesPerSecond
 //   turret   1460 680                         centreX centreY
+//   blackhole 900 250 25 pull 160 strength 900   centreX centreY radius (swallows the ball inside it),
+//                                                 pull: how far it reaches, strength: its pull at the centre
 //
 // This is the only place that turns words into actor kinds. A new kind of actor
 // needs a new keyword here; Level and Match don't change.

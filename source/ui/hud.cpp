@@ -113,6 +113,11 @@ void HUD::OnEvent(const Event& event)
         m_message = "Hit by the turret!  +1 stroke";
         m_messageTimer = MessageTime;
     }
+    else if (event.type == EventType::BallInBlackHole)
+    {
+        m_message = "Swallowed by the black hole!  +1 stroke";
+        m_messageTimer = MessageTime;
+    }
 }
 
 void HUD::Update(float deltaTime)

@@ -28,6 +28,8 @@ public:
 
     // How this actor takes part in physics. Most actors don't (the default).
     virtual Collision GetCollision() const { return {}; }
+    // How hard this actor pulls the ball at a point, pixels/second per second. Most actors don't pull (the default).
+    virtual Vector2 PullAt(Vector2 /*point*/) const { return { 0, 0 }; }
     BodyId GetBody() const { return m_body; }
     void   SetBody(BodyId body) { m_body = body; }   // the match does this when it adds the body
 

@@ -26,5 +26,7 @@ private:
     float   m_radius;
     Color   m_color;
     bool    m_inPlay = false;
+    float   m_slowTime = 0.0f;   // seconds it has been slower than StopSpeed in a row
     static constexpr float StopSpeed = 1.0f;   // slower than this counts as stopped, pixels/second
+    static constexpr float StopTime = 0.1f;    // seconds
 };

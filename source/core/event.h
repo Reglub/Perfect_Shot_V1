@@ -14,6 +14,7 @@ enum class EventType
     BallHitWall,       // the ball bounced off something
     BallHitByBullet,   // a turret's bullet hit the ball
     BallInHole,        // the ball dropped into the hole
+    BallInBlackHole,   // a black hole swallowed the ball
     TurretFired,       // a turret fired                                 (strength: bullet speed, angle: direction)
 };
 

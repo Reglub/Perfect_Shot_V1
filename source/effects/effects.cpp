@@ -18,6 +18,11 @@ void Effects::OnEvent(const Event& event)
         m_trail.Clear();   // the ball jumps back to where the shot was taken
         break;
 
+    case EventType::BallInBlackHole:
+        m_particles.Burst(event.position, 30, PURPLE);
+        m_trail.Clear();   // the ball jumps back to where the shot was taken
+        break;
+
     default: break;
     }
 }
