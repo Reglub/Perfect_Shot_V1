@@ -214,6 +214,9 @@
     <ClInclude Include="source\ui\hud.h" />
     <ClInclude Include="source\ui\theme.h" />
   </ItemGroup>
+  <ItemGroup>
+    <Text Include="assets\levels\level2.txt" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

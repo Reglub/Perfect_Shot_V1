@@ -7,7 +7,7 @@
 class Turret : public Actor, public EventListener
 {
 public:
-    explicit Turret(Vector2 position, float baseRadius = 25.0f, float barrelLength = 40.0f);
+    explicit Turret(Vector2 position, float baseRadius = 50.0f, float barrelLength = 80.0f);
 
     void Tick(float dt) override;                  // aims, then fires on schedule
     void Draw() const override;

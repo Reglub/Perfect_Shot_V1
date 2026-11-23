@@ -213,4 +213,7 @@
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
+  <ItemGroup>
+    <Text Include="assets\levels\level2.txt" />
+  </ItemGroup>
 </Project>

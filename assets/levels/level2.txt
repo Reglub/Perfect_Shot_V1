@@ -1,0 +1,18 @@
+# Level 2: The Real Test :)
+# One thing per line. See gameplay/levelLoader.h for every word and what its numbers mean.
+# TEMP: the ice and sand zones are examples to see the surfaces; the real
+
+size     4000 1500 felt
+tee      60 750
+
+# Surface zones (later ones are drawn on top and win where they overlap)
+zone     ice  rect   820 650 600 150      # icy strip along the bottom
+zone     sand circle 2000 400 500         # sand bunker near the hole
+
+# Actors, drawn in this order
+hole     3690 10 30
+obstacle rect   720 0 40 480              # wall
+obstacle circle 1000 650 55               # bumper
+obstacle rect   3420 50 200 20 spin 180   # spinning bar, 60 degrees a second
+obstacle circle 450 250 35 move 0 300 4   # bumper, 300 down and back every 4 seconds
+turret   3690 1480 
