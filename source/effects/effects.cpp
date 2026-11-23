@@ -24,6 +24,5 @@ void Effects::OnEvent(const Event& event)
 
 void Effects::FollowBall(Vector2 position) { m_trail.AddPoint(position); }
 void Effects::Update(float deltaTime) { m_particles.Update(deltaTime); }
-void Effects::Clear() { m_trail.Clear(); m_particles.Clear(); }
 void Effects::DrawTrail() const { m_trail.Draw(); }
 void Effects::DrawBursts() const { m_particles.Draw(); }

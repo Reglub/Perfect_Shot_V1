@@ -1,5 +1,7 @@
 #include "theme.h"
+
 #include "external/raygui.h"
+#include "core/config.h"
 
 namespace
 {
@@ -43,4 +45,10 @@ Color Theme::TextColor()
 Color Theme::AccentColor()
 {
 	return GetColor(GuiGetStyle(DEFAULT, BORDER_COLOR_NORMAL));
+}
+
+void Theme::DrawCentered(const char* text, int y, int fontSize, Color color)
+{
+	// MeasureText gives the text's width, so (screen width - text width) / 2 centres it
+	DrawText(text, (Config::DesignWidth - MeasureText(text, fontSize)) / 2, y, fontSize, color);
 }

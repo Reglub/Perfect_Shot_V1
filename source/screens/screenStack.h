@@ -1,11 +1,12 @@
 #pragma once
 
-#include "core/screen.h"
+#include "screen.h"
 
 #include <memory>
 #include <vector>
 
-// Keeps the open screens and ticks the top one.
+// one sentence: keeps the open screens and ticks the top one.
+
 class ScreenStack
 {
 public:

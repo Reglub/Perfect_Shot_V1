@@ -11,7 +11,6 @@ public:
     void OnEvent(const Event& event) override;   // short messages, e.g. after a penalty
 
     void Update(float deltaTime);   // counts the message down
-    void Clear();                   // new level: no message
 
     void DrawStatus(int level, int strokes, int best, const Shot& shot) const;   // top lines and help text
     void DrawResult(int strokes, bool newBest) const;                            // the win text

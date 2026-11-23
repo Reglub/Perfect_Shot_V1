@@ -18,25 +18,19 @@
     <ClCompile Include="source\main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="source\core\window.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="source\core\game.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="source\ui\highScore.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="source\gameplay\obstacle.cpp">
+    <ClCompile Include="source\actors\obstacle.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="source\gameplay\ball.cpp">
+    <ClCompile Include="source\actors\ball.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="source\physics\physics.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="source\gameplay\turret.cpp">
+    <ClCompile Include="source\actors\turret.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="source\gameplay\shot.cpp">
@@ -51,22 +45,13 @@
     <ClCompile Include="source\effects\particles.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="source\gameplay\bullet.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="source\core\input.cpp">
+    <ClCompile Include="source\actors\bullet.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="source\external\raygui.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="source\ui\theme.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="source\gameplay\levelList.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="source\gameplay\cue.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="source\gameplay\surface.cpp">
@@ -87,7 +72,7 @@
     <ClCompile Include="source\screens\playScreen.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="source\core\screenStack.cpp">
+    <ClCompile Include="source\screens\screenStack.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="source\screens\exitPrompt.cpp">
@@ -96,27 +81,39 @@
     <ClCompile Include="source\screens\menuScreen.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="source\actors\hole.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\core\gameCamera.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\core\window.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\gameplay\levelLoader.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\physics\physics.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="source\physics\spinPhysics.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="source\core\window.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="source\core\game.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\ui\highScore.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="source\gameplay\obstacle.h">
+    <ClInclude Include="source\actors\obstacle.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="source\gameplay\ball.h">
+    <ClInclude Include="source\actors\ball.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="source\physics\physics.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="source\gameplay\turret.h">
+    <ClInclude Include="source\actors\turret.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\gameplay\shot.h">
@@ -131,22 +128,13 @@
     <ClInclude Include="source\effects\particles.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="source\gameplay\bullet.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="source\core\input.h">
+    <ClInclude Include="source\actors\bullet.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\external\raygui.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\ui\theme.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="source\gameplay\levelList.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="source\gameplay\cue.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\gameplay\surface.h">
@@ -156,9 +144,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\core\config.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="source\core\viewport.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\core\event.h">
@@ -176,16 +161,37 @@
     <ClInclude Include="source\screens\playScreen.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="source\core\screen.h">
+    <ClInclude Include="source\screens\screen.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="source\core\screenStack.h">
+    <ClInclude Include="source\screens\screenStack.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\screens\exitPrompt.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="source\screens\menuScreen.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\actors\actor.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\actors\hole.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\core\gameCamera.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\core\window.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\gameplay\levelLoader.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\physics\physics.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="source\physics\spinPhysics.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

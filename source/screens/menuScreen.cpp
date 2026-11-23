@@ -1,7 +1,8 @@
-#include "screens/menuScreen.h"
-#include "screens/playScreen.h"
-#include "screens/exitPrompt.h"
-#include "gameplay/levelList.h"
+#include "menuScreen.h"
+#include "playScreen.h"
+#include "exitPrompt.h"
+
+#include "gameplay/levelLoader.h"
 #include "ui/theme.h"
 #include "ui/highScore.h"
 #include "core/config.h"
@@ -16,12 +17,6 @@ namespace
     const int kLevelCount = 18;
     const int kLevelsPerPage = 6;
 
-    // Draws text centered horizontally at the given y position
-    void DrawCentered(const char* text, int y, int fontSize, Color color)
-    {
-        int x = (Config::DesignWidth - MeasureText(text, fontSize)) / 2;
-        DrawText(text, x, y, fontSize, color);
-    }
 }
 
 MenuScreen::MenuScreen(Services& services) : m_services(services) {}
@@ -49,7 +44,7 @@ void MenuScreen::Draw() const
     DrawText("PERFECT", titleX, 50, titleSize, Theme::TextColor());
     DrawText("SHOT", titleX + perfectWidth, 50, titleSize, Theme::AccentColor());
 
-    DrawCentered("Made by: Michael Persaud, Eren Ayaz, Michael Bulger", 850, 20, Theme::AccentColor());
+    Theme::DrawCentered("Made by: Michael Persaud, Eren Ayaz, Michael Bulger", 850, 20, Theme::AccentColor());
 }
 
 ScreenRequest MenuScreen::Gui()
@@ -95,7 +90,7 @@ ScreenRequest MenuScreen::Gui()
         const Rectangle button = { 590, 290.0f + row * 75, 420, 60 };
 
         // Start the level, if it has been made yet
-        if (GuiButton(button, TextFormat("Level %d        Best: %s", level, best)) && LevelList::Exists(level))
+        if (GuiButton(button, TextFormat("Level %d        Best: %s", level, best)) && LevelLoader::Exists(level))
             request = ScreenRequest::Push(std::make_unique<PlayScreen>(level, m_services));
 
         GuiEnable();

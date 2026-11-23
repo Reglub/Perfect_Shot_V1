@@ -1,4 +1,5 @@
-#include "core/screenStack.h"
+#include "screenStack.h"
+
 #include "external/raygui.h"
 
 void ScreenStack::Tick()

@@ -1,4 +1,4 @@
-#include "highscore.h"
+#include "highScore.h"
 
 #include <fstream>
 

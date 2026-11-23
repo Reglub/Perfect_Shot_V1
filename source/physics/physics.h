@@ -1,54 +1,75 @@
 #pragma once
 
-#include <vector>
 #include "raylib.h"
 
-// forward declarations for faster build times (these classes are used in function parameters, but not needed for the header)
-class Ball;
-class Obstacle;
-class Bullets;
-class Level;
+#include <cstdint>
 
-// All collision detection, overlap and response for the game, plus surface friction.
-// Walls are perfectly bouncy (no speed lost on a bounce); the SURFACE slows the ball
-// as it rolls, by that surface's friction (see surface.h).
-namespace Physics
+// one sentence: moves bodies and handles collisions using box2d
+
+// Our own handle to a body, so nothing outside physics/ needs Box2D. 0 means "no body".
+using BodyId = uint64_t;
+
+// How a body moves
+enum class BodyType
 {
-    // Contact geometry and the velocity of a moving/rotating obstacle at the hit point.
-    struct Contact
-    {
-        bool    hit = false;
-        Vector2 normal = { 0, 0 };   // Direction to push the ball out (length 1)
-        float   depth = 0.0f;       // How far the ball has sunk in (overlap)
-        Vector2 surfaceVelocity = { 0, 0 };
-    };
+    None,        // not in the physics world (bullets, the hole)
+    Static,      // never moves: walls, turrets
+    Kinematic,   // moved by its actor's own Tick (sliding or spinning obstacles); pushes the ball, never pushed back
+    Dynamic,     // moved by physics: the ball
+};
 
-    // Detection + overlap
-    Contact CircleVsBox(Vector2 center, float radius, Vector2 boxCenter, Vector2 halfSize, float angle);
-    Contact CircleVsCircle(Vector2 center, float radius, Vector2 otherCenter, float otherRadius);
-    Contact CircleVsObstacle(Vector2 center, float radius, const Obstacle& obstacle);
-    Contact BallVsObstacle(const Ball& ball, const Obstacle& obstacle);
+// The shape of a body, in pixels, around the actor's position
+struct CollisionShape
+{
+    enum class Kind { Circle, Box };
 
-    // level edge
-    Contact BallVsBounds(const Ball& ball, Rectangle bounds);
+    Kind    kind = Kind::Circle;
+    float   radius = 0.0f;          // for a circle
+    Vector2 halfSize = { 0, 0 };    // for a box
+};
 
-    // Response: push the ball out of the overlap and reflect its velocity
-    bool Resolve(Ball& ball, const Contact& contact); // same change as in physics.cpp
+// What an actor asks for: what kind of body, and what shape
+struct Collision
+{
+    BodyType       type = BodyType::None;
+    CollisionShape shape;
+};
 
-    // Spin limits for bounces.
-    // The ball keeps its direction; when its speed would drop below zero it stops.
-    constexpr float MaxSpin = 25.0f;
-    constexpr float ImpactFriction = 0.2f;
+// What a ray touched first, if anything
+struct RayHit
+{
+    bool    hit = false;
+    BodyId  body = 0;
+    Vector2 point = { 0, 0 };
+};
 
-    // Reduce speed by friction * deltaTime without changing direction.
-    void ApplyFriction(Ball& ball, float friction, float deltaTime);
+// Moves bodies and reports hits, using Box2D.
+// Only files in physics/ include Box2D, and everything here is in pixels and radians (clockwise on screen).
+class Physics
+{
+public:
+    Physics();
+    ~Physics();
 
-    // One step: move the ball and obstacles to their position at 'time', then moves the ball.
-    // Split into sub-steps so a fast ball can't skip through a thin wall,
-    // and the obstacles move a little each sub-step.
-    bool Step(Ball& ball, Level& level, float time, float deltaTime);
+    Physics(const Physics&) = delete;              // each Physics owns one Box2D world
+    Physics& operator=(const Physics&) = delete;
 
-    // bullets. Walls and bumpers stop them, and a bullet touching the ball destroys it.
-    void StopBulletsAtObstacles(Bullets& bullets, const std::vector<Obstacle>& obstacles);
-    bool BulletHitsBall(Bullets& bullets, const Ball& ball);   // Also removes that bullet
-}
+    BodyId AddBody(BodyType type, const CollisionShape& shape, Vector2 position, float angle = 0.0f);
+    void   RemoveBody(BodyId body);
+
+    void MoveTo(BodyId kinematic, Vector2 position, float angle, float dt);   // arrives here at the end of the next step
+
+    void    SetPosition(BodyId body, Vector2 position);
+    void    SetVelocity(BodyId body, Vector2 velocity);   // pixels per second
+    void    SetSpin(BodyId body, float radiansPerSecond);
+    Vector2 GetPosition(BodyId body) const;
+    Vector2 GetVelocity(BodyId body) const;
+    float   GetAngle(BodyId body) const;
+
+    bool Step(float dt);   // advance by dt; true if a dynamic body (the ball) started touching something
+
+    RayHit CastRay(Vector2 from, Vector2 to) const;   // the first body on the line from 'from' to 'to'
+
+private:
+    uint32_t m_world;   // the Box2D world, stored as a number so this header needs no Box2D
+};

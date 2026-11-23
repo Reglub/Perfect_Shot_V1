@@ -2,10 +2,13 @@
 
 #include <memory>
 
+// forward declarations
 class HighScores;
 class EventListener;
 
-// The long-lived things screens may use. Game owns them; screens get a reference.
+// one sentence: base class for screens
+
+// services include things that can outlive a screen
 struct Services
 {
     HighScores& scores;
