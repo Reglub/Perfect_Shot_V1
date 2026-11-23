@@ -57,6 +57,7 @@ void PlayScreen::UpdateCamera(float dt)
         const Vector2 keys = {
             (float)(IsKeyDown(KEY_D) || IsKeyDown(KEY_RIGHT)) - (float)(IsKeyDown(KEY_A) || IsKeyDown(KEY_LEFT)),
             (float)(IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN)) - (float)(IsKeyDown(KEY_W) || IsKeyDown(KEY_UP))
+
         };
         if (keys.x != 0.0f || keys.y != 0.0f)
         {
@@ -72,6 +73,30 @@ void PlayScreen::UpdateCamera(float dt)
 
     const float wheel = GetMouseWheelMove();
     if (wheel != 0.0f) m_camera.Zoom(wheel, Vector2{ Config::DesignWidth / 2.0f, Config::PlayAreaHeight / 2.0f });
+
+    static bool  zoomedOut = false;
+    static bool  zooming = false;     
+    static float savedZoom = 1.0f;     
+    const Vector2 centre = { Config::DesignWidth / 2.0f, Config::PlayAreaHeight / 2.0f };
+
+    if (IsKeyPressed(KEY_F))
+    {
+        zoomedOut = !zoomedOut;
+        if (zoomedOut) savedZoom = m_camera.GetZoom();   
+        m_lookingAround = false;            
+        zooming = true;
+    }
+
+    if (zooming)
+    {
+        const float goalZoom = zoomedOut ? 0.01f : savedZoom;   
+        const float before = m_camera.GetZoom();
+        const float next = before + (goalZoom - before) * (1.0f - expf(-5.0f * dt));
+        m_camera.Zoom((next / before - 1.0f) * 10.0f, centre);
+
+        
+        if (fabsf(m_camera.GetZoom() - before) < 0.0005f) zooming = false;
+    }
 
     if (!m_lookingAround) m_camera.Follow(m_match.GetBall().GetPosition(), dt);
 }

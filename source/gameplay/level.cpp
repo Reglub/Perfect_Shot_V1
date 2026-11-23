@@ -52,6 +52,8 @@ void Level::RemoveDestroyed()
 
 void Level::DrawGround() const
 {
+    DrawRectangleRec(Rectangle(-5000, -5000, m_size.x + 10000, m_size.y + 10000), GetSurfaceInfo(m_defaultSurface).color);
+    
     // 1. The default surface covers the whole level
     DrawRectangleRec(GetBounds(), GetSurfaceInfo(m_defaultSurface).color);
 
