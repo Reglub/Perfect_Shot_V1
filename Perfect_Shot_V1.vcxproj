@@ -216,6 +216,7 @@
   </ItemGroup>
   <ItemGroup>
     <Text Include="assets\levels\level2.txt" />
+    <Text Include="assets\levels\level3.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
