@@ -72,6 +72,7 @@ namespace
         x = DrawKey("RMB", "Back", x, y);
         x = DrawKey("R", "Restart", x, y);
         x = DrawKey("Esc", "Menu", x, y);
+        x = DrawKey("F", "Map", x, y);
         DrawKey("F11", fullscreen ? "Windowed" : "Fullscreen", x, y);
     }
 

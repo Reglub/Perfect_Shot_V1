@@ -10,4 +10,4 @@ tee      100 200
 hill     1440 150 20 20    h -40 f 80		# negative height = a bowl
 
 # Actors, drawn in this order
-hole     1450 160 30
+hole     700 200 30
