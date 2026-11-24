@@ -1,25 +1,28 @@
-# Level 1: First Bank
-# One thing per line. See gameplay/levelLoader.h for every word and what its numbers mean.
-# TEMP: the ice and sand zones are examples to see the surfaces; the real
+# Level 3: Two Roads
+# Pick the slippery low road or the sticky high road. Watch for the black hole near the goal.
 
-size     1600 800 felt
-tee      180 530
+size     2400 1200 felt
+tee      150 1000
 
-# Surface zones (later ones are drawn on top and win where they overlap)
-zone     ice  rect   820 650 600 150      # icy strip along the bottom
-zone     sand circle 1250 330 80          # sand bunker near the hole
+# Surface zones
+zone     ice  rect   900 900 800 200       # low road: slippery, fast
+zone     sand circle 1200 250 130          # high road: sticky, slow
+
+# Walls with wide gaps above and below
+obstacle rect   700 400 40 400
+obstacle rect   1700 400 40 400
+obstacle circle 1200 600 100
+obstacle rect   1400 290 220 20 spin 60
+obstacle circle 2050 850 40 move 0 -250 6
+
+# Black Hole
+blackhole 1950 350 25 pull 140 strength 800
+
+# Turret
+turret   2250 1050
 
 # Topography
-hill     190 140 80 80     h 120 f 300		# round hill: x y width length
-hill     500 600 200 200   r 0 h 60 f 50	# square hill: x y width length
-hill     1100 600 180 40   h 35 f 70		# ridge with round ends
-hill     1440 150 20 20    h -40 f 80		# negative height = a bowl
+hill     2240 190 20 20    h -40 f 80
 
-# Actors, drawn in this order
-hole     1450 160 30
-obstacle rect   720 0 40 480				# wall
-obstacle circle 1000 650 55					# bumper
-obstacle rect   1050 370 200 20 spin 60		# spinning bar, 60 degrees a second
-obstacle circle 450 250 35 move 0 300 4		# bumper, 300 down and back every 4 seconds
-turret   1460 680
-blackhole 900 250 25 pull 160 strength 900	# pulls and swallows the ball
+# The goal
+hole     2250 200 35
