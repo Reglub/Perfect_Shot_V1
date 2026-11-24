@@ -13,7 +13,7 @@ obstacle circle 1150 400 40 move 0 200 6
 zone     sand circle 1150 900 100
 
 # Topography
-hill 2240 590 20 20 h -40 f 80y
+hill 2250 600 20 20 h -40 f 80y
 
 # The goal
 hole     2250 600 35
