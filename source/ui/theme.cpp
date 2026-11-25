@@ -1,6 +1,6 @@
 #include "theme.h"
 
-#include "external/raygui.h"
+#include <raygui.h>
 #include "core/config.h"
 
 namespace
