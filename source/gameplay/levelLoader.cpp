@@ -4,6 +4,8 @@
 #include "actors/obstacle.h"
 #include "actors/turret.h"
 #include "actors/blackHole.h"
+#include "actors/key.h"
+#include "actors/door.h"
 
 #include "raymath.h"
 
@@ -229,6 +231,20 @@ namespace LevelLoader
                 float x, y;
                 ok = static_cast<bool>(in >> x >> y);
                 if (ok) level.Spawn<Turret>(Vector2{ x, y });
+            }
+            else if (word == "key")
+            {
+                float x, y, radius; std::string channelWord; int channel;
+                ok = static_cast<bool>(in >> x >> y >> radius >> channelWord >> channel) && channelWord == "channel";
+                if (ok) level.Spawn<Key>(Vector2{ x, y }, radius, channel);
+            }
+            else if (word == "door")
+            {
+                Rectangle r; std::string channelWord, openWord; int channel; Vector2 offset; float seconds;
+                ok = static_cast<bool>(in >> r.x >> r.y >> r.width >> r.height >> channelWord >> channel
+                    >> openWord >> offset.x >> offset.y >> seconds)
+                    && channelWord == "channel" && openWord == "open" && seconds > 0.0f;
+                if (ok) level.Spawn<Door>(r, channel, offset, seconds);
             }
             else
             {

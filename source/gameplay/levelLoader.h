@@ -19,6 +19,9 @@
 //   turret   1460 680                         centreX centreY
 //   blackhole 900 250 25 pull 160 strength 900   centreX centreY radius (swallows the ball inside it),
 //                                                 pull: how far it reaches, strength: its pull at the centre
+// 
+//   key      400 600 18 channel 1              centreX, centreY, radius, channel (1-4) of the key and the doors it opens
+//   door     720 480 40 120 channel 1 open 0 -120 1.5                centreX, centreY, width, height, channel 1-4, open time in seconds
 //
 // This is the only place that turns words into actor kinds. A new kind of actor
 // needs a new keyword here; Level and Match don't change.

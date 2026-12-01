@@ -16,6 +16,7 @@ enum class EventType
     BallInHole,        // the ball dropped into the hole
     BallInBlackHole,   // a black hole swallowed the ball
     TurretFired,       // a turret fired                                 (strength: bullet speed, angle: direction)
+	KeyCollected,      // the player collected a key
 };
 
 struct Event
@@ -25,6 +26,7 @@ struct Event
     float        strength = 0.0f;       // how hard, where that makes sense
     float        angle = 0.0f;          // which way, where that makes sense (radians, clockwise)
     const Actor* actor = nullptr;       // who it's about, where that makes sense
+	int 	     channel = 0;           // which actor's channel, where that makes sense
 };
 
 // Anything that wants to react to events implements this.

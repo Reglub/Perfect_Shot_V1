@@ -1,4 +1,4 @@
-#include "actors/blackHole.h"
+#include "blackHole.h"
 #include "raymath.h"
 
 #include <cmath>
