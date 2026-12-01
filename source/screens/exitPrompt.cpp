@@ -2,7 +2,7 @@
 #include "core/config.h"
 
 #include "raylib.h"
-#include "external/raygui.h"
+#include <raygui.h>
 
 ScreenRequest ExitPrompt::Tick()
 {

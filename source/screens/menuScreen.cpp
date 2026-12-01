@@ -6,7 +6,7 @@
 #include "ui/theme.h"
 #include "ui/highScore.h"
 #include "core/config.h"
-#include "external/raygui.h"
+#include <raygui.h>
 
 #include <algorithm>
 
