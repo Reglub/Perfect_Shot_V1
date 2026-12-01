@@ -130,25 +130,17 @@ void Shot::UpdateSpin(Vector2 delta)
 // Phase 3: drag the cue back, release to strike
 bool Shot::UpdatePower(Vector2 delta)
 {
+    // Only movement BACKWARDS along the aim line counts: the dot product with the
+    // shot direction is negative when the mouse moves back, so flip its sign
+    const float pull = -Vector2DotProduct(delta, m_direction);
+    SetPower(m_power + pull / MaxPull);   // SetPower clamps to 0..1
+
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
     {
-        m_dragging = true;
-        SetPower(0.0f);   // A new drag starts from nothing
+        if (m_power > 0.0f) return true;
     }
 
-    if (m_dragging)
-    {
-        // Only movement BACKWARDS along the aim line counts: the dot product with the
-        // shot direction is negative when the mouse moves back, so flip its sign
-        const float pull = -Vector2DotProduct(delta, m_direction);
-        SetPower(m_power + pull / MaxPull);   // SetPower clamps to 0..1
-
-        if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT))
-        {
-            m_dragging = false;
-            if (m_power > 0.0f) return true;
-        }
-    }
+   
     return false;
 }
 
