@@ -50,6 +50,11 @@ public:
     int  GetCurrentPlayer() const { return m_current; }
     int  GetStrokes() const { return Current().strokes; }
     const Ball& GetBall() const { return *Current().ball; }
+
+    //overloading
+    int  GetStrokes(int player) const { return m_players[player].strokes; }   // any player's (0 = player 1)
+    const Ball& GetBall(int player) const { return *m_players[player].ball; }
+
     Rectangle   GetBounds() const { return m_level.GetBounds(); }   // the level's area, for the camera
     const Hills& GetHills() const { return m_level.GetHills(); }    // for the ground shading
 
@@ -63,6 +68,7 @@ private:
         int     strokes = 0;
         Vector2 shotStart = { 0, 0 };    // where their last shot was taken (for the bullet penalty)
         bool    finished = false;        // their ball is in the hole
+        bool    ghost = false;           // passes through other balls (it was placed on top of one)
     };
 
     PlayerState& Current() { return m_players[m_current]; }
@@ -88,7 +94,15 @@ private:
     void PushBall(Ball& ball);                  // the ground and pulls act on it for one step
     void SetBallVelocity(Ball& ball, Vector2 velocity);
     void StopBall(Ball& ball);                            // out of play, at rest where it is
-    void PlaceBall(Ball& ball, Vector2 position);           // out of play, at rest here
+    void PlaceBall(PlayerState& player, Vector2 position);   // out of play, at rest here (a ghost if it lands on a ball)
+
+    // The ghost rule: a ball placed on top of another passes through balls until it overlaps none
+    // (two solid balls on top of each other would be shoved apart by Box2D)
+    bool OverlapsAnotherBall(const PlayerState& player) const;
+    void SetGhost(PlayerState& player, bool ghost);
+    void UpdateGhosts();   // a ghost that overlaps nobody becomes solid
+
+    void NextTurn();       // the next player in order whose ball isn't in the hole
 
     HighScores& m_scores;
     int m_levelNumber;
@@ -114,4 +128,5 @@ private:
     static constexpr float MaxShotSpeed = 2400.0f;   // ball speed at 100% power (centre hit), pixels/second
     static constexpr float EdgeThickness = 100.0f;   // the invisible walls around the level, pixels
     static constexpr float SlopeStrength = 500.0f;   // how hard a slope of 1 (45 degrees) pushes the ball, pixels/second per second
+    static constexpr uint64_t BallLayer = 2;         // the collision layer every ball is on (physics' DefaultLayer is 1)
 };

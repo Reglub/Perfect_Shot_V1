@@ -100,6 +100,19 @@ void Physics::SetPosition(BodyId body, Vector2 position)
 
 void    Physics::SetVelocity(BodyId body, Vector2 velocity) { b2Body_SetLinearVelocity(Body(body), ToB2(velocity)); }
 void    Physics::SetSpin(BodyId body, float radiansPerSecond) { b2Body_SetAngularVelocity(Body(body), radiansPerSecond); }
+
+// Every body we make has exactly one shape, so the filter goes on that shape
+void Physics::SetLayers(BodyId body, uint64_t layers, uint64_t bouncesOff)
+{
+    b2ShapeId shape;
+    if (b2Body_GetShapes(Body(body), &shape, 1) != 1) return;
+
+    b2Filter filter = b2Shape_GetFilter(shape);
+    filter.categoryBits = layers;
+    filter.maskBits = bouncesOff;
+    b2Shape_SetFilter(shape, filter);
+}
+
 Vector2 Physics::GetPosition(BodyId body) const { return FromB2(b2Body_GetPosition(Body(body))); }
 Vector2 Physics::GetVelocity(BodyId body) const { return FromB2(b2Body_GetLinearVelocity(Body(body))); }
 float   Physics::GetAngle(BodyId body) const { return b2Rot_GetAngle(b2Body_GetRotation(Body(body))); }

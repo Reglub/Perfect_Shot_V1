@@ -43,6 +43,12 @@ struct RayHit
     Vector2 point = { 0, 0 };
 };
 
+// Collision layers. A body is on some layers (bits) and bounces off bodies on others.
+// Two bodies bounce only if each one's layers are in the other's "bounces off" list.
+// Physics gives the bits no meaning: gameplay decides what each one is for.
+constexpr uint64_t DefaultLayer = 1;    // every body starts here (Box2D's default)
+constexpr uint64_t AllLayers = ~0ull;   // every bit set
+
 // Moves bodies and reports hits, using Box2D.
 // Only files in physics/ include Box2D, and everything here is in pixels and radians (clockwise on screen).
 class Physics
@@ -62,6 +68,7 @@ public:
     void    SetPosition(BodyId body, Vector2 position);
     void    SetVelocity(BodyId body, Vector2 velocity);   // pixels per second
     void    SetSpin(BodyId body, float radiansPerSecond);
+    void SetLayers(BodyId body, uint64_t layers, uint64_t bouncesOff);
     Vector2 GetPosition(BodyId body) const;
     Vector2 GetVelocity(BodyId body) const;
     float   GetAngle(BodyId body) const;

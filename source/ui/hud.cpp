@@ -2,7 +2,10 @@
 #include "ui/theme.h"
 #include "gameplay/shot.h"
 #include "core/config.h"
+#include "gameplay/match.h"
+#include "actors/ball.h"
 
+#include <algorithm>
 #include "raylib.h"
 
 namespace
@@ -116,7 +119,7 @@ void HUD::OnEvent(const Event& event)
     }
     else if (event.type == EventType::BallInBlackHole)
     {
-        m_message = "Swallowed by the black hole!  +1 stroke";
+        m_message = "Swallowed by the black hole!  Back to the tee";
         m_messageTimer = MessageTime;
     }
 }
@@ -149,7 +152,41 @@ void HUD::DrawResult(int strokes, bool newBest) const
         450, 24, Theme::AccentColor());
 }
 
+// Fewest strokes wins. More than one player can share the lowest score: then it's a tie.
+// Each line is in that player's ball colour, and the winning score is marked with a star.
+void HUD::DrawScoreboard(const Match& match) const
+{
+    const int count = match.GetPlayerCount();
+
+    int best = match.GetStrokes(0);
+    for (int p = 1; p < count; ++p) best = std::min(best, match.GetStrokes(p));
+
+    int winners = 0;
+    int winner = 0;
+    for (int p = 0; p < count; ++p)
+        if (match.GetStrokes(p) == best) { ++winners; winner = p; }
+
+    const char* title = (winners == 1) ? TextFormat("Player %i wins!", winner + 1) : "It's a tie!";
+    Theme::DrawCentered(title, 300, 48, Theme::AccentColor());
+
+    for (int p = 0; p < count; ++p)
+    {
+        const int strokes = match.GetStrokes(p);
+        const char* line = TextFormat("Player %i     %i %s%s", p + 1, strokes,
+            strokes == 1 ? "stroke" : "strokes",
+            strokes == best ? "  *" : "");
+        Theme::DrawCentered(line, 370 + p * 40, 32, match.GetBall(p).GetColor());
+    }
+
+    Theme::DrawCentered("Press R to play again", 370 + count * 40 + 20, 24, Theme::AccentColor());
+}
+
 void HUD::DrawMessage() const
 {
     if (m_messageTimer > 0.0f) Theme::DrawCentered(m_message, 443, 32, Theme::AccentColor());
+}
+
+void HUD::DrawTurn(int player, Color color) const
+{
+    Theme::DrawCentered(TextFormat("Player %i", player + 1), 20, 32, color);   // players count from 1 on screen
 }

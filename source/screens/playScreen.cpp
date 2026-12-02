@@ -7,9 +7,9 @@
 
 #include <algorithm>
 
-PlayScreen::PlayScreen(int levelNumber, Services& services)
+PlayScreen::PlayScreen(int levelNumber, int playerCount, Services& services)
     : m_services(services)
-    , m_match(levelNumber, 1, services.scores)   // default one player (the menu will choose this later)
+    , m_match(levelNumber, playerCount, services.scores)
     , m_camera(m_match.GetBounds())
     , m_shading(m_match.GetHills(), m_match.GetBounds())
 {
@@ -23,9 +23,9 @@ PlayScreen::PlayScreen(int levelNumber, Services& services)
 //------------------------------------------------------------------------------------
 ScreenRequest PlayScreen::Tick()
 {
-    // Restart at stroke 0: a brand-new play screen replaces this one
+    // Restart at stroke 0: a brand-new play screen replaces this one, keeps same number of players
     if (IsKeyPressed(KEY_R))
-        return ScreenRequest::Replace(std::make_unique<PlayScreen>(m_match.GetLevelNumber(), m_services));
+        return ScreenRequest::Replace(std::make_unique<PlayScreen>(m_match.GetLevelNumber(), m_match.GetPlayerCount(), m_services));
 
     // Back to the menu underneath
     if (IsKeyPressed(KEY_ESCAPE)) return ScreenRequest::Pop();
@@ -127,6 +127,10 @@ void PlayScreen::Draw() const
     const int level = m_match.GetLevelNumber();
     m_hud.DrawStatus(level, m_match.GetStrokes(), m_services.scores.GetBest(level), m_shot);
 
-    if (m_match.IsWon()) m_hud.DrawResult(m_match.GetStrokes(), m_match.IsNewBest());
-    else                 m_hud.DrawMessage();
+    if (m_match.GetPlayerCount() > 1 && !m_match.IsWon())
+        m_hud.DrawTurn(m_match.GetCurrentPlayer(), m_match.GetBall().GetColor());   // in the player's ball colour
+
+    if (!m_match.IsWon())                   m_hud.DrawMessage();
+    else if (m_match.GetPlayerCount() == 1) m_hud.DrawResult(m_match.GetStrokes(), m_match.IsNewBest());
+    else                                    m_hud.DrawScoreboard(m_match);
 }

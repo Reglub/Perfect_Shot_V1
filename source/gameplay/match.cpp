@@ -37,6 +37,9 @@ Match::Match(int levelNumber, int playerCount, HighScores& scores)
     AddEdgeWalls();
     AddBodies();
 
+    // Every ball goes on the ball layer. Everyone starts on the tee, so with two or more players they start as ghosts.
+    for (PlayerState& player : m_players) SetGhost(player, OverlapsAnotherBall(player));
+
     // Tell the level which actors are balls (the hole, black holes, keys and turrets need to know)
     for (const PlayerState& player : m_players)
         Publish(Event{ EventType::PawnSpawned, tee, 0.0f, 0.0f, player.ball });
@@ -49,6 +52,37 @@ Match::PlayerState* Match::FindPlayer(const Actor* actor)
     for (PlayerState& player : m_players)
         if (player.ball == actor) return &player;
     return nullptr;
+}
+
+//------------------------------------------------------------------------------------
+// The ghost rule
+//------------------------------------------------------------------------------------
+
+// Two circles overlap if their centres are closer than their radii added together.
+// Squared on both sides, so no square root is needed. Balls in the hole don't count.
+bool Match::OverlapsAnotherBall(const PlayerState& player) const
+{
+    for (const PlayerState& other : m_players)
+    {
+        if (&other == &player || other.finished) continue;
+        const float reach = player.ball->GetRadius() + other.ball->GetRadius();
+        if (Vector2DistanceSqr(player.ball->GetPosition(), other.ball->GetPosition()) < reach * reach) return true;
+    }
+    return false;
+}
+
+// A ghost is on the ball layer but doesn't bounce off it: everything except BallLayer.
+// (~BallLayer flips the bits, so it's "every bit except 2"; & keeps only bits that are in both.)
+void Match::SetGhost(PlayerState& player, bool ghost)
+{
+    player.ghost = ghost;
+    m_physics.SetLayers(player.ball->GetBody(), BallLayer, ghost ? (AllLayers & ~BallLayer) : AllLayers);
+}
+
+void Match::UpdateGhosts()
+{
+    for (PlayerState& player : m_players)
+        if (player.ghost && !OverlapsAnotherBall(player)) SetGhost(player, false);
 }
 
 //------------------------------------------------------------------------------------
@@ -127,8 +161,9 @@ void Match::TickActors()
 // and the rules reacting to what happened (Deliver). Anything it finds out is announced as an event.
 void Match::StepPhysics()
 {
-    // 1. The ground and pulls act on every ball
-    for (PlayerState& player : m_players) PushBall(*player.ball);
+    // 1. The ground and pulls act on every ball still in play (not in the hole)
+    for (PlayerState& player : m_players)
+        if (!player.finished) PushBall(*player.ball);
 
     // 2. Obstacles that slide or spin moved themselves in Tick: their bodies follow
     for (auto& actor : m_level.GetActors())
@@ -146,6 +181,7 @@ void Match::StepPhysics()
         ball.SetAngle(m_physics.GetAngle(ball.GetBody()));
         ball.m_velocity = m_physics.GetVelocity(ball.GetBody());
     }
+    UpdateGhosts();   // positions are final for this step: a ghost that has cleared every ball turns solid
 
     // 5. Bullets: a ray along the path each one flew this step. It stops at the first thing it
     //    touches. (Bullets have no body: a ray can't skip through a thin wall the way a small fast body can.)
@@ -245,11 +281,15 @@ void Match::StopBall(Ball& ball)
     ball.m_inPlay = false;
 }
 
-void Match::PlaceBall(Ball& ball,Vector2 position)
+void Match::PlaceBall(PlayerState& player, Vector2 position)
 {
+    Ball& ball = *player.ball;
     StopBall(ball);
     m_physics.SetPosition(ball.GetBody(), position);
     ball.SetPosition(position);
+
+    // Put down on top of another ball (usually at the tee): it passes through balls until it's clear
+    if (OverlapsAnotherBall(player)) SetGhost(player, true);
 }
 
 //------------------------------------------------------------------------------------
@@ -280,6 +320,7 @@ void Match::ApplyRules(const Event& event)
             if (m_state != State::Moving || player->finished) break; // only counts while a shot is rolling
             StopBall(ball);
             player->finished = true;
+            m_physics.SetLayers(ball.GetBody(), 0, 0);   // on no layer, bounces off nothing: it can't block the hole
 
             if (std::all_of(m_players.begin(), m_players.end(), [](const PlayerState& p) { return p.finished; }))
             {
@@ -295,7 +336,7 @@ void Match::ApplyRules(const Event& event)
         case EventType::BallInBlackHole:
             // Back to the tee. +1 stroke only if it was swallowed during its owner's own shot.
             if (m_state == State::Moving && player == &Current()) player->strokes++;
-            PlaceBall(ball, m_level.GetTeePosition());
+            PlaceBall(*player, m_level.GetTeePosition());
             EndShotIfAllStill();
             break;
 
@@ -306,7 +347,7 @@ void Match::ApplyRules(const Event& event)
             player->strokes++;
             for (auto& actor : m_level.GetActors())
                 if (dynamic_cast<Bullet*>(actor.get()) != nullptr) actor->Destroy();
-            PlaceBall(ball, player->shotStart);
+            PlaceBall(*player, player->shotStart);
             EndShotIfAllStill();
             break;
 
@@ -323,8 +364,21 @@ void Match::EndShotIfAllStill()
             if (!player.ball->IsStill()) return;
 
         m_state = State::Aiming;
+        NextTurn();
         Publish(Event{ EventType::ShotEnded, Current().ball->GetPosition() });
     }
+
+// The next player after the current one whose ball isn't in the hole. Counting up to
+// the player count comes back round to the current player, so one player keeps the turn.
+void Match::NextTurn()
+{
+    const int count = GetPlayerCount();
+    for (int step = 1; step <= count; ++step)
+    {
+        const int next = (m_current + step) % count;
+        if (!m_players[next].finished) { m_current = next; return; }
+    }
+}
 
 // Every event goes to: the rules first, then every actor that listens, then the listeners outside.
 // Counted by index, because the rules can add events (ShotEnded) and actors (bullets) on the way.
@@ -355,5 +409,11 @@ void Match::DrawGround() const
 void Match::DrawActors() const
 {
     for (const auto& actor : m_level.GetActors())
-        if (actor.get() != Current().ball) actor->Draw();
+    {
+        if (actor.get() == Current().ball) continue;   // the screen draws it, over the cue
+        bool sunk = false;
+        for (const PlayerState& player : m_players)
+            if (player.ball == actor.get() && player.finished) sunk = true;
+        if (!sunk) actor->Draw();
+    }
 }

@@ -60,8 +60,8 @@ ScreenRequest MenuScreen::Gui()
     // Version number in the bottom right corner
     GuiLabel({ 1400, 820, 150, 20 }, "Version = 0.1-Alpha");
 
-    //--- Left Box: Changelog -------------------------------------------
-    GuiGroupBox({ 60, 200, 460, 620 }, "Changelog");
+    //--- Upper Left Box: Changelog -------------------------------------------
+    GuiGroupBox({ 60, 200, 460, 330 }, "Changelog");
 
     const char* changelog[] =
     { "v0.1 - Alpha",
@@ -71,7 +71,15 @@ ScreenRequest MenuScreen::Gui()
     for (int i = 0; i < 3; i++)
         GuiLabel({ 80, 220.0f + i * 30, 420, 30 }, changelog[i]);
 
-    //--- Middle: difficulty + levels ------------------------------------
+    //--- Lower Left Box: Players ---------------------------------------------
+    GuiGroupBox({ 60, 560, 460, 260 }, "Players");
+
+    GuiLabel({ 80, 580, 420, 30 }, "How many people are playing?");
+    GuiToggleGroup({ 80, 620, 102, 60 }, "1;2;3;4", &m_playerChoice);
+    if (m_playerChoice > 0)
+        GuiLabel({ 80, 700, 420, 30 }, "Classic: take turns with any mouse or controller");
+
+    //--- Middle: difficulty + levels -----------------------------------------
     GuiGroupBox({ 570, 200, 460, 620 }, "Levels");
 
     GuiToggleGroup({ 590, 220, 103, 40 }, "Normal;Hard;Expert;Master", &m_difficulty);
@@ -97,7 +105,7 @@ ScreenRequest MenuScreen::Gui()
 
         // Start the level, if it has been made yet
         if (GuiButton(button, TextFormat("Level %d        Best: %s", level, best)) && LevelLoader::Exists(level))
-            request = ScreenRequest::Push(std::make_unique<PlayScreen>(level, m_services));
+            request = ScreenRequest::Push(std::make_unique<PlayScreen>(level, m_playerChoice + 1, m_services));
 
         GuiEnable();
     }

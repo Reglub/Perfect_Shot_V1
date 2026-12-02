@@ -14,7 +14,7 @@
 class PlayScreen : public Screen
 {
 public:
-    PlayScreen(int levelNumber, Services& services);
+    PlayScreen(int levelNumber, int playerCount, Services& services);
 
     ScreenRequest Tick() override;
     void Draw() const override;
