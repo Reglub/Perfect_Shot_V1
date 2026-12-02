@@ -20,8 +20,8 @@ private:
     float m_strength;      // pull at the centre, pixels/second per second
     float m_time = 0.0f;   // seconds, for turning the dots
 
-    const Actor* m_pawn = nullptr;   // the player's ball
-    bool m_pawnInside = false;       // to make the swallow announce once
+    std::vector<const Actor*> m_pawns;    // every ball, learned from PawnSpawned
+    std::vector<const Actor*> m_inside;   // the balls swallowed last step, so each swallow is announced once
 
     static constexpr int   DotCount = 160;
     static constexpr float DotSpeed = 1.0f;       // the whole pattern turns this fast, radians per second

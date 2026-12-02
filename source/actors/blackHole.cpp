@@ -1,6 +1,7 @@
 #include "blackHole.h"
 #include "raymath.h"
 
+#include <algorithm>
 #include <cmath>
 
 BlackHole::BlackHole(Vector2 center, float radius, float pullRadius, float strength)
@@ -10,18 +11,25 @@ BlackHole::BlackHole(Vector2 center, float radius, float pullRadius, float stren
 
 void BlackHole::OnEvent(const Event& event)
 {
-    if (event.type == EventType::PawnSpawned) m_pawn = event.actor;
+    if (event.type == EventType::PawnSpawned) m_pawns.push_back(event.actor);
 }
 
 void BlackHole::Tick(float dt)
 {
     m_time += dt;
 
-    // Swallowed once the ball's centre is inside the radius. Announced once, when it enters;
-    // the match decides what it means (and ignores it unless a shot is rolling).
-    const bool inside = m_pawn != nullptr && CheckCollisionPointCircle(m_pawn->GetPosition(), GetPosition(), m_radius);
-    if (inside && !m_pawnInside) Emit(Event{ EventType::BallInBlackHole, m_pawn->GetPosition() });
-    m_pawnInside = inside;
+    // A ball is swallowed once its centre is inside the radius. Announced once, when it enters;
+    // the match decides what it means.
+    std::vector<const Actor*> inside;
+    for (const Actor* pawn : m_pawns)
+    {
+        if (!CheckCollisionPointCircle(pawn->GetPosition(), GetPosition(), m_radius)) continue;
+        inside.push_back(pawn);
+
+        const bool wasInside = std::find(m_inside.begin(), m_inside.end(), pawn) != m_inside.end();
+        if (!wasInside) Emit(Event{ EventType::BallInBlackHole, pawn->GetPosition(), 0.0f, 0.0f, pawn });
+    }
+    m_inside = std::move(inside);
 }
 
 // Toward the centre: full strength there, fading to nothing at the edge of the pull.

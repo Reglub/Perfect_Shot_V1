@@ -1,4 +1,5 @@
 #include "hole.h"
+#include <algorithm>
 
 Hole::Hole(Vector2 center, float radius)
     : Actor(center), m_radius(radius)
@@ -7,23 +8,23 @@ Hole::Hole(Vector2 center, float radius)
 
 void Hole::OnEvent(const Event& event)
 {
-    switch (event.type)
-    {
-    case EventType::PawnSpawned: m_pawn = event.actor;  break;
-    case EventType::ShotFired:   m_shotInPlay = true;   break;
-    case EventType::ShotEnded:   m_shotInPlay = false;  break;
-    default: break;
-    }
+    if (event.type == EventType::PawnSpawned) m_pawns.push_back(event.actor);
 }
 
 void Hole::Tick(float)
 {
-    // The ball drops in once its centre is over the hole (from shapes_collision_area: a yes/no test)
-    const bool inside = m_pawn != nullptr && m_shotInPlay
-        && CheckCollisionPointCircle(m_pawn->GetPosition(), GetPosition(), m_radius);
+    // A ball drops in once its centre is over the hole (from shapes_collision_area: a yes/no test).
+        // The hole only reports it; the match decides whether it counts.
+    std::vector<const Actor*> inside;
+    for (const Actor* pawn : m_pawns)
+    {
+        if (!CheckCollisionPointCircle(pawn->GetPosition(), GetPosition(), m_radius)) continue;
+        inside.push_back(pawn);
 
-    if (inside && !m_pawnInside) Emit(Event{ EventType::BallInHole, m_pawn->GetPosition() });
-    m_pawnInside = inside;
+        const bool wasInside = std::find(m_inside.begin(), m_inside.end(), pawn) != m_inside.end();
+        if (!wasInside) Emit(Event{ EventType::BallInHole, pawn->GetPosition(), 0.0f, 0.0f, pawn });
+    }
+    m_inside = std::move(inside);
 }
 
 void Hole::Draw() const

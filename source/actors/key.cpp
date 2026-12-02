@@ -7,18 +7,21 @@ Key::Key(Vector2 center, float radius, int channel)
 
 void Key::OnEvent(const Event& event)
 {
-    if (event.type == EventType::PawnSpawned) m_pawn = event.actor;
+    if (event.type == EventType::PawnSpawned) m_pawns.push_back(event.actor);
 }
 
 void Key::Tick(float)
 {
-    if (m_pawn == nullptr || IsDestroyed()) return;
+    if (IsDestroyed()) return;
 
-    // Picked up once the ball's centre is over the key
-    if (CheckCollisionPointCircle(m_pawn->GetPosition(), GetPosition(), m_radius))
+    // Picked up once a ball's centre is over the key
+    for (const Actor* pawn : m_pawns)
     {
-        Emit(Event{ EventType::KeyCollected, GetPosition(), 0.0f, 0.0f, nullptr, m_channel });
+        if (!CheckCollisionPointCircle(pawn->GetPosition(), GetPosition(), m_radius)) continue;
+
+        Emit(Event{ EventType::KeyCollected, GetPosition(), 0.0f, 0.0f, pawn, m_channel });
         Destroy();   // the match removes it at the end of the step
+        return;
     }
 }
 

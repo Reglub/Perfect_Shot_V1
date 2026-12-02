@@ -3,12 +3,13 @@
 #include "ui/highScore.h"
 #include "raymath.h"
 #include "core/config.h"
+#include "core/input.h"
 
 #include <algorithm>
 
 PlayScreen::PlayScreen(int levelNumber, Services& services)
     : m_services(services)
-    , m_match(levelNumber, services.scores)
+    , m_match(levelNumber, 1, services.scores)   // default one player (the menu will choose this later)
     , m_camera(m_match.GetBounds())
     , m_shading(m_match.GetHills(), m_match.GetBounds())
 {
@@ -38,7 +39,7 @@ ScreenRequest PlayScreen::Tick()
     m_effects.FollowBall(m_match.GetBall().GetPosition());
 
     // The match decides whether the player may shoot; the cue turns the mouse into a shot
-    if (m_match.CanShoot() && m_shot.Update(m_match.GetBall(), GetMouseDelta()))
+    if (m_match.CanShoot() && m_shot.Update(m_match.GetBall(), Input::ReadAll()))
     {
         m_match.LaunchBall(m_shot.GetDirection(), m_shot.GetPower(), m_shot.GetStrikeOffset());
         m_shot.ResetPhase();   // the next shot starts again at phase 1

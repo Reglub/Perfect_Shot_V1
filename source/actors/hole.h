@@ -10,12 +10,11 @@ public:
 
     void Tick(float dt) override;                  // checks for the ball arriving
     void Draw() const override;
-    void OnEvent(const Event& event) override;     // which actor is the ball, and whether it's rolling
+    void OnEvent(const Event& event) override;     // learns which actors are balls
 
 private:
     float m_radius;
 
-    const Actor* m_pawn = nullptr;   // the player's ball, learned from PawnSpawned
-    bool m_shotInPlay = false;
-    bool m_pawnInside = false;       // so the arrival is announced once, not every step
+    std::vector<const Actor*> m_pawns;    // every ball, learned from PawnSpawned
+    std::vector<const Actor*> m_inside;   // the balls over the hole last step, so each arrival is announced once
 };

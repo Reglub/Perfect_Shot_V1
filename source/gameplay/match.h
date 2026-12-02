@@ -18,13 +18,14 @@ class HighScores;
 // It never reads input, the clock or the window: the play screen feeds it time and shots.
 // A new Match is made every time a level starts or restarts.
 //   Stroke:  every shot counts one stroke (fewer is better).
-//   Stop:    friction stops the ball -> aim again from where it rests.
-//   Hit:     a turret's bullet hits the ball -> +1 stroke, back to where the shot was taken.
-//   Win:     the ball drops into the hole -> the strokes are saved as the level's best (if better).
+//   Stop:    the shot ends once every ball is still -> aim again.
+//   Bullet:  a turret's bullet hits a ball -> +1 stroke to its owner, back to where they last shot from.
+//   Black hole: a ball is swallowed -> back to the tee (+1 stroke if it was swallowed during its own shot).
+//   Win:     every ball is in the hole. With one player, the strokes are saved as the level's best (if better).
 class Match
 {
 public:
-    Match(int levelNumber, HighScores& scores);
+    Match(int levelNumber, int playerCount, HighScores& scores);
 
     Match(const Match&) = delete;              // the match owns its actors
     Match& operator=(const Match&) = delete;
@@ -45,13 +46,28 @@ public:
     bool IsWon() const { return m_state == State::Won; }
     bool IsNewBest() const { return m_newBest; }
     int  GetLevelNumber() const { return m_levelNumber; }
-    int  GetStrokes() const { return m_strokes; }
-    const Ball& GetBall() const { return *m_ball; }
+    int  GetPlayerCount() const { return (int)m_players.size(); }
+    int  GetCurrentPlayer() const { return m_current; }
+    int  GetStrokes() const { return Current().strokes; }
+    const Ball& GetBall() const { return *Current().ball; }
     Rectangle   GetBounds() const { return m_level.GetBounds(); }   // the level's area, for the camera
     const Hills& GetHills() const { return m_level.GetHills(); }    // for the ground shading
 
 private:
     enum class State { Aiming, Moving, Won };
+
+    // One player's part of the match
+    struct PlayerState
+    {
+        Ball* ball = nullptr;          // one of the level's actors
+        int     strokes = 0;
+        Vector2 shotStart = { 0, 0 };    // where their last shot was taken (for the bullet penalty)
+        bool    finished = false;        // their ball is in the hole
+    };
+
+    PlayerState& Current() { return m_players[m_current]; }
+    const PlayerState& Current() const { return m_players[m_current]; }
+    PlayerState* FindPlayer(const Actor* actor);   // whose ball this is (nullptr if it isn't a ball)
 
     // Setting up physics
     void AddEdgeWalls();   // the level's border, so the ball bounces off it
@@ -66,23 +82,25 @@ private:
 
     void Publish(const Event& event) { m_pending.push_back(event); }   // waits for Deliver
     void ApplyRules(const Event& event);   // what something that happened means for the match
+    void EndShotIfAllStill();              // back to aiming once nothing is rolling
 
     // The ball (its body and the Ball actor are always changed together)
-    void SetBallVelocity(Vector2 velocity);
-    void StopBall();                     // out of play, at rest where it is
-    void PlaceBall(Vector2 position);    // out of play, at rest here
+    void PushBall(Ball& ball);                  // the ground and pulls act on it for one step
+    void SetBallVelocity(Ball& ball, Vector2 velocity);
+    void StopBall(Ball& ball);                            // out of play, at rest where it is
+    void PlaceBall(Ball& ball, Vector2 position);           // out of play, at rest here
 
     HighScores& m_scores;
     int m_levelNumber;
 
     Physics m_physics;        // the actors' bodies (before m_level, so it's destroyed after the actors)
     Level   m_level;          // the ground and every actor on it
-    Ball* m_ball = nullptr; // one of the level's actors
+
+    std::vector<PlayerState> m_players;
+    int     m_current = 0;                 // whose turn it is (an index into m_players)
 
     State   m_state = State::Aiming;
-    int     m_strokes = 0;
     bool    m_newBest = false;             // the win beat the saved best
-    Vector2 m_shotStart = { 0, 0 };        // where the current shot was taken (for the penalty)
 
     float m_unsimulated = 0.0f;                // time Update was given that isn't a full step yet
 
@@ -92,6 +110,7 @@ private:
     // The match always advances in steps of exactly this long, so a shot always plays out the same
     static constexpr float FixedStep = 1.0f / 60.0f;
 
+    static constexpr int   MaxPlayers = 4;           // one per gamepad
     static constexpr float MaxShotSpeed = 2400.0f;   // ball speed at 100% power (centre hit), pixels/second
     static constexpr float EdgeThickness = 100.0f;   // the invisible walls around the level, pixels
     static constexpr float SlopeStrength = 500.0f;   // how hard a slope of 1 (45 degrees) pushes the ball, pixels/second per second

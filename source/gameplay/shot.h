@@ -2,16 +2,18 @@
 
 #include "raylib.h"
 
+#include "core/input.h"
+
 // one sentence: handles the three phases of the shot
 
 class Ball;
 class GameCamera;
 
-// Setting up and taking a shot with the pool cue, in three phases (mouse only):
-//   1. Angle : move the mouse around the ball to aim; click to lock.
+// Setting up and taking a shot with the pool cue, in three phases (mouse or gamepad):
+//   1. Angle : move around the ball to aim; click to lock.
 //   2. Spin  : an enlarged, see-through picture of the ball pops up beside it;
-//              move the mouse over it to choose where the cue strikes; click to lock.
-//   3. Power : press and drag the cue back, release to strike.
+//              move to choose where the cue strikes; click to lock.
+//   3. Power : move back and forth to adjust power; click to shoot.
 // Right-click goes back one phase.
 
 class Shot
@@ -21,12 +23,12 @@ public:
 
 
     // Returns true on the frame the ball was fired.
-    bool Update(const Ball& ball, Vector2 mouseDelta);
+    bool Update(const Ball& ball, const PlayerInput& input);
     void Draw(const Ball& ball) const;                                 // aim line, power ring, cue (in the level)
     void DrawPopup(const Ball& ball, const GameCamera& camera) const;  // phase 2's ball picture (on the screen, over everything)
 
     // back to phase 1 on reset
-    void ResetPhase() { m_phase = Phase::Angle; m_dragging = false; }
+    void ResetPhase() { m_phase = Phase::Angle; }
 
 	Phase GetPhase() const { return m_phase; }
     float GetAngleDegrees() const;              // 0 = right, 90 = up
@@ -41,9 +43,9 @@ private:
     void SetStrikePoint(Vector2 strike);
     void SetPower(float power);
 
-    void UpdateAngle(Vector2 delta);
-    void UpdateSpin(Vector2 delta);
-    bool UpdatePower(Vector2 delta);
+    void UpdateAngle(const PlayerInput& input);
+    void UpdateSpin(const PlayerInput& input);
+    bool UpdatePower(const PlayerInput& input);
 
 	float SideOffset(const Ball& ball) const;   // How far from the centre the cue will strike
 
@@ -54,8 +56,6 @@ private:
     float   m_power = 0.5f;
 	Phase m_phase = Phase::Angle;
 
-
-	bool m_dragging = false;    // true while the mouse is held down on the ball
 
 	static constexpr float MaxPull = 150.0f;            // How far back the cue can be pulled (pixels) for 100% power
 	static constexpr float MaxSpinOffset = 0.8f;        // furthest strike point from the centre of the ball, as a fraction of the ball's radius

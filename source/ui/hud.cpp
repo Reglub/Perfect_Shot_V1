@@ -56,9 +56,9 @@ namespace
         const char* help = "";
         switch (phase)
         {
-            case Shot::Phase::Angle: help = "Move the mouse to turn the aim line, click to lock"; break;
-            case Shot::Phase::Spin:  help = "Move the mouse to place the dot, click to lock"; break;
-            case Shot::Phase::Power: help = "Hold and pull the mouse back, release to shoot"; break;
+            case Shot::Phase::Angle: help = "Move to turn the aim line, click to lock"; break;
+            case Shot::Phase::Spin:  help = "Move to place the strike point, click to lock"; break;
+            case Shot::Phase::Power: help = "Move back from the aim line to add power, click to shoot"; break;
         }
         Theme::DrawCentered(help, top + 40, 18, Theme::TextColor());
     }

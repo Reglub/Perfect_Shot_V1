@@ -1,7 +1,7 @@
 #include "ball.h"
 #include "raymath.h"
 
-Ball::Ball(Vector2 position, float radius, Color color)
+Ball::Ball(Vector2 position, Color color, float radius)
     : Actor(position), m_radius(radius), m_color(color)
 {
 }

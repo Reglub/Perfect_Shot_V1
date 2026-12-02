@@ -152,6 +152,7 @@
     <ClCompile Include="source\actors\key.cpp" />
     <ClCompile Include="source\audio\audio.cpp" />
     <ClCompile Include="source\core\gameCamera.cpp" />
+    <ClCompile Include="source\core\input.cpp" />
     <ClCompile Include="source\screens\screenStack.cpp" />
     <ClCompile Include="source\core\window.cpp" />
     <ClCompile Include="source\effects\effects.cpp" />
@@ -190,6 +191,7 @@
     <ClInclude Include="source\core\gameCamera.h" />
     <ClInclude Include="source\core\config.h" />
     <ClInclude Include="source\core\event.h" />
+    <ClInclude Include="source\core\input.h" />
     <ClInclude Include="source\screens\screen.h" />
     <ClInclude Include="source\screens\screenStack.h" />
     <ClInclude Include="source\core\window.h" />

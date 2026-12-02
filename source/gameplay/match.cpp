@@ -10,21 +10,45 @@
 
 #include <algorithm>
 
-Match::Match(int levelNumber, HighScores& scores)
+namespace
+{
+    // One colour per player, in player order
+    const Color BallColors[] = { MAROON, BLUE, DARKGREEN, ORANGE };
+}
+
+Match::Match(int levelNumber, int playerCount, HighScores& scores)
     : m_scores(scores)
     , m_levelNumber(levelNumber)
     , m_level(LevelLoader::Load(levelNumber))
 {
-    // The ball goes in last, so it's on top of everything in the level
-    m_ball = &m_level.Spawn<Ball>(m_level.GetTeePosition());
-    m_shotStart = m_ball->GetPosition();   // before the first shot, "back to the shot" means the tee
+    static_assert(sizeof(BallColors) / sizeof(BallColors[0]) == MaxPlayers, "one ball colour per player");
+    playerCount = std::clamp(playerCount, 1, MaxPlayers);
+    
+    // The balls go in last, so they're on top of everything in the level. Everyone starts on the tee.
+    const Vector2 tee = m_level.GetTeePosition();
+    for (int i = 0; i < playerCount; ++i)
+    {
+        PlayerState player;
+        player.ball = &m_level.Spawn<Ball>(tee, BallColors[i]);
+        player.shotStart = tee;   // before the first shot, "back to the shot" means the tee
+        m_players.push_back(player);
+    }
 
     AddEdgeWalls();
     AddBodies();
 
-    // Tell the level who the player's ball is (the hole and turrets need to know)
-    Publish(Event{ EventType::PawnSpawned, m_ball->GetPosition(), 0.0f, 0.0f, m_ball });
+    // Tell the level which actors are balls (the hole, black holes, keys and turrets need to know)
+    for (const PlayerState& player : m_players)
+        Publish(Event{ EventType::PawnSpawned, tee, 0.0f, 0.0f, player.ball });
     Deliver();
+
+}
+
+Match::PlayerState* Match::FindPlayer(const Actor* actor)
+{
+    for (PlayerState& player : m_players)
+        if (player.ball == actor) return &player;
+    return nullptr;
 }
 
 //------------------------------------------------------------------------------------
@@ -103,39 +127,25 @@ void Match::TickActors()
 // and the rules reacting to what happened (Deliver). Anything it finds out is announced as an event.
 void Match::StepPhysics()
 {
-    // 1. The ground acts on the ball: grip while it slides (that's where topspin and backspin take
-       //    effect), rolling friction once it rolls. Also when it's resting: a moving obstacle can push it.
-    //    Slopes push it downhill before friction, so on a gentle slope friction holds it still.
-    //    Actors that pull (black holes) pull it after friction, so friction can never hold it: inside
-    //    a pull the ball keeps moving until it's swallowed. Both change its roll as much as its speed:
-    //    it rolls, it doesn't slide.
-    const Vector2 position = m_ball->GetPosition();
-    const SurfaceInfo& ground = GetSurfaceInfo(m_level.SurfaceAt(position));
-    const Vector2 downhill = Vector2Scale(m_level.GetHills().SlopeAt(position), -SlopeStrength * FixedStep);
-    Vector2 velocity = Vector2Add(m_ball->m_velocity, downhill);
-    m_ball->m_roll = Vector2Add(m_ball->m_roll, downhill);
-    spinPhysics::RollOnGround(velocity, m_ball->m_roll, ground.grip, ground.friction, FixedStep);
-
-    Vector2 pull = { 0, 0 };
-    for (const auto& actor : m_level.GetActors())
-        if (actor.get() != m_ball) pull = Vector2Add(pull, actor->PullAt(position));
-    pull = Vector2Scale(pull, FixedStep);
-    velocity = Vector2Add(velocity, pull);
-    m_ball->m_roll = Vector2Add(m_ball->m_roll, pull);
-    SetBallVelocity(velocity);
+    // 1. The ground and pulls act on every ball
+    for (PlayerState& player : m_players) PushBall(*player.ball);
 
     // 2. Obstacles that slide or spin moved themselves in Tick: their bodies follow
     for (auto& actor : m_level.GetActors())
         if (actor->GetBody() != 0 && actor->GetCollision().type == BodyType::Kinematic)
             m_physics.MoveTo(actor->GetBody(), actor->GetPosition(), actor->GetAngle(), FixedStep);
 
-    // 3. Box2D moves the ball: bounces off walls, obstacles and turrets
-    if (m_physics.Step(FixedStep)) Publish(Event{ EventType::BallHitWall, m_ball->GetPosition() });
+    // 3. Box2D moves the balls: bounces off walls, obstacles, turrets (and later, each other)
+    if (m_physics.Step(FixedStep)) Publish(Event{ EventType::BallHitWall, Current().ball->GetPosition() });
 
-    // 4. The ball catches up with its body
-    m_ball->SetPosition(m_physics.GetPosition(m_ball->GetBody()));
-    m_ball->SetAngle(m_physics.GetAngle(m_ball->GetBody()));
-    m_ball->m_velocity = m_physics.GetVelocity(m_ball->GetBody());
+    // 4. Every ball catches up with its body
+    for (PlayerState& player : m_players)
+    {
+        Ball& ball = *player.ball;
+        ball.SetPosition(m_physics.GetPosition(ball.GetBody()));
+        ball.SetAngle(m_physics.GetAngle(ball.GetBody()));
+        ball.m_velocity = m_physics.GetVelocity(ball.GetBody());
+    }
 
     // 5. Bullets: a ray along the path each one flew this step. It stops at the first thing it
     //    touches. (Bullets have no body: a ray can't skip through a thin wall the way a small fast body can.)
@@ -150,8 +160,34 @@ void Match::StepPhysics()
         if (!hit.hit) continue;
 
         bullet->Destroy();
-        if (hit.body == m_ball->GetBody()) Publish(Event{ EventType::BallHitByBullet, hit.point });
+        for (const PlayerState& player : m_players)
+            if (hit.body == player.ball->GetBody())
+                Publish(Event{ EventType::BallHitByBullet, hit.point, 0.0f, 0.0f, player.ball });
     }
+}
+
+// The ground acts on a ball: grip while it slides (that's where topspin and backspin take
+// effect), rolling friction once it rolls. Also when it's resting: a moving obstacle can push it.
+// Slopes push it downhill before friction, so on a gentle slope friction holds it still.
+// Actors that pull (black holes) pull it after friction, so friction can never hold it: inside
+// a pull the ball keeps moving until it's swallowed. Both change its roll as much as its speed:
+// it rolls, it doesn't slide.
+void Match::PushBall(Ball& ball)
+{
+    const Vector2 position = ball.GetPosition();
+    const SurfaceInfo& ground = GetSurfaceInfo(m_level.SurfaceAt(position));
+    const Vector2 downhill = Vector2Scale(m_level.GetHills().SlopeAt(position), -SlopeStrength * FixedStep);
+    Vector2 velocity = Vector2Add(ball.m_velocity, downhill);
+    ball.m_roll = Vector2Add(ball.m_roll, downhill);
+    spinPhysics::RollOnGround(velocity, ball.m_roll, ground.grip, ground.friction, FixedStep);
+
+    Vector2 pull = { 0, 0 };
+    for (const auto& actor : m_level.GetActors())
+        if (actor.get() != &ball) pull = Vector2Add(pull, actor->PullAt(position));
+    pull = Vector2Scale(pull, FixedStep);
+    velocity = Vector2Add(velocity, pull);
+    ball.m_roll = Vector2Add(ball.m_roll, pull);
+    SetBallVelocity(ball, velocity);
 }
 
 // Remove destroyed actors (and their bodies), and anything that has left the level (except the ball)
@@ -160,7 +196,7 @@ void Match::RemoveDestroyed()
     const Rectangle bounds = m_level.GetBounds();
     for (auto& actor : m_level.GetActors())
     {
-        if (actor.get() != m_ball && !CheckCollisionPointRec(actor->GetPosition(), bounds)) actor->Destroy();
+        if (FindPlayer(actor.get()) == nullptr && !CheckCollisionPointRec(actor->GetPosition(), bounds)) actor->Destroy();
         if (actor->IsDestroyed() && actor->GetBody() != 0)
         {
             m_physics.RemoveBody(actor->GetBody());
@@ -177,40 +213,43 @@ void Match::LaunchBall(Vector2 direction, float power, Vector2 strike)
 {
     if (m_state != State::Aiming) return;   // the match protects its own rules
 
+    PlayerState& player = Current();
+    Ball& ball = *player.ball;
+
     // The cue gives the ball its speed, its topspin or backspin, and its side spin, all from one push
-    const spinPhysics::Strike hit = spinPhysics::StrikeBall(direction, MaxShotSpeed * power, strike, m_ball->GetRadius());
-    SetBallVelocity(hit.velocity);
-    m_ball->m_roll = hit.roll;
-    m_physics.SetSpin(m_ball->GetBody(), hit.sideSpin);
-    m_ball->m_inPlay = true;
+    const spinPhysics::Strike hit = spinPhysics::StrikeBall(direction, MaxShotSpeed * power, strike, ball.GetRadius());
+    SetBallVelocity(ball, hit.velocity);
+    ball.m_roll = hit.roll;
+    m_physics.SetSpin(ball.GetBody(), hit.sideSpin);
+    ball.m_inPlay = true;
 
     m_state = State::Moving;
-    m_strokes++;
-    m_shotStart = m_ball->GetPosition();
+    player.strokes++;
+    player.shotStart = ball.GetPosition();
 
-    Publish(Event{ EventType::ShotFired, m_ball->GetPosition(), power, 0.0f, m_ball });
+    Publish(Event{ EventType::ShotFired, ball.GetPosition(), power, 0.0f, &ball });
     Deliver();   // straight away, so the turrets' schedule starts with the shot
 }
 
-void Match::SetBallVelocity(Vector2 velocity)
+void Match::SetBallVelocity(Ball& ball, Vector2 velocity)
 {
-    m_physics.SetVelocity(m_ball->GetBody(), velocity);
-    m_ball->m_velocity = velocity;
+    m_physics.SetVelocity(ball.GetBody(), velocity);
+    ball.m_velocity = velocity;
 }
 
-void Match::StopBall()
+void Match::StopBall(Ball& ball)
 {
-    SetBallVelocity(Vector2{ 0, 0 });
-    m_ball->m_roll = Vector2{ 0, 0 };
-    m_physics.SetSpin(m_ball->GetBody(), 0.0f);
-    m_ball->m_inPlay = false;
+    SetBallVelocity(ball, Vector2{ 0, 0 });
+    ball.m_roll = Vector2{ 0, 0 };
+    m_physics.SetSpin(ball.GetBody(), 0.0f);
+    ball.m_inPlay = false;
 }
 
-void Match::PlaceBall(Vector2 position)
+void Match::PlaceBall(Ball& ball,Vector2 position)
 {
-    StopBall();
-    m_physics.SetPosition(m_ball->GetBody(), position);
-    m_ball->SetPosition(position);
+    StopBall(ball);
+    m_physics.SetPosition(ball.GetBody(), position);
+    ball.SetPosition(position);
 }
 
 //------------------------------------------------------------------------------------
@@ -218,50 +257,74 @@ void Match::PlaceBall(Vector2 position)
 //------------------------------------------------------------------------------------
 void Match::ApplyRules(const Event& event)
 {
-    switch (event.type)
-    {
-    case EventType::TurretFired:   // the turret asked; the match decides what a shot creates
-        m_level.Spawn<Bullet>(event.position, event.angle, event.strength);
-        break;
+        if (event.type == EventType::TurretFired)   // the turret asked; the match decides what a shot creates
+        {
+            m_level.Spawn<Bullet>(event.position, event.angle, event.strength);
+            return;
+        }
 
-    case EventType::BallStopped:   // the ball says it's still: make it exactly still, and end a rolling shot
-        StopBall();
-        if (m_state != State::Moving) break;
-        m_state = State::Aiming;
-        Publish(Event{ EventType::ShotEnded, m_ball->GetPosition() });
-        break;
+        // Every other rule is about one ball: find whose it is
+        PlayerState* player = FindPlayer(event.actor);
+        if (player == nullptr) return;
+        Ball& ball = *player->ball;
 
-    case EventType::BallInHole:
-        if (m_state != State::Moving) break;
-        StopBall();
-        m_state = State::Won;
+        switch (event.type)
+        {
 
-        // save the strokes. Submit returns true if it beat the saved best
-        // (it also unlocks the next level in the menu).
-        m_newBest = m_scores.Submit(m_levelNumber, m_strokes);
-        Publish(Event{ EventType::ShotEnded, m_ball->GetPosition() });
-        break;
+        case EventType::BallStopped:   // the ball says it's still: make it exactly still, and end a rolling shot
+            StopBall(ball);
+            EndShotIfAllStill();
+            break;
 
-    case EventType::BallInBlackHole:
-        // Pulled in between shots (only if the tee or the last shot sits inside a pull): back, no penalty
-        if (m_state == State::Aiming) { PlaceBall(m_shotStart); break; }
-        [[fallthrough]];
-    case EventType::BallHitByBullet:
-        if (m_state != State::Moving) break;
+        case EventType::BallInHole:
+            if (m_state != State::Moving || player->finished) break; // only counts while a shot is rolling
+            StopBall(ball);
+            player->finished = true;
 
-        // +1 penalty stroke, the bullets go, and back to where this shot was taken
-        m_strokes++;
-        for (auto& actor : m_level.GetActors())
-            if (dynamic_cast<Bullet*>(actor.get()) != nullptr) actor->Destroy();
-        PlaceBall(m_shotStart);
-        m_state = State::Aiming;
-        Publish(Event{ EventType::ShotEnded, m_ball->GetPosition() });
-        break;
+            if (std::all_of(m_players.begin(), m_players.end(), [](const PlayerState& p) { return p.finished; }))
+            {
+                m_state = State::Won;
+                // Only a one-player game saves a best. Submit returns true if it beat the saved best
+                // (it also unlocks the next level in the menu).
+                if (m_players.size() == 1) m_newBest = m_scores.Submit(m_levelNumber, player->strokes);
+                Publish(Event{ EventType::ShotEnded, ball.GetPosition() });
+            }
+            else EndShotIfAllStill();
+            break;
 
-    default:
-        break;
+        case EventType::BallInBlackHole:
+            // Back to the tee. +1 stroke only if it was swallowed during its owner's own shot.
+            if (m_state == State::Moving && player == &Current()) player->strokes++;
+            PlaceBall(ball, m_level.GetTeePosition());
+            EndShotIfAllStill();
+            break;
+
+        case EventType::BallHitByBullet:
+            if (m_state != State::Moving) break;
+
+            // +1 penalty stroke, the bullets go, and back to where this player last shot from
+            player->strokes++;
+            for (auto& actor : m_level.GetActors())
+                if (dynamic_cast<Bullet*>(actor.get()) != nullptr) actor->Destroy();
+            PlaceBall(ball, player->shotStart);
+            EndShotIfAllStill();
+            break;
+
+        default:
+            break;
+        }
     }
-}
+
+    // The shot is over once nothing is rolling. (Step 3: this is where the next player's turn starts.)
+void Match::EndShotIfAllStill()
+    {
+        if (m_state != State::Moving) return;
+        for (const PlayerState& player : m_players)
+            if (!player.ball->IsStill()) return;
+
+        m_state = State::Aiming;
+        Publish(Event{ EventType::ShotEnded, Current().ball->GetPosition() });
+    }
 
 // Every event goes to: the rules first, then every actor that listens, then the listeners outside.
 // Counted by index, because the rules can add events (ShotEnded) and actors (bullets) on the way.
@@ -292,5 +355,5 @@ void Match::DrawGround() const
 void Match::DrawActors() const
 {
     for (const auto& actor : m_level.GetActors())
-        if (actor.get() != m_ball) actor->Draw();
+        if (actor.get() != Current().ball) actor->Draw();
 }

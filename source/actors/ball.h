@@ -6,7 +6,7 @@
 class Ball : public Actor
 {
 public:
-    explicit Ball(Vector2 position, float radius = 20.0f, Color color = MAROON);
+    explicit Ball(Vector2 position, Color color = MAROON, float radius = 20.0f);
 
     void Tick(float dt) override;              // announces BallStopped when it's slow enough
     void Draw() const override;
@@ -17,6 +17,8 @@ public:
     float   GetRadius() const { return m_radius; }
     Color   GetColor() const { return m_color; }
     bool    IsInPlay() const { return m_inPlay; }     // rolling after a shot (not resting, not sunk)
+    // Not rolling after a shot, and not being pushed (compared squared, so no square root is needed)
+    bool    IsStill() const { return !m_inPlay && m_velocity.x * m_velocity.x + m_velocity.y * m_velocity.y < StopSpeed * StopSpeed; }
 
 private:
     friend class Match;   // only the match launches, moves and stops the ball

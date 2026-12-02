@@ -22,5 +22,5 @@ public:
 private:
     float m_radius;                  // the key's size in radius
     int m_channel;
-    const Actor* m_pawn = nullptr;   // the player's ball
+    std::vector<const Actor*> m_pawns;   // every ball, learned from PawnSpawned
 };

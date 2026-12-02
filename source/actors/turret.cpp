@@ -12,7 +12,7 @@ void Turret::OnEvent(const Event& event)
     switch (event.type)
     {
     case EventType::PawnSpawned:
-        m_target = event.actor;
+        if (m_target == nullptr) m_target = event.actor;   // the first ball (parked: turrets aren't in multiplayer levels)
         break;
 
     case EventType::ShotFired:   // start the schedule from the moment of the shot

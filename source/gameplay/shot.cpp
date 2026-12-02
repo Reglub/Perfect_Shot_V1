@@ -84,15 +84,14 @@ namespace
 // Update: one phase at a time
 //------------------------------------------------------------------------------------
 
-bool Shot::Update(const Ball& ball, Vector2 mouseDelta)
+bool Shot::Update(const Ball& ball, const PlayerInput& input)
 {
     // Can't aim while the ball is still moving
-    if (Vector2Length(ball.GetVelocity()) > 0.0f) { m_dragging = false; return false; }
+    if (Vector2Length(ball.GetVelocity()) > 0.0f) return false;
 
-    // Right-click: back one phase (cancels a drag in progress)
-    if (IsMouseButtonPressed(MOUSE_BUTTON_RIGHT))
+    // Back (right-click / B): back one phase (cancels a drag in progress)
+    if (input.back)
     {
-        m_dragging = false;
         if (m_phase == Phase::Power)     m_phase = Phase::Spin;
         else if (m_phase == Phase::Spin) m_phase = Phase::Angle;
         return false;
@@ -100,48 +99,41 @@ bool Shot::Update(const Ball& ball, Vector2 mouseDelta)
 
     switch (m_phase)
     {
-    case Phase::Angle: UpdateAngle(mouseDelta); return false;
-    case Phase::Spin:  UpdateSpin(mouseDelta);  return false;
-    case Phase::Power: return UpdatePower(mouseDelta);
+    case Phase::Angle: UpdateAngle(input); return false;
+    case Phase::Spin:  UpdateSpin(input);  return false;
+    case Phase::Power: return UpdatePower(input);
     }
     return false;
 }
 
-// Phase 1: mouse movement stays on a circle around the ball, so the aim follows it round.
-void Shot::UpdateAngle(Vector2 delta)
+// Phase 1: movement pushes the end of the aim line, so the aim follows it round the ball
+void Shot::UpdateAngle(const PlayerInput& input)
 {
-    // Mouse movement pushes the end of the aim line
-    const Vector2 aim = Vector2Add(Vector2Scale(m_direction, AimLineLength), Vector2Scale(delta, AimSensitivity));
+    const Vector2 aim = Vector2Add(Vector2Scale(m_direction, AimLineLength), Vector2Scale(input.move, AimSensitivity));
     if (Vector2Length(aim) > 0.0f) m_direction = Vector2Normalize(aim);
 
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) m_phase = Phase::Spin;   // click locks the angle
+    if (input.confirm) m_phase = Phase::Spin;   // locks the angle
 }
 
-// Phase 2: moving the mouse slides the strike point over the ball picture
-void Shot::UpdateSpin(Vector2 delta)
+// Phase 2: movement slides the strike point over the ball picture
+void Shot::UpdateSpin(const PlayerInput& input)
 {
     // Screen y points down, but "up" on the picture means a high hit, so flip y
-    SetStrikePoint(Vector2{ m_strike.x + delta.x * StrikeSensitivity,
-                            m_strike.y - delta.y * StrikeSensitivity });   // SetStrikePoint keeps it inside the circle
+    SetStrikePoint(Vector2{ m_strike.x + input.move.x * StrikeSensitivity,
+                            m_strike.y - input.move.y * StrikeSensitivity });   // SetStrikePoint keeps it inside the circle
 
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) m_phase = Phase::Power;  // click locks the strike point
+    if (input.confirm) m_phase = Phase::Power;   // locks the strike point
 }
 
-// Phase 3: drag the cue back, release to strike
-bool Shot::UpdatePower(Vector2 delta)
+// Phase 3: pull the cue back, confirm to strike
+bool Shot::UpdatePower(const PlayerInput& input)
 {
     // Only movement BACKWARDS along the aim line counts: the dot product with the
-    // shot direction is negative when the mouse moves back, so flip its sign
-    const float pull = -Vector2DotProduct(delta, m_direction);
+    // shot direction is negative when moving back, so flip its sign
+    const float pull = -Vector2DotProduct(input.move, m_direction);
     SetPower(m_power + pull / MaxPull);   // SetPower clamps to 0..1
 
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
-    {
-        if (m_power > 0.0f) return true;
-    }
-
-   
-    return false;
+    return input.confirm && m_power > 0.0f;
 }
 
 
