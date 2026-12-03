@@ -8,6 +8,7 @@
 #include <algorithm>
 #include "raylib.h"
 
+// helpers
 namespace
 {
     constexpr int Margin = 30;            // space between the hud elements and the screen edges
@@ -29,6 +30,13 @@ namespace
         DrawRectangleLinesEx(Rectangle{ (float)x, (float)y - 3, (float)boxWidth, size + 6.0f }, 2.0f, Theme::MutedColor());
         DrawText(key, x + 6, y, size, Theme::TextColor());
         return DrawWord(action, x + boxWidth + 6, y, size, Theme::MutedColor()) + 18;
+    }
+
+    // The bar under the level, in the theme's colours, with one accent line along its top edge
+    void DrawBar(int top)
+    {
+        DrawRectangle(0, top, Config::DesignWidth, Config::HudHeight, Theme::BackgroundColor());
+        DrawRectangle(0, top, Config::DesignWidth, AccentLine, Theme::AccentColor());
     }
 
     // --- Left: Level and Score ---------------------------------------------
@@ -107,6 +115,55 @@ namespace
         DrawText("Angle", (int)barX, top + 66, 18, Theme::MutedColor());
         DrawText(TextFormat("%.0f", shot.GetAngleDegrees()), (int)barX + MeasureText("Angle ", 18), top + 66, 18, text);
     }
+
+    // --- Chaos: one player's panel -------------------------------------------
+    // What this player is doing right now
+    const char* Doing(const Match& match, const Shot& shot, int player)
+    {
+        if (match.IsSunk(player))     return "In the hole!";
+        if (!match.CanShoot(player))  return "Rolling...";
+        switch (shot.GetPhase())
+        {
+        case Shot::Phase::Angle: return "1 Aim";
+        case Shot::Phase::Spin:  return "2 Strike";
+        default:                 return "3 Power";
+        }
+    }
+
+    // The number on a dark badge (like the aim line's tip), their strokes, what they're doing,
+    // their power, and where their cue will strike (instead of the picture beside the ball)
+    void DrawPlayerPanel(const Match& match, const Shot& shot, int player, float left, float width, int top)
+    {
+        const Color color = match.GetBall(player).GetColor();
+        const Color text = Theme::TextColor();
+        const Color muted = Theme::MutedColor();
+
+        // Number badge, then strokes
+        const Vector2 badge = { left + 34.0f, top + 34.0f };
+        const char* number = TextFormat("%i", player + 1);
+        DrawCircleV(badge, 20.0f, Fade(BLACK, 0.5f));
+        DrawText(number, (int)(badge.x - MeasureText(number, 26) / 2.0f), (int)badge.y - 13, 26, color);
+
+        const int strokes = match.GetStrokes(player);
+        const int x = DrawWord(TextFormat("%i", strokes), (int)left + 64, top + 14, 40, text) + 8;
+        DrawText(strokes == 1 ? "stroke" : "strokes", x, top + 30, 18, muted);
+
+        // What they're doing, with their power under it
+        DrawText(Doing(match, shot, player), (int)left + 20, top + 60, 18, text);
+
+        const float barWidth = width - 120.0f;   // leaves room for the strike picture on the right
+        DrawRectangleRounded(Rectangle{ left + 20.0f, top + 84.0f, barWidth, 8.0f }, 1.0f, 6, Fade(text, 0.15f));
+        if (shot.GetPower() > 0.0f)
+            DrawRectangleRounded(Rectangle{ left + 20.0f, top + 84.0f, barWidth * shot.GetPower(), 8.0f }, 1.0f, 6, color);
+
+        // Where the cue will strike, seen from behind the cue (like phase 2's picture)
+        const Vector2 center = { left + width - 50.0f, top + 52.0f };
+        const float radius = 30.0f;
+        const Vector2 strike = shot.GetStrikeOffset();   // as a fraction of the radius
+        DrawCircleV(center, radius, Fade(text, 0.15f));
+        DrawCircleLinesV(center, radius, color);
+        DrawCircleV(Vector2{ center.x + strike.x * radius, center.y - strike.y * radius }, 6.0f, SKYBLUE);
+    }
 }
 
 // Decides which events get a message
@@ -134,13 +191,29 @@ void HUD::DrawStatus(int level, int strokes, int best, const Shot& shot) const
     const int top = Config::PlayAreaHeight;
 
     // The bar under the level, in the theme's colours, with one accent line along its top edge
-    DrawRectangle(0, top, Config::DesignWidth, Config::HudHeight, Theme::BackgroundColor());
-    DrawRectangle(0, top, Config::DesignWidth, AccentLine, Theme::AccentColor());
+    DrawBar(top);
 
     DrawScore(level, strokes, best, top);
     DrawPhases(shot.GetPhase(), top);
     DrawKeys(IsWindowState(FLAG_BORDERLESS_WINDOWED_MODE), top);   // F11 switches to borderless fullscreen
     DrawShotGauges(shot, top);
+}
+
+// The bar split into equal panels, one per player, with a thin line between them
+void HUD::DrawChaosStatus(const Match& match, const std::vector<Shot>& shots) const
+{
+    const int top = Config::PlayAreaHeight;
+    DrawBar(top);
+
+    const int count = match.GetPlayerCount();
+    const float width = (float)Config::DesignWidth / count;
+    for (int p = 0; p < count; ++p)
+    {
+        const float left = p * width;
+        if (p > 0)
+            DrawLineEx(Vector2{ left, top + 12.0f }, Vector2{ left, top + Config::HudHeight - 12.0f }, 2.0f, Theme::MutedColor());
+        DrawPlayerPanel(match, shots[p], p, left, width, top);
+    }
 }
 
 void HUD::DrawResult(int strokes, bool newBest) const

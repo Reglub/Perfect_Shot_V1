@@ -39,7 +39,8 @@ ScreenRequest PlayScreen::Tick()
     m_hud.Update(deltaTime);
 
     m_match.Update(deltaTime);
-    m_effects.FollowBall(m_match.GetBall().GetPosition());
+    if (m_match.GetMode() == Match::Mode::Classic)
+        m_effects.FollowBall(m_match.GetBall().GetPosition());   // one trail, behind the current ball (chaos: none for now)
 
     // Each player who may shoot turns their device into a shot. In classic that's one player at a time.
     for (int p = 0; p < m_match.GetPlayerCount(); ++p)
@@ -148,12 +149,15 @@ void PlayScreen::Draw() const
     m_camera.End();
     //////////////////////////// CAMERA ////////////////////////////
 
-    // On the screen, over the level: each aiming player's strike picture
+    // On the screen, over the level: the strike picture beside the ball (classic; chaos shows it in each player's panel)
     for (int p = 0; p < m_match.GetPlayerCount(); ++p)
-        if (m_match.CanShoot(p)) m_shots[p].DrawPopup(m_match.GetBall(p), m_camera);
+        if (m_match.GetMode() == Match::Mode::Classic && m_match.CanShoot(p)) m_shots[p].DrawPopup(m_match.GetBall(p), m_camera);
 
     const int level = m_match.GetLevelNumber();
-    m_hud.DrawStatus(level, m_match.GetStrokes(), m_services.scores.GetBest(level), m_shots[m_match.GetCurrentPlayer()]);
+    if (m_match.GetMode() == Match::Mode::Chaos)
+        m_hud.DrawChaosStatus(m_match, m_shots);
+    else
+        m_hud.DrawStatus(level, m_match.GetStrokes(), m_services.scores.GetBest(level), m_shots[m_match.GetCurrentPlayer()]);
 
     if (m_match.GetMode() == Match::Mode::Classic && m_match.GetPlayerCount() > 1 && !m_match.IsWon())
         m_hud.DrawTurn(m_match.GetCurrentPlayer(), m_match.GetBall().GetColor());   // in the player's ball colour
