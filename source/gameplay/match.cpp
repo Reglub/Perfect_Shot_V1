@@ -10,41 +10,58 @@
 
 #include <algorithm>
 
+// helpers
 namespace
 {
-    // One colour per player, in player order
-    const Color BallColors[] = { MAROON, BLUE, DARKGREEN, ORANGE };
+    // In chaos everyone shoots at once, so the balls start a little apart. Neighbours still overlap
+    // slightly (a ball is 40 across), and the ghost rule handles that. A short row for 2 or 3 players,
+    // a square for 4. The numbers are in steps of ChaosSpacing; row = how many players.
+    // In classic everyone starts exactly on the tee, which is fairest when taking turns.
+    constexpr float ChaosSpacing = 30.0f;   // pixels between neighbouring starts
+    const Vector2 ChaosStarts[4][4] =
+    {
+        { {  0.0f,  0.0f } },                                                             // 1 player
+        { { -0.5f,  0.0f }, { 0.5f,  0.0f } },                                            // 2 players
+        { { -1.0f,  0.0f }, { 0.0f,  0.0f }, { 1.0f, 0.0f } },                            // 3 players
+        { { -0.5f, -0.5f }, { 0.5f, -0.5f }, { -0.5f, 0.5f }, { 0.5f, 0.5f } },           // 4 players
+    };
+
+    Vector2 StartOffset(Match::Mode mode, int player, int playerCount)
+    {
+        if (mode != Match::Mode::Chaos) return Vector2{ 0, 0 };
+        return Vector2Scale(ChaosStarts[playerCount - 1][player], ChaosSpacing);
+    }
 }
 
-Match::Match(int levelNumber, int playerCount, HighScores& scores)
+Match::Match(int levelNumber, int playerCount, Mode mode, HighScores& scores)
     : m_scores(scores)
     , m_levelNumber(levelNumber)
+    , m_mode(mode)
     , m_level(LevelLoader::Load(levelNumber))
 {
-    static_assert(sizeof(BallColors) / sizeof(BallColors[0]) == MaxPlayers, "one ball colour per player");
     playerCount = std::clamp(playerCount, 1, MaxPlayers);
-    
-    // The balls go in last, so they're on top of everything in the level. Everyone starts on the tee.
+
+    // The balls go in last, so they're on top of everything in the level
     const Vector2 tee = m_level.GetTeePosition();
     for (int i = 0; i < playerCount; ++i)
     {
         PlayerState player;
-        player.ball = &m_level.Spawn<Ball>(tee, BallColors[i]);
-        player.shotStart = tee;   // before the first shot, "back to the shot" means the tee
+        player.start = Vector2Add(tee, StartOffset(mode, i, playerCount));
+        player.shotStart = player.start;   // before the first shot, "back to the shot" means the start
+        player.ball = &m_level.Spawn<Ball>(player.start, i);
         m_players.push_back(player);
     }
 
     AddEdgeWalls();
     AddBodies();
 
-    // Every ball goes on the ball layer. Everyone starts on the tee, so with two or more players they start as ghosts.
+    // Every ball goes on the ball layer. Balls that start on top of each other start as ghosts.
     for (PlayerState& player : m_players) SetGhost(player, OverlapsAnotherBall(player));
 
     // Tell the level which actors are balls (the hole, black holes, keys and turrets need to know)
     for (const PlayerState& player : m_players)
-        Publish(Event{ EventType::PawnSpawned, tee, 0.0f, 0.0f, player.ball });
+        Publish(Event{ EventType::PawnSpawned, player.start, 0.0f, 0.0f, player.ball });
     Deliver();
-
 }
 
 Match::PlayerState* Match::FindPlayer(const Actor* actor)
@@ -52,6 +69,16 @@ Match::PlayerState* Match::FindPlayer(const Actor* actor)
     for (PlayerState& player : m_players)
         if (player.ball == actor) return &player;
     return nullptr;
+}
+
+// Classic: only the current player, and only between shots. Chaos: anyone whose ball is still.
+// Nobody once the match is won, or once their ball is in the hole.
+bool Match::CanShoot(int player) const
+{
+    const PlayerState& p = m_players[player];
+    if (m_state == State::Won || p.finished) return false;
+    if (m_mode == Mode::Chaos) return p.ball->IsStill();
+    return m_state == State::Aiming && player == m_current;
 }
 
 //------------------------------------------------------------------------------------
@@ -143,6 +170,7 @@ void Match::Step()
 {
 	TickActors();           // move actors and collect their events
     StepPhysics();          // move physics bodies and handle collisions/overlaps
+    Settle();               // stop balls that are taking too long once the shooter's ball has stopped
     Deliver();              // deliver events
 	RemoveDestroyed();      // remove actors that left the level or were destroyed
 }
@@ -245,12 +273,12 @@ void Match::RemoveDestroyed()
 //------------------------------------------------------------------------------------
 // The shot and the ball
 //------------------------------------------------------------------------------------
-void Match::LaunchBall(Vector2 direction, float power, Vector2 strike)
+void Match::LaunchBall(int player, Vector2 direction, float power, Vector2 strike)
 {
-    if (m_state != State::Aiming) return;   // the match protects its own rules
+    if (!CanShoot(player)) return;   // the match protects its own rules
 
-    PlayerState& player = Current();
-    Ball& ball = *player.ball;
+    PlayerState& shooter = m_players[player];
+    Ball& ball = *shooter.ball;
 
     // The cue gives the ball its speed, its topspin or backspin, and its side spin, all from one push
     const spinPhysics::Strike hit = spinPhysics::StrikeBall(direction, MaxShotSpeed * power, strike, ball.GetRadius());
@@ -259,9 +287,9 @@ void Match::LaunchBall(Vector2 direction, float power, Vector2 strike)
     m_physics.SetSpin(ball.GetBody(), hit.sideSpin);
     ball.m_inPlay = true;
 
-    m_state = State::Moving;
-    player.strokes++;
-    player.shotStart = ball.GetPosition();
+    if (m_mode == Mode::Classic) m_state = State::Moving;   // chaos has no turns: everyone keeps playing
+    shooter.strokes++;
+    shooter.shotStart = ball.GetPosition();
 
     Publish(Event{ EventType::ShotFired, ball.GetPosition(), power, 0.0f, &ball });
     Deliver();   // straight away, so the turrets' schedule starts with the shot
@@ -317,7 +345,7 @@ void Match::ApplyRules(const Event& event)
             break;
 
         case EventType::BallInHole:
-            if (m_state != State::Moving || player->finished) break; // only counts while a shot is rolling
+            if (player->finished) break;   // only counts once
             StopBall(ball);
             player->finished = true;
             m_physics.SetLayers(ball.GetBody(), 0, 0);   // on no layer, bounces off nothing: it can't block the hole
@@ -334,14 +362,14 @@ void Match::ApplyRules(const Event& event)
             break;
 
         case EventType::BallInBlackHole:
-            // Back to the tee. +1 stroke only if it was swallowed during its owner's own shot.
-            if (m_state == State::Moving && player == &Current()) player->strokes++;
-            PlaceBall(*player, m_level.GetTeePosition());
+            // Back to its start. +1 stroke only if it was swallowed during its own shot (not knocked in).
+            if (ball.IsInPlay()) player->strokes++;
+            PlaceBall(*player, player->start);
             EndShotIfAllStill();
             break;
 
         case EventType::BallHitByBullet:
-            if (m_state != State::Moving) break;
+            if (!ball.IsInPlay()) break;   // only a ball rolling from its own shot (turrets don't hit waiting balls)
 
             // +1 penalty stroke, the bullets go, and back to where this player last shot from
             player->strokes++;
@@ -356,17 +384,42 @@ void Match::ApplyRules(const Event& event)
         }
     }
 
-    // The shot is over once nothing is rolling. (Step 3: this is where the next player's turn starts.)
+// The shot is over once nothing is rolling, and the next player's turn starts.
+// If the shooter is done but other balls are still rolling, start the settle timer.
 void Match::EndShotIfAllStill()
-    {
-        if (m_state != State::Moving) return;
-        for (const PlayerState& player : m_players)
-            if (!player.ball->IsStill()) return;
+{
+    if (m_state != State::Moving) return;
 
-        m_state = State::Aiming;
-        NextTurn();
-        Publish(Event{ EventType::ShotEnded, Current().ball->GetPosition() });
+    bool allStill = true;
+    for (const PlayerState& player : m_players)
+        if (!player.ball->IsStill()) allStill = false;
+
+    if (!allStill)
+    {
+        const PlayerState& shooter = Current();
+        if (!m_settling && (shooter.finished || shooter.ball->IsStill())) m_settling = 0.0f;
+        return;
     }
+
+    m_settling.reset();   // empty again: not waiting
+    m_state = State::Aiming;
+    NextTurn();
+    Publish(Event{ EventType::ShotEnded, Current().ball->GetPosition() });
+}
+
+// Counts while the settle timer runs. When it reaches SettleTime, every ball still out on the
+// course stops where it is, which ends the shot.
+void Match::Settle()
+{
+    if (!m_settling) return;
+
+    *m_settling += FixedStep;
+    if (*m_settling < SettleTime) return;
+
+    for (PlayerState& player : m_players)
+        if (!player.finished) StopBall(*player.ball);
+    EndShotIfAllStill();
+}
 
 // The next player after the current one whose ball isn't in the hole. Counting up to
 // the player count comes back round to the current player, so one player keeps the turn.
@@ -396,24 +449,4 @@ void Match::Deliver()
         for (EventListener* listener : m_listeners) listener->OnEvent(event);
     }
     m_pending.clear();
-}
-
-//------------------------------------------------------------------------------------
-// Draw
-//------------------------------------------------------------------------------------
-void Match::DrawGround() const
-{
-    m_level.DrawGround();
-}
-
-void Match::DrawActors() const
-{
-    for (const auto& actor : m_level.GetActors())
-    {
-        if (actor.get() == Current().ball) continue;   // the screen draws it, over the cue
-        bool sunk = false;
-        for (const PlayerState& player : m_players)
-            if (player.ball == actor.get() && player.finished) sunk = true;
-        if (!sunk) actor->Draw();
-    }
 }

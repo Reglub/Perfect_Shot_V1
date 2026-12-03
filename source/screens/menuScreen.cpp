@@ -77,7 +77,12 @@ ScreenRequest MenuScreen::Gui()
     GuiLabel({ 80, 580, 420, 30 }, "How many people are playing?");
     GuiToggleGroup({ 80, 620, 102, 60 }, "1;2;3;4", &m_playerChoice);
     if (m_playerChoice > 0)
-        GuiLabel({ 80, 700, 420, 30 }, "Classic: take turns with any mouse or controller");
+    {
+        GuiToggleGroup({ 80, 700, 207, 50 }, "Classic;Chaos", &m_modeChoice);
+        GuiLabel({ 80, 760, 420, 30 }, (m_modeChoice == 0)
+            ? "Take turns with any mouse or controller"
+            : "All at once. P1: mouse, P2-P4: controllers 1-3");
+    }
 
     //--- Middle: difficulty + levels -----------------------------------------
     GuiGroupBox({ 570, 200, 460, 620 }, "Levels");
@@ -88,6 +93,9 @@ ScreenRequest MenuScreen::Gui()
     const int pageCount = (kLevelCount + kLevelsPerPage - 1) / kLevelsPerPage;
     const int first = m_levelPage * kLevelsPerPage + 1;
     const int last = std::min(first + kLevelsPerPage - 1, kLevelCount);
+
+    // With one player there's nobody to take turns with, so it's always classic
+    const Match::Mode mode = (m_playerChoice > 0 && m_modeChoice == 1) ? Match::Mode::Chaos : Match::Mode::Classic;
 
     // Level buttons with best scores
     for (int level = first; level <= last; level++)
@@ -105,7 +113,7 @@ ScreenRequest MenuScreen::Gui()
 
         // Start the level, if it has been made yet
         if (GuiButton(button, TextFormat("Level %d        Best: %s", level, best)) && LevelLoader::Exists(level))
-            request = ScreenRequest::Push(std::make_unique<PlayScreen>(level, m_playerChoice + 1, m_services));
+            request = ScreenRequest::Push(std::make_unique<PlayScreen>(level, m_playerChoice + 1, mode, m_services));
 
         GuiEnable();
     }

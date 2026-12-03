@@ -15,13 +15,19 @@ namespace
     constexpr float CueLength = 320.0f;
     constexpr float CueThickness = 10.0f;
     constexpr float CueTipGap = 4.0f;   // Small gap so the tip never overlaps the ball at rest
+    constexpr float CueBand = 12.0f;        // the player-coloured band where the shaft meets the butt
+
+    constexpr float OutlineExtra = 3.0f;    // the dark outline under the aim line is this much thicker
+    constexpr float TipGap = 16.0f;         // the player's number sits this far past the end of the aim line
+    constexpr float TipBadge = 12.0f;       // radius of the dark circle behind it
+    constexpr int   TipSize = 20;           // font size of the number
 
     // ballCenter / ballRadius : the ball being hit
     // direction   : where the ball will travel (length 1); the cue sits on the opposite side
     // sideOffset  : how far the strike point is from the centre line, in pixels
     //               (+ = to the right when looking along the shot, - = to the left, 0 = centre)
     // pullBack    : gap between the cue tip and the ball, in pixels (grows as power is dragged)
-    void DrawCue(Vector2 ballCenter, float ballRadius, Vector2 direction, float sideOffset, float pullBack)
+    void DrawCue(Vector2 ballCenter, float ballRadius, Vector2 direction, float sideOffset, float pullBack, Color band)
     {
         // "Right" when looking along the shot: the direction turned 90 degrees.
         // (Screen y points down, so (-y, x) is the right-hand side.)
@@ -55,6 +61,10 @@ namespace
         const float butt = CueLength * 0.35f;
         DrawRectanglePro(Rectangle{ tip.x, tip.y, butt, CueThickness },
             Vector2{ CueLength, half }, rotation, DARKBROWN);
+
+        // The player's colour: a short band on the shaft, just in front of the butt
+        DrawRectanglePro(Rectangle{ tip.x, tip.y, CueBand, CueThickness },
+            Vector2{ CueLength - butt + CueBand, half }, rotation, band);
 
         // Chalked tip: a short blue piece at the very front
         const float chalk = 8.0f;
@@ -232,7 +242,14 @@ void Shot::Draw(const Ball& ball) const
     const float   length = AimLineLength * spinPhysics::SpeedFactor(GetStrikeOffset());
     const Vector2 start = Vector2Add(center, Vector2Scale(m_direction, r + 4.0f));
     const Vector2 end = Vector2Add(center, Vector2Scale(m_direction, r + length));
+    DrawThickDashedLine(start, end, 10.0f, 8.0f, AimLineWidth + OutlineExtra, Fade(BLACK, 0.5f));
     DrawThickDashedLine(start, end, 10.0f, 8.0f, AimLineWidth, Fade(ball.GetColor(), m_phase == Phase::Angle ? 1.0f : 0.5f));
+
+    // The player's number just past the end of the line, on a dark badge, so you can tell whose line it is
+    const Vector2 tip = Vector2Add(end, Vector2Scale(m_direction, TipGap));
+    const char* number = TextFormat("%i", ball.GetPlayer() + 1);
+    DrawCircleV(tip, TipBadge, Fade(BLACK, 0.5f));
+    DrawText(number, (int)(tip.x - MeasureText(number, TipSize) / 2.0f), (int)(tip.y - TipSize / 2.0f), TipSize, ball.GetColor());
 
     // Power ring around the ball in phase 3, filling clockwise from the top
     // (from shapes_ring_drawing)
@@ -242,5 +259,5 @@ void Shot::Draw(const Ball& ball) const
     // The cue: centred in phase 1, slid sideways from phase 2, pulled back by power in phase 3
     const float side = (m_phase == Phase::Angle) ? 0.0f : SideOffset(ball);
     const float pull = (m_phase == Phase::Power) ? m_power * MaxPull : 0.0f;
-    DrawCue(center, r, m_direction, side, pull);
+    DrawCue(center, r, m_direction, side, pull, ball.GetColor());
 }

@@ -7,15 +7,17 @@
 
 #include <algorithm>
 
-PlayScreen::PlayScreen(int levelNumber, int playerCount, Services& services)
+PlayScreen::PlayScreen(int levelNumber, int playerCount, Match::Mode mode, Services& services)
     : m_services(services)
-    , m_match(levelNumber, playerCount, services.scores)
+    , m_match(levelNumber, playerCount, mode, services.scores)
     , m_camera(m_match.GetBounds())
     , m_shading(m_match.GetHills(), m_match.GetBounds())
+    , m_shots(m_match.GetPlayerCount())
 {
     m_match.AddListener(m_effects);
     m_match.AddListener(m_hud);
     m_match.AddListener(services.sound);
+    if (mode == Match::Mode::Chaos) m_camera.ShowWholeLevel();   // chaos: everyone sees the whole level, always
 }
 
 //------------------------------------------------------------------------------------
@@ -25,7 +27,8 @@ ScreenRequest PlayScreen::Tick()
 {
     // Restart at stroke 0: a brand-new play screen replaces this one, keeps same number of players
     if (IsKeyPressed(KEY_R))
-        return ScreenRequest::Replace(std::make_unique<PlayScreen>(m_match.GetLevelNumber(), m_match.GetPlayerCount(), m_services));
+        return ScreenRequest::Replace(std::make_unique<PlayScreen>(
+            m_match.GetLevelNumber(), m_match.GetPlayerCount(), m_match.GetMode(), m_services));
 
     // Back to the menu underneath
     if (IsKeyPressed(KEY_ESCAPE)) return ScreenRequest::Pop();
@@ -38,11 +41,17 @@ ScreenRequest PlayScreen::Tick()
     m_match.Update(deltaTime);
     m_effects.FollowBall(m_match.GetBall().GetPosition());
 
-    // The match decides whether the player may shoot; the cue turns the mouse into a shot
-    if (m_match.CanShoot() && m_shot.Update(m_match.GetBall(), Input::ReadAll()))
+    // Each player who may shoot turns their device into a shot. In classic that's one player at a time.
+    for (int p = 0; p < m_match.GetPlayerCount(); ++p)
     {
-        m_match.LaunchBall(m_shot.GetDirection(), m_shot.GetPower(), m_shot.GetStrikeOffset());
-        m_shot.ResetPhase();   // the next shot starts again at phase 1
+        if (!m_match.CanShoot(p)) continue;
+
+        Shot& shot = m_shots[p];
+        if (shot.Update(m_match.GetBall(p), ReadInput(p)))
+        {
+            m_match.LaunchBall(p, shot.GetDirection(), shot.GetPower(), shot.GetStrikeOffset());
+            shot.ResetPhase();   // this player's next shot starts again at phase 1
+        }
     }
 
     UpdateCamera(deltaTime);
@@ -50,10 +59,19 @@ ScreenRequest PlayScreen::Tick()
     return ScreenRequest::Stay();
 }
 
+// Classic: only one player shoots at a time, so they can use any device.
+// Chaos: player 1 uses the mouse, players 2-4 use controllers 1-3 (raylib numbers them from 0).
+PlayerInput PlayScreen::ReadInput(int player) const
+{
+    if (m_match.GetMode() == Match::Mode::Classic) return Input::ReadAll();
+    return Input::Read(player == 0 ? Input::Mouse : player - 1);
+}
+
 // While aiming, the player can look around (WASD / arrows) and zoom (mouse wheel).
 // Otherwise, or after Space, the camera follows the ball.
 void PlayScreen::UpdateCamera(float dt)
 {
+    if (m_match.GetMode() == Match::Mode::Chaos) return;   // chaos: the camera never moves (no follow, look-around or zoom)
     if (m_match.CanShoot())
     {
         const Vector2 keys = {
@@ -108,26 +126,36 @@ void PlayScreen::UpdateCamera(float dt)
 //------------------------------------------------------------------------------------
 void PlayScreen::Draw() const
 {
-    const Ball& ball = m_match.GetBall();
-
-    // The level, seen through the camera
+    //////////////////////////// CAMERA ////////////////////////////
+    // The level, seen through the camera, bottom layer first
     m_camera.Begin();
-    m_match.DrawGround();
+    m_match.GetLevel().DrawGround();
     m_shading.Draw();     // over the surfaces, under the actors
-    m_match.DrawActors();
+
+    // Everything placed on the level except the balls, in the order it was placed
+    for (const auto& actor : m_match.GetLevel().GetActors())
+        if (dynamic_cast<const Ball*>(actor.get()) == nullptr) actor->Draw();
+
     m_effects.DrawTrail();
-    if (m_match.CanShoot()) m_shot.Draw(ball);
-    ball.Draw();
+
+    // Every player who may shoot: their aim line and cue. Then every ball still on the course, on top.
+    for (int p = 0; p < m_match.GetPlayerCount(); ++p)
+        if (m_match.CanShoot(p)) m_shots[p].Draw(m_match.GetBall(p));
+    for (int p = 0; p < m_match.GetPlayerCount(); ++p)
+        if (!m_match.IsSunk(p)) m_match.GetBall(p).Draw();
+
     m_effects.DrawBursts();
     m_camera.End();
+    //////////////////////////// CAMERA ////////////////////////////
 
-    // On the screen, over the level
-    if (m_match.CanShoot()) m_shot.DrawPopup(ball, m_camera);
+    // On the screen, over the level: each aiming player's strike picture
+    for (int p = 0; p < m_match.GetPlayerCount(); ++p)
+        if (m_match.CanShoot(p)) m_shots[p].DrawPopup(m_match.GetBall(p), m_camera);
 
     const int level = m_match.GetLevelNumber();
-    m_hud.DrawStatus(level, m_match.GetStrokes(), m_services.scores.GetBest(level), m_shot);
+    m_hud.DrawStatus(level, m_match.GetStrokes(), m_services.scores.GetBest(level), m_shots[m_match.GetCurrentPlayer()]);
 
-    if (m_match.GetPlayerCount() > 1 && !m_match.IsWon())
+    if (m_match.GetMode() == Match::Mode::Classic && m_match.GetPlayerCount() > 1 && !m_match.IsWon())
         m_hud.DrawTurn(m_match.GetCurrentPlayer(), m_match.GetBall().GetColor());   // in the player's ball colour
 
     if (!m_match.IsWon())                   m_hud.DrawMessage();

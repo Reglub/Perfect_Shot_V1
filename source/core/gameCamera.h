@@ -15,6 +15,7 @@ public:
     void Follow(Vector2 point, float dt);               // glide toward a point in the level
     void Pan(Vector2 screenDelta);                      // move by an amount on screen
     void Zoom(float steps, Vector2 screenAnchor);       // + in, - out; the point under the anchor stays put
+    void ShowWholeLevel();                              // zoom out until the whole level fits, centred
 
     void Begin() const;   // everything drawn until End() is placed in the level
     void End() const;

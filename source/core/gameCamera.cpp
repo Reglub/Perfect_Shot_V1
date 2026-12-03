@@ -48,6 +48,14 @@ void GameCamera::Zoom(float steps, Vector2 screenAnchor)
     KeepInBounds();
 }
 
+// The constructor already worked out how far out to zoom to see the whole level (m_minZoom).
+// At that zoom the level fits the screen, so KeepInBounds centres it.
+void GameCamera::ShowWholeLevel()
+{
+    m_zoom = m_minZoom;
+    KeepInBounds();
+}
+
 // Never show past the level's edges. If the level is smaller than the screen
 // in one direction, centre it in that direction instead.
 void GameCamera::KeepInBounds()

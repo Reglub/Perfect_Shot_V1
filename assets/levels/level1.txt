@@ -21,7 +21,7 @@ obstacle rect   720 0 40 480					# wall
 obstacle circle 1000 650 55						# bumper
 obstacle rect   1050 370 200 20 spin 60			# spinning bar, 60 degrees a second
 obstacle circle 450 250 35 move 0 300 4			# bumper, 300 down and back every 4 seconds
-turret   1460 680
+# turret   1460 680 - turrets not used for now
 blackhole 900 250 25 pull 160 strength 900		# pulls and swallows the ball
 key 400 600 18 channel 1						# a key for player to collect
 door  720 480 40 120 channel 1 open 0 -120 1.5	# door that opens when the key is collected

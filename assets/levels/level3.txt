@@ -19,7 +19,7 @@ obstacle circle 2050 850 40 move 0 -250 6
 blackhole 1950 350 25 pull 140 strength 800
 
 # Turret
-turret   2250 1050
+# turret   2250 1050 - turrest not used for now
 
 # Topography
 hill     2240 190 20 20    h -40 f 80

@@ -1,8 +1,21 @@
 #include "ball.h"
+
 #include "raymath.h"
 
-Ball::Ball(Vector2 position, Color color, float radius)
-    : Actor(position), m_radius(radius), m_color(color)
+#include <iterator>   // std::size
+
+namespace
+{
+    // One colour per player, in player order. Picked to stand out on felt, ice and sand.
+    const Color PlayerColors[] = { MAROON, BLUE, YELLOW, WHITE };
+}
+
+// constructor: a ball is a circle with a colour and a player number
+Ball::Ball(Vector2 position, int player, float radius)
+    : Actor(position)
+    , m_player(player)
+    , m_radius(radius)
+    , m_color(PlayerColors[player % std::size(PlayerColors)])
 {
 }
 
@@ -19,11 +32,18 @@ void Ball::Tick(float dt)
 
 void Ball::Draw() const
 {
-    DrawCircleV(GetPosition(), m_radius, m_color);
+    const Vector2 center = GetPosition();
+    DrawCircleV(center, m_radius + 2.0f, Fade(BLACK, 0.5f));   // a dark rim, so the ball shows on every surface
+    DrawCircleV(center, m_radius, m_color);                    // the ball
 
-    // A line across the ball, so its spin can be seen
-    const Vector2 edge = Vector2Rotate(Vector2{ m_radius * 0.8f, 0 }, GetAngle());
-    DrawLineEx(Vector2Subtract(GetPosition(), edge), Vector2Add(GetPosition(), edge), 3.0f, Fade(WHITE, 0.6f));
+    // The player's number, turning with the ball so its spin can be seen.
+    // Dark on a light ball, light on a dark one (each channel is 0..255, so the three add up to at most 765).
+    const char* number = TextFormat("%i", m_player + 1);
+    const float size = m_radius * 1.2f;
+    const Vector2 textSize = MeasureTextEx(GetFontDefault(), number, size, 1.0f);
+    const bool light = m_color.r + m_color.g + m_color.b > 600;
+    DrawTextPro(GetFontDefault(), number, center, Vector2Scale(textSize, 0.5f),
+        GetAngle() * RAD2DEG, size, 1.0f, light ? BLACK : WHITE);
 }
 
 Collision Ball::GetCollision() const
