@@ -1,0 +1,18 @@
+# Level 7: Windmill
+# A spinning bar guards the middle. Time your shot.
+
+size     1800 900 felt
+tee      120 450
+
+# Obstacle
+obstacle rect   600 0 40 250
+obstacle rect   600 650 40 250
+obstacle rect   1200 0 40 250
+obstacle rect   1200 650 40 250
+obstacle rect   800 440 220 20 spin 60
+
+# Hill
+hill     1640 440 20 20    h -40 f 80
+
+# The goal
+hole     1650 450 32

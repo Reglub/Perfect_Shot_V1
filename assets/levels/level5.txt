@@ -4,16 +4,16 @@
 size     2000 1000 felt
 tee      120 500
 
-# A big sand pit before the wall, and one after it
+# Sand
 zone     sand circle 700 500 220
 zone     sand circle 1400 500 150
 
-# A wall with two gaps
+# Obstacle
 obstacle rect   1000 0 40 250
 obstacle rect   1000 450 40 100
 obstacle rect   1000 750 40 250
 
-# A bowl around the goal
+# Hill
 hill     1840 490 20 20    h -40 f 80
 
 # The goal

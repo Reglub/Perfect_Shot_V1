@@ -4,14 +4,14 @@
 size     1600 800 felt
 tee      120 400
 
-# A big sheet of ice in the middle
+# Ice 
 zone     ice  rect   360 200 800 400
 
-# Two walls to slide around
+# Obstacle
 obstacle rect   700 0 40 270
 obstacle rect   900 530 40 270
 
-# A bowl around the goal
+# Hill
 hill     1440 390 20 20    h -40 f 80
 
 # The goal

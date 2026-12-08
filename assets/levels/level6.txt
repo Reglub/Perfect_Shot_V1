@@ -4,16 +4,17 @@
 size     2000 1000 felt
 tee      120 500
 
-# Topography
+# Hill
 hill     800 400 200 200   h 70 f 120      # a big round hill
 hill     1200 150 50 450   h 40 f 70       # a ridge from the top
 hill     1450 500 50 400   h 40 f 70       # a ridge from the bottom
 hill     400 150 120 120   h 50 f 100      # a small hill up top
 hill     400 730 120 120   h 50 f 100      # a small hill down low
 
+# Sand
 zone     sand circle 1000 820 110
 
-# A bowl around the goal
+# Hill
 hill     1840 490 20 20    h -40 f 80
 
 # The goal

@@ -225,6 +225,9 @@
     <Text Include="assets\levels\level4.txt" />
     <Text Include="assets\levels\level5.txt" />
     <Text Include="assets\levels\level6.txt" />
+    <Text Include="assets\levels\level7.txt" />
+    <Text Include="assets\levels\level8.txt" />
+    <Text Include="assets\levels\level9.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

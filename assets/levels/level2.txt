@@ -4,17 +4,15 @@
 size     2400 1200 felt
 tee      150 600
 
-# Wall 1 hangs from the top, wall 2 rises from the bottom
+# Obstacles
 obstacle rect   800 0 40 700
 obstacle rect   1500 500 40 700
-
-# A slow bumper in the middle, easy to avoid
 obstacle circle 1150 400 40 move 0 200 6
 
-# A sand patch teaches that sand slows the ball (off to the side, so it's optional)
+# Sand patch
 zone     sand circle 1150 900 100
 
-# A bowl around the goal helps the ball settle in
+# Hill
 hill     2240 590 20 20    h -40 f 80
 
 # The goal

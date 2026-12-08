@@ -1,0 +1,19 @@
+# Level 8: Moving Target
+# A bumper patrols the middle. Time your shot.
+
+size     2000 1000 felt
+tee      120 800
+
+# Obstacle
+obstacle rect   600 400 40 600
+obstacle rect   1300 0 40 600
+obstacle circle 1000 250 55 move 0 500 5
+
+# Sand
+zone     sand circle 1550 800 120
+
+# Hill
+hill     1840 190 20 20    h -40 f 80
+
+# The goal
+hole     1850 200 32

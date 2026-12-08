@@ -54,7 +54,7 @@ void Level::DrawGround() const
 {
     DrawRectangleRec(Rectangle(-5000, -5000, m_size.x + 10000, m_size.y + 10000), DARKGRAY);
 
-    //Wooden rail
+    //Gray rail
     const float rail = 40.0f;
     const Rectangle b = GetBounds();
     DrawRectangleLinesEx(Rectangle{ b.x - rail, b.y - rail, b.width + rail * 2, b.height + rail * 2 }, rail, DARKGRAY);

@@ -1,11 +1,9 @@
 # Level 1: First Bank
 # Learn the basics: aim, set the power, and get under the wall.
 
-size     800 400 felt
-tee      100 200
+size     1600 800 felt
+tee      200 400
 
-# A wall hanging from the top: aim under it or bank off the edge
-obstacle rect   400 0 40 260
 
 # The goal
-hole     700 200 34
+hole     1400 400 40

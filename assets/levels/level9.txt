@@ -1,0 +1,25 @@
+# Level 9: Two Roads
+# Slippery low road or sticky high road. Both have something waiting.
+
+size     2400 1200 felt
+tee      150 1000
+
+# Ice
+zone     ice  rect   900 900 800 200   
+
+# Sand
+zone     sand circle 1200 250 130          
+
+# Obstacle
+obstacle rect   700 400 40 400
+obstacle rect   1700 400 40 400
+obstacle circle 1200 600 100               
+obstacle rect   1400 290 220 20 spin 60    
+obstacle circle 2050 850 40 move 0 -250 6  
+obstacle circle 2250 1000 50               
+
+# Hill
+hill     2240 190 20 20    h -40 f 80
+
+#The Goal
+hole     2250 200 35
