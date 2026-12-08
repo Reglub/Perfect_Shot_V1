@@ -1,0 +1,20 @@
+# Level 5: Sand Castle
+# Sand grabs the ball and slows it down. Hit harder to get through.
+
+size     2000 1000 felt
+tee      120 500
+
+# A big sand pit before the wall, and one after it
+zone     sand circle 700 500 220
+zone     sand circle 1400 500 150
+
+# A wall with two gaps
+obstacle rect   1000 0 40 250
+obstacle rect   1000 450 40 100
+obstacle rect   1000 750 40 250
+
+# A bowl around the goal
+hill     1840 490 20 20    h -40 f 80
+
+# The goal
+hole     1850 500 32

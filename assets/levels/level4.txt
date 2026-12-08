@@ -1,0 +1,21 @@
+# Level 4: Bumper Alley
+# Bumpers are everywhere. Two of them move.
+
+size     1800 900 felt
+tee      120 450
+
+obstacle circle 500 300 50
+obstacle circle 500 600 50
+obstacle circle 800 450 60
+
+# These two slide up and down: wait for a gap, or go around
+obstacle circle 1100 250 45 move 0 150 4
+obstacle circle 1100 650 45 move 0 -150 4
+
+obstacle circle 1400 450 70
+
+# A bowl around the goal
+hill     1640 440 20 20    h -40 f 80
+
+# The goal
+hole     1650 450 32

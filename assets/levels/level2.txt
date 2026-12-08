@@ -1,19 +1,21 @@
 # Level 2: The Zigzag
-# Beginner level: go under the first wall, then over the second one.
+# Go under the first wall, then over the second one.
 
 size     2400 1200 felt
 tee      150 600
 
-# Actors
+# Wall 1 hangs from the top, wall 2 rises from the bottom
 obstacle rect   800 0 40 700
 obstacle rect   1500 500 40 700
+
+# A slow bumper in the middle, easy to avoid
 obstacle circle 1150 400 40 move 0 200 6
 
-# Sand patch 
+# A sand patch teaches that sand slows the ball (off to the side, so it's optional)
 zone     sand circle 1150 900 100
 
-# Topography
-hill 2250 600 20 20 h -40 f 80y
+# A bowl around the goal helps the ball settle in
+hill     2240 590 20 20    h -40 f 80
 
 # The goal
 hole     2250 600 35

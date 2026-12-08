@@ -1,28 +1,18 @@
-# Level 3: Two Roads
-# Pick the slippery low road or the sticky high road. Watch for the black hole near the goal.
+# Level 3: Ice Rink
+# Ice is slippery: gentle shots, because the ball keeps sliding.
 
-size     2400 1200 felt
-tee      150 1000
+size     1600 800 felt
+tee      120 400
 
-# Surface zones
-zone     ice  rect   900 900 800 200       # low road: slippery, fast
-zone     sand circle 1200 250 130          # high road: sticky, slow
+# A big sheet of ice in the middle
+zone     ice  rect   360 200 800 400
 
-# Walls with wide gaps above and below
-obstacle rect   700 400 40 400
-obstacle rect   1700 400 40 400
-obstacle circle 1200 600 100
-obstacle rect   1400 290 220 20 spin 60
-obstacle circle 2050 850 40 move 0 -250 6
+# Two walls to slide around
+obstacle rect   700 0 40 270
+obstacle rect   900 530 40 270
 
-# Black Hole
-blackhole 1950 350 25 pull 140 strength 800
-
-# Turret
-# turret   2250 1050 - turrest not used for now
-
-# Topography
-hill     2240 190 20 20    h -40 f 80
+# A bowl around the goal
+hill     1440 390 20 20    h -40 f 80
 
 # The goal
-hole     2250 200 35
+hole     1450 400 34

@@ -231,5 +231,8 @@
   <ItemGroup>
     <Text Include="assets\levels\level2.txt" />
     <Text Include="assets\levels\level3.txt" />
+    <Text Include="assets\levels\level4.txt" />
+    <Text Include="assets\levels\level5.txt" />
+    <Text Include="assets\levels\level6.txt" />
   </ItemGroup>
 </Project>
