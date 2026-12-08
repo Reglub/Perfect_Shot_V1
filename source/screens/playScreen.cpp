@@ -10,7 +10,7 @@
 PlayScreen::PlayScreen(int levelNumber, int playerCount, Match::Mode mode, Services& services)
     : m_services(services)
     , m_match(levelNumber, playerCount, mode, services.scores)
-    , m_camera(m_match.GetBounds())
+    , m_camera(Rectangle{ m_match.GetBounds().x - 40, m_match.GetBounds().y - 40, m_match.GetBounds().width + 80, m_match.GetBounds().height + 80 })
     , m_shading(m_match.GetHills(), m_match.GetBounds())
     , m_shots(m_match.GetPlayerCount())
 {

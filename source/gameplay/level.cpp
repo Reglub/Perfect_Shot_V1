@@ -52,7 +52,15 @@ void Level::RemoveDestroyed()
 
 void Level::DrawGround() const
 {
-    DrawRectangleRec(Rectangle(-5000, -5000, m_size.x + 10000, m_size.y + 10000), GetSurfaceInfo(m_defaultSurface).color);
+    DrawRectangleRec(Rectangle(-5000, -5000, m_size.x + 10000, m_size.y + 10000), DARKGRAY);
+
+    //Wooden rail
+    const float rail = 40.0f;
+    const Rectangle b = GetBounds();
+    DrawRectangleLinesEx(Rectangle{ b.x - rail, b.y - rail, b.width + rail * 2, b.height + rail * 2 }, rail, DARKGRAY);
+
+
+
     
     // 1. The default surface covers the whole level
     DrawRectangleRec(GetBounds(), GetSurfaceInfo(m_defaultSurface).color);
