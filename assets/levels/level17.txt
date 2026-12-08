@@ -1,0 +1,24 @@
+# Level 17: Black Hole Run
+# Three black holes, a spinner, hills, and a bumper. Plan your line.
+
+size     3000 1400 felt
+tee      150 700
+
+blackhole 900 450 25 pull 170 strength 900
+blackhole 1700 950 25 pull 170 strength 900
+blackhole 2300 450 25 pull 170 strength 900
+
+obstacle rect   1250 690 220 18 spin 90
+
+# Two walls that push you toward the black holes
+obstacle rect   1500 0 40 450
+obstacle rect   2000 900 40 500
+
+hill     500 600 160 160   h 60 f 110
+hill     2000 650 40 400   h 35 f 70
+
+zone     sand circle 1300 1150 160
+
+obstacle circle 2300 1250 60
+
+hole     2850 700 26

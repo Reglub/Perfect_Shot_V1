@@ -220,6 +220,15 @@
     <ClInclude Include="source\ui\theme.h" />
   </ItemGroup>
   <ItemGroup>
+    <Text Include="assets\levels\level10.txt" />
+    <Text Include="assets\levels\level11.txt" />
+    <Text Include="assets\levels\level12.txt" />
+    <Text Include="assets\levels\level13.txt" />
+    <Text Include="assets\levels\level14.txt" />
+    <Text Include="assets\levels\level15.txt" />
+    <Text Include="assets\levels\level16.txt" />
+    <Text Include="assets\levels\level17.txt" />
+    <Text Include="assets\levels\level18.txt" />
     <Text Include="assets\levels\level2.txt" />
     <Text Include="assets\levels\level3.txt" />
     <Text Include="assets\levels\level4.txt" />

@@ -1,0 +1,16 @@
+# Level 13: Ice Maze
+# The whole floor is ice. Gentle shots, and use the walls to stop.
+
+size     2400 1400 ice
+tee      150 700
+
+obstacle rect   400 0 40 1000
+obstacle rect   800 400 40 1000
+obstacle rect   1200 0 40 1000
+obstacle rect   1600 400 40 1000
+
+# A patch of grippy felt around the goal so the ball can stop
+zone     felt rect   2000 450 400 500
+
+hill     2240 690 20 20    h -40 f 70
+hole     2250 700 35

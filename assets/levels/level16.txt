@@ -1,0 +1,19 @@
+# Level 16: Long Road
+# Four patrolling bumpers guard a long road. Wait for your gap.
+
+size     3000 1000 felt
+tee      120 500
+
+obstacle circle 800 850 50 move 0 -300 5
+obstacle circle 1400 150 50 move 0 300 5
+obstacle circle 2000 850 50 move 0 -300 5
+obstacle circle 2600 150 50 move 0 300 5
+
+obstacle rect   1100 0 40 600
+obstacle rect   1700 400 40 600
+obstacle rect   2300 0 40 600
+
+zone     ice  rect   1150 400 500 200
+zone     sand circle 2000 300 120
+
+hole     2880 500 28

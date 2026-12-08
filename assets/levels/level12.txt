@@ -1,0 +1,21 @@
+# Level 12: The Gauntlet
+# Big bumpers, two moving bumpers, a sand pit, and a spinner.
+
+size     2800 1400 felt
+tee      120 700
+
+obstacle circle 800 250 60
+obstacle circle 800 1150 60
+
+obstacle circle 1300 400 45 move 0 600 5
+obstacle circle 1700 1000 45 move 0 -600 5
+
+zone     sand circle 1500 700 140
+
+obstacle rect   1950 640 240 20 spin 90
+
+obstacle rect   2300 0 40 500
+obstacle rect   2300 900 40 500
+
+hill     2670 690 20 20    h -40 f 70
+hole     2680 700 30

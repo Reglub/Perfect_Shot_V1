@@ -1,0 +1,20 @@
+# Level 10: Event Horizon
+# Your first black hole. It pulls the ball in, so steer wide.
+
+size     2000 1000 felt
+tee      120 500
+
+blackhole 1000 500 25 pull 150 strength 600
+
+# Hills to help you curve around it
+hill     600 150 100 100   h 40 f 90
+hill     600 750 100 100   h 40 f 90
+
+# A little sand behind the black hole
+zone     sand circle 1450 500 130
+
+# A bowl around the goal
+hill     1840 490 20 20    h -40 f 80
+
+# The goal
+hole     1850 500 32

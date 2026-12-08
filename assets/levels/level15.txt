@@ -1,0 +1,25 @@
+# Level 15: Pinball
+# A field of bumpers and two spinners. Bounce your way across.
+
+size     2400 1400 felt
+tee      150 700
+
+obstacle circle 650 500 50
+obstacle circle 650 900 50
+obstacle circle 1000 300 50
+obstacle circle 1000 700 50
+obstacle circle 1000 1100 50
+obstacle circle 1350 500 50
+obstacle circle 1350 900 50
+obstacle circle 1750 300 50
+obstacle circle 1750 700 50
+obstacle circle 1750 1100 50
+
+obstacle rect   850 160 160 16 spin 120
+obstacle rect   1500 1190 160 16 spin -120
+
+obstacle circle 2100 250 60
+obstacle circle 2100 1150 60
+
+hill     2240 690 20 20    h -40 f 60
+hole     2250 700 28

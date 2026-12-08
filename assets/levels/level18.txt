@@ -1,0 +1,31 @@
+# Level 18: Perfect Shot
+# Everything you've learned, in one long run.
+
+size     3200 1600 felt
+tee      150 800
+
+# Four walls make four chambers: low, high, low, high
+obstacle rect   700 0 40 1000
+obstacle rect   1300 600 40 1000
+obstacle rect   1900 0 40 1000
+obstacle rect   2500 600 40 1000
+
+# Chamber 1-2: ice floor and a black hole in the middle
+zone     ice  rect   740 1000 560 600
+blackhole 1000 780 25 pull 150 strength 900
+
+# Chamber 2-3: sand and a moving bumper
+zone     sand circle 1600 300 200
+obstacle circle 1620 700 50 move 0 400 4
+
+# Chamber 3-4: a spinner and a bumper
+obstacle rect   2100 380 260 18 spin 90
+obstacle circle 2200 1400 60
+
+# Final chamber: ice around the goal, one last black hole
+zone     ice  rect   2800 600 400 400
+blackhole 2780 450 25 pull 150 strength 800
+obstacle circle 2900 1450 60
+
+hill     3040 790 20 20    h -40 f 60
+hole     3050 800 26

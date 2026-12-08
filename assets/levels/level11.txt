@@ -1,0 +1,19 @@
+# Level 11: Slalom
+# Weave left and right. A moving bumper waits near the end.
+
+size     2800 1200 felt
+tee      120 600
+
+obstacle rect   500 0 40 800
+obstacle rect   900 400 40 800
+obstacle rect   1300 0 40 800
+obstacle rect   1700 400 40 800
+obstacle rect   2100 0 40 800
+
+obstacle circle 2400 300 40 move 0 600 5
+
+zone     sand circle 1100 900 120
+zone     ice  rect   1500 200 180 300
+
+hill     2670 590 20 20    h -40 f 80
+hole     2680 600 30

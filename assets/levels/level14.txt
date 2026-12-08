@@ -1,0 +1,20 @@
+# Level 14: Gravity Well
+# Hills, a black hole, ice, sand, a spinner and a bumper: all at once.
+
+size     2400 1200 felt
+tee      150 600
+
+zone     sand circle 1250 850 130
+zone     ice  rect   1850 500 250 200
+
+hill     450 520 160 160   h 60 f 110
+hill     900 150 40 500    h 35 f 70
+
+obstacle rect   1250 180 220 20 spin 60
+
+blackhole 1500 600 25 pull 160 strength 900
+
+obstacle circle 2000 1000 60
+
+hill     2240 590 20 20    h -40 f 80
+hole     2250 600 30
