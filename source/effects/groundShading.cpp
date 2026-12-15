@@ -14,7 +14,7 @@ GroundShading::GroundShading(const Hills& hills, Rectangle bounds)
     const int width = (int)bounds.width;
     const int height = (int)bounds.height;
 
-    // 1. The height of every pixel, worked out once. The grid is one pixel bigger on every side,
+    // 1. The height of every pixel. The grid is one pixel bigger on every side,
     //    so each pixel has neighbours to compare with.
     std::vector<float> heights((width + 2) * (height + 2));
     for (int y = -1; y <= height; ++y)

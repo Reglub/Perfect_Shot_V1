@@ -30,4 +30,8 @@ namespace Theme
 
 	// Draws text centred across the design screen, at height y
 	void DrawCentered(const char* text, int y, int fontSize, Color color);
+
+	void DrawPanel(Rectangle Box);
+
+	void DrawCenteredBox(const char* text, int y, int fontSize, Color color);
 }

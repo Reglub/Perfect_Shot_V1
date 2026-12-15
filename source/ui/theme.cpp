@@ -57,3 +57,17 @@ void Theme::DrawCentered(const char* text, int y, int fontSize, Color color)
 	// MeasureText gives the text's width, so (screen width - text width) / 2 centres it
 	DrawText(text, (Config::DesignWidth - MeasureText(text, fontSize)) / 2, y, fontSize, color);
 }
+
+void Theme::DrawPanel(Rectangle Box)
+{
+	DrawRectangleRec(Box, Color{ 40, 40, 40, 220 });
+	DrawRectangleLinesEx(Box, 3.0f, AccentColor());
+}
+
+void Theme::DrawCenteredBox(const char* text, int y, int fontSize, Color color)
+{
+	const int pad = fontSize / 2;
+	const int width = MeasureText(text, fontSize) + 2 * pad;
+	DrawPanel(Rectangle{ (float)(Config::DesignWidth - width) / 2, (float)(y - pad), (float)width, (float)(fontSize + 2 * pad) });
+	DrawCentered(text, y, fontSize, color);
+}

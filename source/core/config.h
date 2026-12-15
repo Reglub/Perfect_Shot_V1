@@ -28,7 +28,7 @@ namespace Config
 
     // Fastest a ball can be going and still drop into the hole, pixels/second.
     // Any faster and it rolls over. (A full-power shot starts at MaxShotSpeed.)
-    constexpr float HoleMaxSpeed = 500.0f;
+    constexpr float HoleMaxSpeed = 750.0f;
 
     // Black holes
     // every black hole pulls the same; each level only chooses its size.

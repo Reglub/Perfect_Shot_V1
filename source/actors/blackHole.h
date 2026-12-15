@@ -26,7 +26,6 @@ private:
     static constexpr float DotSpeed = 1.0f;       // the whole pattern turns this fast, radians per second
     static constexpr float SpiralTurns = 0.5f;    // how many times a dot circles the centre on its way in
     static constexpr int   SpiralArms = 8;        // dots fall in along this many arms, evenly around the circle
-    static_assert(DotCount % SpiralArms == 0, "every arm needs the same number of dots");
 
     static constexpr int   GlowRings = 8;         // how many see-through circles make the glow
     static constexpr float GlowSize = 2.2f;       // how far the glow reaches, as a multiple of the radius

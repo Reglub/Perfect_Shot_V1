@@ -15,11 +15,10 @@ public:
     GroundShading(const Hills& hills, Rectangle bounds);
     ~GroundShading();
 
-    // It holds a texture on the graphics card, so copying makes no sense
     GroundShading(const GroundShading&) = delete;
     GroundShading& operator=(const GroundShading&) = delete;
 
-    void Draw() const;   // in level coordinates: between the camera's Begin and End
+    void Draw() const;
 
 private:
     Texture2D m_texture = {};   // id 0: no hills, nothing to draw

@@ -17,15 +17,19 @@ blackhole 1000 780 150
 # Chamber 2-3: sand and a moving bumper
 zone     sand circle 1600 300 200
 obstacle circle 1620 700 50 move 0 400 4
+key      1000 1300 50 channel 3
 
 # Chamber 3-4: a spinner and a bumper
 obstacle rect   2100 380 260 18 spin 90
 obstacle circle 2200 1400 60
+key      2000 1200 50 channel 2
+door     1300 600 600 20 channel 3 open 0 -500 1.5
 
 # Final chamber: ice around the goal, one last black hole
 zone     ice  rect   2800 600 400 400
 blackhole 2780 450 150
 obstacle circle 2900 1450 60
+door     2530 600 700 20 channel 2 open 0 500 1.5
 
 hill     3040 790 20 20    h -40 f 60
 hole     3050 800 26

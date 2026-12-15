@@ -220,9 +220,12 @@ void HUD::DrawResult(int strokes, bool newBest) const
 {
     const char* result = (strokes == 1) ? "Hole in one!"
         : TextFormat("In the hole in %i strokes!", strokes);
+    const char* again = newBest ? "New best!  Press R to play again" : "Press R to play again";
+    const int boxWidth = std::max(MeasureText(result, 40), MeasureText(again, 24)) + 60;
+
+    Theme::DrawPanel(Rectangle{ (Config::DesignWidth - boxWidth) / 2.0f, 390, (float)boxWidth, 100 });
     Theme::DrawCentered(result, 410, 40, Theme::AccentColor());
-    Theme::DrawCentered(newBest ? "New best!  Press R to play again" : "Press R to play again",
-        450, 24, Theme::AccentColor());
+    Theme::DrawCentered(again, 450, 24, Theme::AccentColor());
 }
 
 // Fewest strokes wins. More than one player can share the lowest score: then it's a tie.
@@ -240,6 +243,17 @@ void HUD::DrawScoreboard(const Match& match) const
         if (match.GetStrokes(p) == best) { ++winners; winner = p; }
 
     const char* title = (winners == 1) ? TextFormat("Player %i wins!", winner + 1) : "It's a tie!";
+    int boxWidth = std::max(MeasureText(title, 48), MeasureText("Press R to play again", 24));
+
+    for (int p = 0; p < count; ++p)
+    {
+        boxWidth = std::max(boxWidth, MeasureText(TextFormat("Player %i     %i strokes  *", p + 1, match.GetStrokes(p)), 32));
+    }
+
+    boxWidth += 60;
+    const float bottom = 370.0f + count * 40 + 20 + 24 + 20;
+
+    Theme::DrawPanel(Rectangle{ (Config::DesignWidth - boxWidth) / 2.0f, 280, (float)boxWidth, bottom - 280 });
     Theme::DrawCentered(title, 300, 48, Theme::AccentColor());
 
     for (int p = 0; p < count; ++p)
@@ -256,10 +270,10 @@ void HUD::DrawScoreboard(const Match& match) const
 
 void HUD::DrawMessage() const
 {
-    if (m_messageTimer > 0.0f) Theme::DrawCentered(m_message, 443, 32, Theme::AccentColor());
+    if (m_messageTimer > 0.0f) Theme::DrawCenteredBox(m_message, 443, 32, Theme::AccentColor());
 }
 
 void HUD::DrawTurn(int player, Color color) const
 {
-    Theme::DrawCentered(TextFormat("Player %i", player + 1), 20, 32, color);   // players count from 1 on screen
+    Theme::DrawCenteredBox(TextFormat("Player %i", player + 1), 20, 32, color);   // players count from 1 on screen
 }
