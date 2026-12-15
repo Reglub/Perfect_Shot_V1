@@ -1,7 +1,7 @@
 #include "spinPhysics.h"
 
 #include "raymath.h"
-
+#include <cmath>
 #include <algorithm>
 
 namespace
@@ -71,5 +71,19 @@ namespace spinPhysics
         const float speed = Vector2Length(velocity);
         if (speed > 0.0f) velocity = Vector2Scale(velocity, std::max(0.0f, speed - rollingFriction * dt) / speed);
         roll = velocity;
+    }
+    
+    float StartCurve(float sideOffset, float totalTurn, float fadeLength)
+    {
+        // The curve fades away exponentially over distance, and the turns along the way add up to
+        // curve x fadeLength. So to turn totalTurn in all, start at totalTurn / fadeLength.
+        return sideOffset * totalTurn / fadeLength;
+    }
+
+    float CurveStep(float& curve, float distance, float fadeLength)
+    {
+        const float turn = curve * distance;
+        curve *= expf(-distance / fadeLength);   // after fadeLength pixels, about 37% is left; never quite zero
+        return turn;
     }
 }

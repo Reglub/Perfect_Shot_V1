@@ -139,9 +139,7 @@ private:
     static constexpr float FixedStep = 1.0f / 60.0f;
 
     static constexpr int   MaxPlayers = 4;           // one per gamepad
-    static constexpr float MaxShotSpeed = 2400.0f;   // ball speed at 100% power (centre hit), pixels/second
     static constexpr float EdgeThickness = 100.0f;   // the invisible walls around the level, pixels
-    static constexpr float SlopeStrength = 500.0f;   // how hard a slope of 1 (45 degrees) pushes the ball, pixels/second per second
     static constexpr uint64_t BallLayer = 2;         // the collision layer every ball is on (physics' DefaultLayer is 1)
     static constexpr float SettleTime = 2.0f;        // seconds other balls may keep rolling after the shooter's has stopped
 };

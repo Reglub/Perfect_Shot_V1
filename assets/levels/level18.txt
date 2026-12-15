@@ -12,7 +12,7 @@ obstacle rect   2500 600 40 1000
 
 # Chamber 1-2: ice floor and a black hole in the middle
 zone     ice  rect   740 1000 560 600
-blackhole 1000 780 25 pull 150 strength 900
+blackhole 1000 780 150
 
 # Chamber 2-3: sand and a moving bumper
 zone     sand circle 1600 300 200
@@ -24,7 +24,7 @@ obstacle circle 2200 1400 60
 
 # Final chamber: ice around the goal, one last black hole
 zone     ice  rect   2800 600 400 400
-blackhole 2780 450 25 pull 150 strength 800
+blackhole 2780 450 150
 obstacle circle 2900 1450 60
 
 hill     3040 790 20 20    h -40 f 60

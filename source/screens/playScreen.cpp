@@ -51,7 +51,7 @@ ScreenRequest PlayScreen::Tick()
         if (shot.Update(m_match.GetBall(p), ReadInput(p)))
         {
             m_match.LaunchBall(p, shot.GetDirection(), shot.GetPower(), shot.GetStrikeOffset());
-            shot.ResetPhase();   // this player's next shot starts again at phase 1
+            shot.Reset();   // this player's next shot starts again at phase 1, with no spin
         }
     }
 

@@ -116,29 +116,21 @@ namespace
         return false;
     }
 
-    // "blackhole x y radius pull p strength s": the ball is swallowed inside radius,
-    // and pulled from as far as p, with strength s at the centre
+    // "blackhole x y size": pulls the ball from as far as size away.
+      // How hard it pulls, and how big its core is, come from config.
     bool ReadBlackHole(std::istringstream& in, Level& level)
     {
         Vector2 center;
-        float radius;
-        if (!(in >> center.x >> center.y >> radius)) return false;
+        float size;
+        if (!(in >> center.x >> center.y >> size)) return false;
+        if (size <= 0.0f) return false;
 
-        float pullRadius = 0.0f;
-        float strength = 0.0f;
-        std::string option;
-        while (in >> option)
-        {
-            float value;
-            if (!(in >> value)) return false;
+        // Anything left on the line is a mistake (like the old "pull ... strength ..." format).
+        // Without this, an old line would quietly load as a tiny black hole of size 25.
+        std::string extra;
+        if (in >> extra) return false;
 
-            if (option == "pull")          pullRadius = value;
-            else if (option == "strength") strength = value;
-            else return false;
-        }
-        if (pullRadius <= radius || strength <= 0.0f) return false;   // both are needed
-
-        level.Spawn<BlackHole>(center, radius, pullRadius, strength);
+        level.Spawn<BlackHole>(center, size);
         return true;
     }
 

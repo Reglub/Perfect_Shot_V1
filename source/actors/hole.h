@@ -2,6 +2,9 @@
 
 #include "actor.h"
 
+// forward declaration
+class Ball;
+
 // The target. It announces when the ball drops in.
 class Hole : public Actor, public EventListener
 {
@@ -15,6 +18,6 @@ public:
 private:
     float m_radius;
 
-    std::vector<const Actor*> m_pawns;    // every ball, learned from PawnSpawned
-    std::vector<const Actor*> m_inside;   // the balls over the hole last step, so each arrival is announced once
+    std::vector<const Ball*> m_pawns;    // every ball, learned from PawnSpawned
+    std::vector<const Ball*> m_inside;   // balls in the hole, so each arrival is announced once
 };

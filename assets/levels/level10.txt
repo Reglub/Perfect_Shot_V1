@@ -4,7 +4,7 @@
 size     2000 1000 felt
 tee      120 500
 
-blackhole 1000 500 25 pull 150 strength 600
+blackhole 1000 500 150
 
 # Hills to help you curve around it
 hill     600 150 100 100   h 40 f 90

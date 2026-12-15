@@ -26,6 +26,7 @@ private:
 
     Vector2 m_velocity = { 0, 0 };
     Vector2 m_roll = { 0, 0 };
+    float   m_curve = 0.0f;    // side spin bending the path, radians per pixel travelled (+ = turns right)
     int     m_player;
     float   m_radius;
     Color   m_color;

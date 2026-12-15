@@ -5,6 +5,7 @@
 #include "actors/bullet.h"
 #include "ui/highScore.h"
 #include "physics/spinPhysics.h"
+#include "core/config.h"
 
 #include "raymath.h"
 
@@ -240,10 +241,15 @@ void Match::PushBall(Ball& ball)
 {
     const Vector2 position = ball.GetPosition();
     const SurfaceInfo& ground = GetSurfaceInfo(m_level.SurfaceAt(position));
-    const Vector2 downhill = Vector2Scale(m_level.GetHills().SlopeAt(position), -SlopeStrength * FixedStep);
+    const Vector2 downhill = Vector2Scale(m_level.GetHills().SlopeAt(position), -Config::SlopeStrength * FixedStep);
     Vector2 velocity = Vector2Add(ball.m_velocity, downhill);
     ball.m_roll = Vector2Add(ball.m_roll, downhill);
     spinPhysics::RollOnGround(velocity, ball.m_roll, ground.grip, ground.friction, FixedStep);
+
+    // Side spin bends the path. Velocity and roll turn together, so the ball keeps rolling instead of skidding.
+    const float turn = spinPhysics::CurveStep(ball.m_curve, Vector2Length(velocity) * FixedStep, Config::SpinCurveLength);
+    velocity = Vector2Rotate(velocity, turn);
+    ball.m_roll = Vector2Rotate(ball.m_roll, turn);
 
     Vector2 pull = { 0, 0 };
     for (const auto& actor : m_level.GetActors())
@@ -281,9 +287,10 @@ void Match::LaunchBall(int player, Vector2 direction, float power, Vector2 strik
     Ball& ball = *shooter.ball;
 
     // The cue gives the ball its speed, its topspin or backspin, and its side spin, all from one push
-    const spinPhysics::Strike hit = spinPhysics::StrikeBall(direction, MaxShotSpeed * power, strike, ball.GetRadius());
+    const spinPhysics::Strike hit = spinPhysics::StrikeBall(direction, Config::MaxShotSpeed * power, strike, ball.GetRadius());
     SetBallVelocity(ball, hit.velocity);
     ball.m_roll = hit.roll;
+    ball.m_curve = spinPhysics::StartCurve(strike.x, Config::SpinCurveTurn * DEG2RAD, Config::SpinCurveLength);
     m_physics.SetSpin(ball.GetBody(), hit.sideSpin);
     ball.m_inPlay = true;
 
@@ -305,6 +312,7 @@ void Match::StopBall(Ball& ball)
 {
     SetBallVelocity(ball, Vector2{ 0, 0 });
     ball.m_roll = Vector2{ 0, 0 };
+    ball.m_curve = 0.0f;
     m_physics.SetSpin(ball.GetBody(), 0.0f);
     ball.m_inPlay = false;
 }

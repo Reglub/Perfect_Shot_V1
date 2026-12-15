@@ -1,4 +1,4 @@
-#include "effects/groundShading.h"
+#include "groundShading.h"
 #include "gameplay/hills.h"
 
 #include "raymath.h"
@@ -39,7 +39,39 @@ GroundShading::GroundShading(const Hills& hills, Rectangle bounds)
         }
     }
 
-    // 3. Onto the graphics card; the picture in memory isn't needed after that
+    // 3. Signs on the hills: + where the ground is raised, - where it dips, on a grid,
+    //    so you can read the ground at a glance. They're drawn into the same picture,
+    //    so they cost nothing extra each frame.
+    for (int y = SignSpacing / 2; y < height; y += SignSpacing)
+    {
+        for (int x = SignSpacing / 2; x < width; x += SignSpacing)
+        {
+            const float h = at(x, y);
+            if (fabsf(h) < SignMinHeight) continue;   // flat enough: no sign
+
+            // Fade in from the edge of a hill: faint where it's barely raised, solid where it's high
+            const float visible = fminf((fabsf(h) - SignMinHeight) / (SignFullHeight - SignMinHeight), 1.0f);
+            const Color sign = Fade(WHITE, SignOpacity * visible);
+            const Color shadow = Fade(BLACK, SignOpacity * visible * 0.6f);
+
+            const int half = SignSize / 2;
+            const int thin = SignThickness / 2;
+
+            // The dark shadow first, 1 pixel down and right, then the sign over it
+            for (int offset = 1; offset >= 0; --offset)
+            {
+                const Color color = (offset == 1) ? shadow : sign;
+                const int cx = x + offset;
+                const int cy = y + offset;
+
+                ImageDrawRectangle(&image, cx - half, cy - thin, SignSize, SignThickness, color);      // the bar of - and +
+                if (h > 0.0f)
+                    ImageDrawRectangle(&image, cx - thin, cy - half, SignThickness, SignSize, color);  // the upright of +
+            }
+        }
+    }
+
+    // 4. Onto the graphics card; the picture in memory isn't needed after that
     m_texture = LoadTextureFromImage(image);
     UnloadImage(image);
 }

@@ -1,11 +1,13 @@
 #include "blackHole.h"
-#include "raymath.h"
 
+#include "core/config.h"
+
+#include "raymath.h"
 #include <algorithm>
 #include <cmath>
 
-BlackHole::BlackHole(Vector2 center, float radius, float pullRadius, float strength)
-    : Actor(center), m_radius(radius), m_pullRadius(pullRadius), m_strength(strength)
+BlackHole::BlackHole(Vector2 center, float size)
+    : Actor(center), m_radius(size* Config::BlackHoleCoreSize), m_pullRadius(size)
 {
 }
 
@@ -32,7 +34,7 @@ void BlackHole::Tick(float dt)
     m_inside = std::move(inside);
 }
 
-// Toward the centre: full strength there, fading to nothing at the edge of the pull.
+// Toward the centre: gentle at the edge of the pull, climbing steeply near the core, like gravity.
 // (Real gravity grows without limit near the centre and would fling the ball; this stays predictable.)
 Vector2 BlackHole::PullAt(Vector2 point) const
 {
@@ -40,7 +42,11 @@ Vector2 BlackHole::PullAt(Vector2 point) const
     const float distance = Vector2Length(toCenter);
     if (distance >= m_pullRadius || distance < 0.001f) return Vector2{ 0, 0 };
 
-    const float strength = fmaxf(m_strength * (1.0f - distance / m_pullRadius), MinPull);   // never too weak to move the ball
+    // 0 at the edge of the pull, 1 at the edge of the core (and inside it)
+    const float closeness = Clamp((m_pullRadius - distance) / (m_pullRadius - m_radius), 0.0f, 1.0f);
+
+    // Squared: stays gentle in the outer part, then climbs fast near the core
+    const float strength = Lerp(Config::BlackHoleEdgePull, Config::BlackHoleCorePull, closeness * closeness);
     return Vector2Scale(toCenter, strength / distance);   // toCenter / distance is the direction
 }
 
@@ -48,8 +54,14 @@ void BlackHole::Draw() const
 {
     const Vector2 center = GetPosition();
 
-    // The edge of the pull, faintly
-    DrawCircleLinesV(center, m_pullRadius, Fade(PURPLE, 0.25f));
+    // The whole pull area, lightly tinted, so you can see where the danger is
+    DrawCircleV(center, m_pullRadius, Fade(PURPLE, 0.08f));
+
+    // The edge of the pull: a thick ring that gently pulses (from shapes_ring_drawing).
+    // A dark ring underneath keeps it visible on any surface, like the aim line's outline.
+    const float pulse = 0.5f + 0.5f * sinf(m_time * PulseSpeed);   // 0 to 1 and back
+    DrawRing(center, m_pullRadius - EdgeWidth - 1.5f, m_pullRadius + 1.5f, 0.0f, 360.0f, 64, Fade(BLACK, 0.3f));
+    DrawRing(center, m_pullRadius - EdgeWidth, m_pullRadius, 0.0f, 360.0f, 64, Fade(VIOLET, 0.4f + 0.4f * pulse));
 
     // A soft glow around the core: see-through circles stacked from wide to narrow, so it's
     // brightest at the middle and fades out toward the edge

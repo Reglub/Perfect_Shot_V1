@@ -38,4 +38,13 @@ namespace spinPhysics
     //   grip:            sliding friction, pixels per second, per second
     //   rollingFriction: how fast a rolling ball slows, pixels per second, per second
     void RollOnGround(Vector2& velocity, Vector2& roll, float grip, float rollingFriction, float dt);
+
+    // Side spin bending the path (an exaggerated swerve, for fun). The curve is how fast the path
+    // turns, in radians per pixel travelled; + turns right on screen. It fades as the ball travels,
+    // so the total turn is curve x fadeLength.
+    //   totalTurn:  radians the ball turns in total for a side offset of 1
+    float StartCurve(float sideOffset, float totalTurn, float fadeLength);
+
+    // How far the path turns (radians) over 'distance' pixels, and fades 'curve' to match
+    float CurveStep(float& curve, float distance, float fadeLength);
 }

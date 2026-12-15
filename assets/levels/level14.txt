@@ -12,7 +12,7 @@ hill     900 150 40 500    h 35 f 70
 
 obstacle rect   1250 180 220 20 spin 60
 
-blackhole 1500 600 25 pull 160 strength 900
+blackhole 1500 600 160
 
 obstacle circle 2000 1000 60
 

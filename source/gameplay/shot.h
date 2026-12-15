@@ -27,8 +27,8 @@ public:
     void Draw(const Ball& ball) const;                                 // aim line, power ring, cue (in the level)
     void DrawPopup(const Ball& ball, const GameCamera& camera) const;  // phase 2's ball picture (on the screen, over everything)
 
-    // back to phase 1 on reset
-    void ResetPhase() { m_phase = Phase::Angle; }
+    // Ready for the next shot: back to phase 1, striking the centre (no spin)
+    void Reset() { m_phase = Phase::Angle; m_strike = { 0.0f, 0.0f }; }
 
 	Phase GetPhase() const { return m_phase; }
     float GetAngleDegrees() const;              // 0 = right, 90 = up

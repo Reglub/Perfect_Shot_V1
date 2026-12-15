@@ -22,6 +22,8 @@ namespace
     constexpr float TipBadge = 12.0f;       // radius of the dark circle behind it
     constexpr int   TipSize = 20;           // font size of the number
 
+    constexpr float PathStep = 3.0f;   // the aim line's path is worked out in steps this long, pixels
+
     // ballCenter / ballRadius : the ball being hit
     // direction   : where the ball will travel (length 1); the cue sits on the opposite side
     // sideOffset  : how far the strike point is from the centre line, in pixels
@@ -72,20 +74,32 @@ namespace
             Vector2{ chalk, half }, rotation, SKYBLUE);
     }
     
-    // Like raylib's DrawLineDashed, but with a thickness (DrawLineDashed is always 1 px).
-    // Walks from start to end, drawing a dash, skipping a gap, and so on.
-    void DrawThickDashedLine(Vector2 start, Vector2 end, float dash, float gap,
-        float thickness, Color color)
+    // The points the ball will pass through on flat ground: walks from the ball's centre, turning
+    // with the same CurveStep the match uses, so the line and the real ball bend the same way.
+    // Only the part between 'from' and 'to' pixels along the path is kept.
+    std::vector<Vector2> CurvedPath(Vector2 center, Vector2 direction, float curve, float from, float to)
     {
-        const float   length = Vector2Distance(start, end);
-        const Vector2 direction = Vector2Normalize(Vector2Subtract(end, start));
-
-        for (float d = 0.0f; d < length; d += dash + gap)
+        std::vector<Vector2> points;
+        Vector2 position = center;
+        for (float travelled = 0.0f; travelled < to; travelled += PathStep)
         {
-            const float   dashEnd = fminf(d + dash, length);   // Last dash may be cut short
-            const Vector2 a = Vector2Add(start, Vector2Scale(direction, d));
-            const Vector2 b = Vector2Add(start, Vector2Scale(direction, dashEnd));
-            DrawLineEx(a, b, thickness, color);
+            if (travelled >= from) points.push_back(position);
+            direction = Vector2Rotate(direction, spinPhysics::CurveStep(curve, PathStep, Config::SpinCurveLength));
+            position = Vector2Add(position, Vector2Scale(direction, PathStep));
+        }
+        points.push_back(position);   // the exact end
+        return points;
+    }
+    
+    // Like raylib's DrawLineDashed, but thick and along a path: each short piece is drawn
+    // only if it falls in a dash (not a gap), measured by distance along the path
+    void DrawDashedPath(const std::vector<Vector2>& path, float dash, float gap, float thickness, Color color)
+    {
+        float along = 0.0f;
+        for (size_t i = 1; i < path.size(); ++i)
+        {
+            if (fmodf(along, dash + gap) < dash) DrawLineEx(path[i - 1], path[i], thickness, color);
+            along += Vector2Distance(path[i - 1], path[i]);
         }
     }
 }
@@ -237,16 +251,19 @@ void Shot::Draw(const Ball& ball) const
     const Vector2 center = ball.GetPosition();
     const float   r = ball.GetRadius();
 
-    // Aim line: dashed, from the ball's edge forward. It shortens as the strike point moves off-centre,
-    // showing how much of the shot's speed the spin will cost.
-    const float   length = AimLineLength * spinPhysics::SpeedFactor(GetStrikeOffset());
-    const Vector2 start = Vector2Add(center, Vector2Scale(m_direction, r + 4.0f));
-    const Vector2 end = Vector2Add(center, Vector2Scale(m_direction, r + length));
-    DrawThickDashedLine(start, end, 10.0f, 8.0f, AimLineWidth + OutlineExtra, Fade(BLACK, 0.5f));
-    DrawThickDashedLine(start, end, 10.0f, 8.0f, AimLineWidth, Fade(ball.GetColor(), m_phase == Phase::Angle ? 1.0f : 0.5f));
+    // Aim line: dashed, bending the way side spin will curve the ball. It shortens as the strike
+    // point moves off-centre, showing how much of the shot's speed the spin will cost.
+    const float length = AimLineLength * spinPhysics::SpeedFactor(GetStrikeOffset());
+    const float curve = spinPhysics::StartCurve(GetStrikeOffset().x, Config::SpinCurveTurn * DEG2RAD, Config::SpinCurveLength);
+    const std::vector<Vector2> path = CurvedPath(center, m_direction, curve, r + 4.0f, r + length);
 
-    // The player's number just past the end of the line, on a dark badge, so you can tell whose line it is
-    const Vector2 tip = Vector2Add(end, Vector2Scale(m_direction, TipGap));
+    DrawDashedPath(path, 10.0f, 8.0f, AimLineWidth + OutlineExtra, Fade(BLACK, 0.5f));
+    DrawDashedPath(path, 10.0f, 8.0f, AimLineWidth, Fade(ball.GetColor(), m_phase == Phase::Angle ? 1.0f : 0.5f));
+
+    // The player's number just past the end of the line, in the direction the line ends up pointing
+    const Vector2 end = path.back();
+    const Vector2 endDirection = Vector2Normalize(Vector2Subtract(end, path[path.size() - 2]));
+    const Vector2 tip = Vector2Add(end, Vector2Scale(endDirection, TipGap));
     const char* number = TextFormat("%i", ball.GetPlayer() + 1);
     DrawCircleV(tip, TipBadge, Fade(BLACK, 0.5f));
     DrawText(number, (int)(tip.x - MeasureText(number, TipSize) / 2.0f), (int)(tip.y - TipSize / 2.0f), TipSize, ball.GetColor());

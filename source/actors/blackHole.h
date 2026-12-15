@@ -7,7 +7,7 @@
 class BlackHole : public Actor, public EventListener
 {
 public:
-    BlackHole(Vector2 center, float radius, float pullRadius, float strength);
+    BlackHole(Vector2 center, float size);          // size: how far the pull reaches, pixels
 
     void    Tick(float dt) override;                // turns the dots, and swallows the ball at the centre
     void    Draw() const override;
@@ -17,7 +17,6 @@ public:
 private:
     float m_radius;        // the ball is swallowed inside this
     float m_pullRadius;    // the pull reaches this far
-    float m_strength;      // pull at the centre, pixels/second per second
     float m_time = 0.0f;   // seconds, for turning the dots
 
     std::vector<const Actor*> m_pawns;    // every ball, learned from PawnSpawned
@@ -32,8 +31,8 @@ private:
     static constexpr int   GlowRings = 8;         // how many see-through circles make the glow
     static constexpr float GlowSize = 2.2f;       // how far the glow reaches, as a multiple of the radius
 
-    // The pull is never weaker than this inside the pull radius, so the ball can't come to rest there.
-    // It must stay above 60 (the ball's StopSpeed of 1 pixel/second, gained in one 1/60 s step).
-    static constexpr float MinPull = 500.0f;      // pixels/second per second
+    static constexpr float EdgeWidth = 3.0f;      // thickness of the ring at the edge of the pull, pixels
+    static constexpr float PulseSpeed = 3.0f;     // how fast the ring pulses, radians per second
+
     static constexpr float DotFallSpeed = 40.0f;  // how fast the dots spiral inward, pixels per second
 };

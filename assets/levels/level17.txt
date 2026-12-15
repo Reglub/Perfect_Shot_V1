@@ -4,9 +4,9 @@
 size     3000 1400 felt
 tee      150 700
 
-blackhole 900 450 25 pull 170 strength 900
-blackhole 1700 950 25 pull 170 strength 900
-blackhole 2300 450 25 pull 170 strength 900
+blackhole 900 450 170
+blackhole 1700 950 170
+blackhole 2300 450 170
 
 obstacle rect   1250 690 220 18 spin 90
 
