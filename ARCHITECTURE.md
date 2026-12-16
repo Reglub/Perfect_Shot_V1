@@ -1,131 +1,158 @@
-# Pool Golf (Perfect Shot): Architecture Rules
+# Pool Golf (Perfect Shot): Architecture
 
-This page describes the **target** design. The code does not fully match it yet; the
-checklists at the bottom track what is left. Every change, written by a person or by
+This page describes the game **as it is built** (branch `michael2`), the rules every
+change must follow, and what is still planned. Every change, written by a person or by
 an AI, must follow these rules. If a rule blocks you, change the rule here first, in
 its own commit, and tell the team.
 
-The design is built for what is planned: a camera, many levels, a level builder, more
-screens (leaderboards, lobbies), more hazards, sloped ground from signed distance
-fields, Box2D collisions with curved course edges, and turn-based multiplayer (one
-machine first, online later).
+The design leaves room for what is planned: a level builder, more screens
+(leaderboards, lobbies), more hazards, player-editable game rules, curved course edges,
+and online multiplayer.
 
 **Naming.** Where a class plays the same role as an Unreal Engine class, it takes the
-Unreal name (`Actor`, `GameMode`, `PlayerController`, `HUD`). We do not copy Unreal's
-letter prefixes (`AActor`, `UWorld`), its deep inheritance, or ticking on everything.
-If you borrow a name, follow the role that goes with it.
+Unreal name (`Actor`, `HUD`, pawn). We do not copy Unreal's letter prefixes (`AActor`),
+its deep inheritance, or ticking on everything. If you borrow a name, follow the role
+that goes with it.
 
 **The one-sentence test.** Every class must be describable in one sentence without
-"and". The class list below gives that sentence for each. A class that coordinates
-others may own many parts, but must contain no maths, timers or game rules itself.
+"and". Each header starts with that sentence (`// one sentence: ...`). A class that
+coordinates others may own many parts, but must keep its maths in small, named steps.
 
-## 1. Layers: who may include whom
+## 1. Folders: who may include whom
 
 | Folder | Job | May include | Must never |
 |---|---|---|---|
-| `physics/` | Wraps Box2D: shapes in, hits out | Box2D, raylib maths, std | Include any other project folder |
-| `gameplay/` | The match, the world, its actors, the rules | `physics/` (our headers only), `core/config.h`, `core/event.h` | Include `ui/`, `audio/`, `effects/`, `screens/`, `save/` or Box2D; call raylib input, window or clock functions |
-| `ui/`, `audio/`, `effects/` | Show and play what happened | `gameplay/` (read only), `core/` | Change gameplay state |
-| `save/` | Store and read scores | std | Include gameplay or UI |
+| `physics/` | Wraps Box2D, and the spin maths Box2D can't do | Box2D, raylib maths, std | Include any other project folder (values it needs are passed in) |
+| `actors/` | Everything placed in a level | `core/event.h`, `core/config.h`, `physics/physics.h` | Include `gameplay/`, `ui/`, `audio/`, `effects/`, `screens/`; call raylib input or window functions |
+| `gameplay/` | The match, the level, the ground, the rules, the cue | `actors/`, `physics/`, `core/config.h`, `core/event.h` | Include `audio/`, `effects/`, `screens/` or Box2D; call raylib input, window or clock functions |
+| `effects/`, `ui/`, `audio/` | Show and play what happened | `gameplay/` (read only), `core/` | Change gameplay state |
 | `screens/` | One screen per thing the player can be doing | Everything | Contain game rules or maths |
-| `core/` | Main loop, screen stack, input, config, camera | raylib, std; `GameInstance` alone may include other folders to create what it owns | Contain game rules |
+| `core/` | Main loop, window, input, camera, config, events | raylib, std; `Game` alone may include other folders to create what it owns | Contain game rules |
 
-**Only files in `physics/` may include Box2D.** Everything else uses our own types:
-`CollisionShape` (circle, box, polygon or chain), `Body` and `HitResult`. Physics does
-not know what a ball, bullet or obstacle is.
+**Only files in `physics/` include Box2D.** Everything else uses our own types:
+`BodyId`, `BodyType`, `CollisionShape`, `Collision`, `RayHit`. Physics does not know
+what a ball, bullet or obstacle is.
+
+**Known exceptions (to fix, see the checklist):**
+- `gameplay/shot.*` includes `core/gameCamera.h` and `core/input.h`: the cue reads a
+  `PlayerInput` (plain data, fine) and places its spin picture on screen with the
+  camera (drawing that belongs in `ui/`).
+- `gameplay/match.*` includes `ui/highScore.h` to submit a best score. Scores should
+  move to `save/` behind an interface.
 
 ## 2. Every fact lives in one place
 
-- Sizes, scale and pixels-per-metre: `core/config.h` only. No `1600`, `900`, `1920`,
-  `1080` or `1.2` anywhere else.
-- Number of levels: asked from `LevelLoader`. Menus never hold their own count.
-- A table indexed by an enum has a `Count` entry in the enum and a `static_assert`
-  that the table has `Count` rows.
-- A value that may be missing is `std::optional`, not `0` or `-1`. Best score and
-  "level unlocked" are stored as two separate things.
-- Tuning numbers sit with the thing they tune: turret timing in `Turret`.
+- **`core/config.h` holds the game's size and its rules.** Window and design sizes,
+  the HUD height, and every gameplay value a player might one day change: shot speed,
+  slope strength, hole speed limit, black hole pull, spin curve. When rules become
+  editable, this section becomes a `Rules` struct (see the checklist).
+- **Purely visual numbers stay with the class that draws them** (dot counts, glow
+  sizes, cue length, sign spacing). Players won't tune them.
+- **Per-level values live in the level file** (a black hole's size, a hill's height).
+  Config may hold a global value or multiplier for them, never a copy.
+- `physics/` can't read config: values it needs are passed in as parameters
+  (`spinPhysics::StartCurve(side, Config::SpinCurveTurn, Config::SpinCurveLength)`).
+- Number of levels: asked from `LevelLoader::Exists`. Menus never hold their own count.
+- A table indexed by an enum (like the surface table) lists its rows in the enum's
+  order, and a comment on the enum says where the table is.
+- A value that may be missing is `std::optional`, not `0` or `-1`.
 
-## 3. World units and screen pixels are different
+## 3. Level units and screen pixels are different
 
-- Gameplay works in world units only. Box2D works in metres; the conversion happens
-  inside `physics/` using the one scale in `config.h`.
-- `PlayerCamera` belongs to the screen that draws the world. The world never sees it.
-- The mouse reaches gameplay through `Input`, already converted to world units.
-- Things leave the world at the level bounds, not at the screen edge.
+- Gameplay works in level pixels. Box2D works in metres; `physics/` converts with its
+  one scale (`PixelsPerMetre = 50`), so everything passed to it stays in pixels.
+- The game is designed at 1600 x 900. `Window` scales that to the real window; the
+  mouse reports design pixels.
+- `GameCamera` belongs to the play screen. The match never sees it.
+- Things leave the level at its bounds (invisible edge walls), not at the screen edge.
 
 ## 4. Tick changes state; Draw only reads it
 
 - `Draw() const` means it. No `mutable` members.
 - raygui draws and handles clicks in one call, so screens that use it get a
-  non-const `Gui()` function, called in the draw phase. It is the only place allowed
-  to both draw and change state.
+  non-const `Gui()`, called in the draw phase. It is the only place allowed to both
+  draw and change state.
 
-## 5. Commands in, events out
+## 5. Shots in, events out
 
-The world is changed only by commands and reports only through events.
-
-```cpp
-struct LaunchBall { int player; float angle; Vector2 strike; float power; };
-enum class EventType { ShotFired, BallHitWall, BallHitByBullet, BallInHole,
-                       BallStopped, TurretFired };
-struct Event { EventType type; int player; Vector2 position; float strength; };
-```
-
-- **Commands** are small data structs. `PlayerController` reads input and produces
-  one `LaunchBall`; the play screen passes it to `Match::Apply`. A computer opponent
-  would be an `AIController` producing the same command. The level builder uses
-  commands too (`PlaceActor`, `RemoveActor`), which gives it undo.
-- **Events** are recorded by `World::Tick(dt)`. The world never calls audio,
-  particles, score or UI.
-- **Listeners** implement one interface. `Match` holds the list and, after each
-  tick, hands every event to every listener, in list order (`GameMode` first).
+The match changes only through its own steps and `Match::LaunchBall`, and reports what
+happened only through events.
 
 ```cpp
-class EventListener
-{
-public:
-    virtual ~EventListener() = default;
-    virtual void OnEvent(const Event& event) = 0;
-};
+enum class EventType { PawnSpawned, ShotFired, ShotEnded, BallStopped, BallHitWall,
+                       BallHitByBullet, BallInHole, BallInBlackHole, TurretFired, KeyCollected };
+struct Event { EventType type; Vector2 position; float strength; float angle;
+               const Actor* actor; int channel; };
 ```
 
-- Events are delivered after the tick, never during it, so a listener may safely
-  change the world (for example, `GameMode` putting a ball back after a penalty).
-- No `SomethingRequested()` functions that are polled and cleared.
+- **Shots in.** `Shot` turns one player's input into a direction, power and strike
+  point. The play screen passes them to `Match::LaunchBall`, the only way a ball is
+  launched. An AI player would produce the same call.
+- **Actors announce.** An actor calls `Emit(event)` during its `Tick`; the match
+  collects the actor's outbox after the tick (`TakeEvents`).
+- **Delivery order.** `Match::Deliver` hands each event, in order, to: the rules
+  (`ApplyRules`) first, then every actor that is an `EventListener`, then the outside
+  listeners (`HUD`, `Effects`, `Audio`).
+- **Listeners implement one interface**, `EventListener::OnEvent`. Inside `OnEvent` a
+  listener may change only itself; it never reaches into the match.
+- Actors learn which actors are balls from `PawnSpawned`, never by searching.
+- No `SomethingRequested()` flags that are polled and cleared.
 
 ## 6. The match is a pure simulation
 
-- One simulation path: the fixed 1/60 s tick always runs. The match state (aiming,
-  moving, won) only decides whether the player may give input.
-- Code in `gameplay/` uses no raylib input, no window size, no real clock, and no
-  random numbers except from a seeded generator the world owns.
-- A `Match` must be able to run with no window open. This is what makes tests,
-  replays, the builder's test-play and online play possible.
+- The match advances in fixed steps of 1/60 s, always. `Update(frameTime)` runs as many
+  steps as fit, and keeps the remainder. The same shot always plays out the same.
+- Code in `gameplay/` and `actors/` uses no raylib input, no window size, no real
+  clock, and no unseeded random numbers.
+- A new `Match` is built for every level start and restart, by building a new
+  `PlayScreen`. There are no `Reset()` functions that set fields back by hand.
 
 ```cpp
-void World::Tick(float dt)
+void Match::Step()
 {
-    for (auto& actor : m_actors) actor->Tick(dt, *this);  // obstacles move, turrets aim and fire
-    ApplyGroundForces(dt);                                // friction and slope from Landscape
-    m_physics.Step(dt);                                   // Box2D moves bodies, reports hits
-    HandleHits();                                         // hits become events
-    RemoveDead();
+    TickActors();       // actors move themselves and announce things
+    StepPhysics();      // ground and pulls push the balls, Box2D moves them, bullets cast rays
+    Settle();           // once the shooter's ball stops, the others get SettleTime, then stop
+    Deliver();          // every waiting event: rules, then actors, then listeners
+    RemoveDestroyed();  // destroyed actors, and anything that left the level
 }
 ```
 
-If a phase grows past about 20 lines, split it. Nothing else goes in the tick.
+**What acts on a ball each step** (`Match::PushBall`, in this order):
 
-## 7. Rules, state and players
+1. **Slope**: the hills push it downhill (`Config::SlopeStrength`), before friction,
+   so on a gentle slope friction holds it still.
+2. **Ground**: `spinPhysics::RollOnGround` applies grip while it slides (where topspin
+   and backspin take effect) and rolling friction once it rolls, from the surface
+   under it.
+3. **Side spin curve**: the path turns a little for every pixel travelled, fading
+   with distance (`spinPhysics::CurveStep`). Velocity and roll turn together.
+4. **Pulls**: every actor's `PullAt` (black holes), after friction, so friction can
+   never hold a ball inside a pull.
 
-Following Unreal, the rules are three classes:
+If a phase grows past about 20 lines, split it.
 
-- `GameMode` decides what each event means for the match: a penalty, a win, whose
-  turn is next. It is the first event listener.
-- `GameState` holds the match's shared facts: whose turn it is, whether it is over.
-- `PlayerState` holds one player's facts: strokes and result. One per player.
+## 7. Rules, modes and players
 
-`HUD` reads `GameState` and `PlayerState`; it does not work out strokes itself. The
-world only knows that there may be more than one ball.
+The rules live in `Match` (`ApplyRules`, `CanShoot`, `NextTurn`), and each player's
+facts in `Match::PlayerState` (ball, strokes, start, last shot position, finished,
+ghost).
+
+- **Stroke play**: every shot is one stroke; fewer is better.
+- **Classic**: players take turns in order, skipping anyone whose ball is in the
+  hole. A turn ends once every ball is still.
+- **Chaos**: everyone shoots at once, whenever their own ball is still. Balls start
+  slightly apart near the tee.
+- **Penalties**: a bullet hitting a ball during its own shot is +1 stroke and back to
+  where it was shot from. A black hole sends a ball back to its start (+1 stroke if
+  it was during its own shot).
+- **Ghosts**: a ball placed on top of another passes through balls until it overlaps
+  none.
+- **Win**: every ball is in the hole. With one player, the strokes are saved as the
+  level's best if better.
+
+`HUD` reads the match through its read-only getters; it never works out strokes
+itself.
 
 ## 8. New content is added, not edited in
 
@@ -135,60 +162,63 @@ Everything placed in a level is an `Actor`:
 class Actor
 {
 public:
-    virtual ~Actor() = default;
-    virtual void Tick(float dt, World& world) {}
+    virtual void Tick(float dt) {}                          // once per fixed step
     virtual void Draw() const = 0;
-    virtual const CollisionShape* GetCollision() const { return nullptr; }
-    virtual void OnHit(World& world, const HitResult& hit) {}      // blocked by something
-    virtual void OnOverlap(World& world, Actor& other) {}          // touched without blocking
+    virtual Collision GetCollision() const { return {}; }   // what kind of body, what shape
+    virtual Vector2 PullAt(Vector2 point) const { return {}; }
+protected:
+    void Emit(const Event& event);                          // announce something
 };
 ```
 
-Each actor type registers itself in `ActorFactory` with a name, a "create from data"
-function and a "write to data" function. `LevelLoader` and the level builder both use
-the factory; the world creates actors through `World::SpawnActor`.
+An actor that needs to hear events also derives from `EventListener`. Every actor
+derives straight from `Actor`; hierarchies stay one level deep.
 
 Adding an obstacle, hazard or pickup should touch exactly:
 
-1. One new `.h`/`.cpp` pair in `gameplay/`, including its factory entry.
-2. Level data.
+1. One new `.h`/`.cpp` pair in `actors/`.
+2. Its keyword in `LevelLoader` (the only place that turns words into actor kinds).
+3. Level data.
 
-If you need to edit `physics/`, `World`, the loader, the builder or a screen to add an
-object, stop: the design is missing something. Fix the design first.
+If you need to edit `physics/`, `Match`, `Level` or a screen to add an object, stop:
+the design is missing something. Fix the design first.
 
 The same goes for the rest:
 
 - **Screens** implement `Screen` (`Tick`, `Draw`, `Gui`) and live on `ScreenStack`.
-  `Tick` returns a `ScreenRequest`: stay, push, pop or replace. Only the top screen
-  ticks; screens under a see-through one are still drawn.
-- **Ground** is read through the `Landscape` interface: the `PhysicalMaterial`
-  (friction) and the slope at a point. Two parts answer together, not as
-  alternatives: `SurfaceZones` gives the friction, and `Hills` gives the height and
-  slope from shapes measured with signed distances (a distance field).
-- **Course edges and obstacles** are collision shapes handed to physics. Hills are
-  for the ground only; they never duplicate an edge.
-- **Hills are drawn** by `GroundShading` in `effects/`: built once per level from the
-  hills' slopes, lit from one fixed direction, with contour lines. Gameplay never
-  makes textures, so a `Match` still runs with no window.
-- **Scores** are reached through the `Scores` interface: `SaveGame` (a local file)
-  now, `OnlineScores` later.
-- **Sounds** are played by id (`audio.Play(SoundId::Hit, volume)`), from a table.
-- **Levels** are data files in `assets/levels/`. `LevelLoader` converts between a
-  file and a `LevelData` struct (the actors to place, the ground, the tee, the
-  bounds). A `World` is built from a `LevelData` through `ActorFactory`. The level
-  builder edits a `LevelData` and builds a `World` from it to test-play.
+  `Tick` and `Gui` return a `ScreenRequest`: stay, push, pop, replace or quit. Only
+  the top screen ticks; screens under an overlay are still drawn.
+- **Ground** is two parts of `Level`: surfaces (a default plus rectangle and circle
+  zones, with friction and grip from the surface table) and `Hills` (heights from
+  signed distance fields; the slope is read from them).
+- **Collision** comes from each actor's `GetCollision()`: `Static`, `Kinematic`
+  (moved by its own `Tick`, pushes the ball) or `Dynamic` (the ball). The match adds
+  the bodies.
+- **Levels** are text files in `assets/levels/`, one thing per line:
 
-Only add an interface where there will be two implementations. Keep hierarchies one
-level deep: every object derives straight from `Actor`. If you ever want a class like
-`MovingRotatingTurret`, that is the signal to move to components instead.
+```
+size      1600 800 felt                  width height default-surface
+tee       180 530                        where the ball starts
+zone      ice  rect   820 650 600 150    x y width height (or: circle cx cy radius)
+hill      190 140 80 80 h 60 f 110       x y width length, height (negative: a dip), falloff, optional r roundness
+hole      1450 160 30                    cx cy radius
+obstacle  rect 720 0 40 480              (or: circle cx cy radius); may end with  move dx dy seconds  and/or  spin degreesPerSecond
+turret    1460 680                       cx cy
+blackhole 900 250 150                    cx cy size (how far the pull reaches; pull and core size come from config)
+key       400 600 18 channel 1           cx cy radius, the channel of the doors it opens
+door      720 480 40 120 channel 1 open 0 -120 1.5    x y width height, channel, slide offset, seconds
+```
+
+Only add an interface where there will be two implementations.
 
 ## 9. Lifetimes match meaning
 
-- Starting or restarting a level builds a new `Match`. There are no `Start()` or
-  `Reset()` functions that set fields back by hand.
+- Starting or restarting a level builds a new `Match`.
 - An object is fully usable as soon as its constructor finishes.
 - Every object has one owner (a plain member or a `std::unique_ptr`). Everyone else
   holds a reference or pointer and must not outlive the owner.
+- Members are created top to bottom, so declaration order matters (`Window` before
+  everything in `Game`; `Physics` before `Level` in `Match`, so bodies outlive actors).
 
 ## 10. Comments
 
@@ -197,98 +227,102 @@ level deep: every object derives straight from `Actor`. If you ever want a class
 
 ## Class list
 
-"From X" means an existing class renamed or cut down. "Later" is planned but not part
-of the refactor.
-
 ### `core/`
 
-| Class | One sentence | Status |
-|---|---|---|
-| `GameInstance` | Runs the main loop until the player quits. | from `Game` |
-| `Window` | Opens and closes the window. | exists |
-| `Config` | Holds every size and scale in one place. | new |
-| `Input` | Turns keys and the mouse into named actions and world positions. | exists, grows |
-| `ScreenStack` | Keeps the open screens and ticks the top one. | from `ScreenManager` |
-| `Screen` (interface) | Promises `Tick`, `Draw` and `Gui`. | new |
-| `StepClock` | Turns frame time into a count of fixed ticks. | new |
-| `PlayerCamera` | Decides which part of the world is visible. | new |
-| `EventListener` (interface) | Promises `OnEvent`. | new |
+| Class | One sentence |
+|---|---|
+| `Game` | Runs the main loop until the player quits. |
+| `Window` | Opens the window and scales the design screen to fit it. |
+| `Config` | Holds the game's sizes and rules in one place. |
+| `Input` | Turns the mouse and gamepads into what a player is doing (`PlayerInput`). |
+| `GameCamera` | Decides which part of the level is on screen. |
+| `Event`, `EventListener` | What can happen in a match, and the interface for hearing it. |
 
 ### `screens/`
 
-| Class | One sentence | Status |
-|---|---|---|
-| `MenuScreen` | Lets the player pick a level and settings. | from `MainMenu` |
-| `PlayScreen` | Shows one match on screen and feeds it the player's input. | from `Gameplay` |
-| `ExitPromptScreen` | Asks the player to confirm quitting. | from `ExitPrompt` |
-| `LobbyScreen` | Sets up a multiplayer game. | later |
-| `LeaderboardScreen` | Shows rankings. | later |
-| `BuilderScreen` | Lets the player edit a level. | later |
+| Class | One sentence |
+|---|---|
+| `Screen` | Promises `Tick`, `Draw` and `Gui`. |
+| `ScreenStack` | Keeps the open screens and ticks the top one. |
+| `MenuScreen` | Lets the player pick a level and settings. |
+| `PlayScreen` | Shows one match and feeds it the players' shots. |
+| `ExitPrompt` | Asks the player to confirm quitting. |
 
 ### `gameplay/`
 
-| Class | One sentence | Status |
-|---|---|---|
-| `Match` | Advances one game of golf and announces what happened. | new |
-| `World` | Holds everything in a level and simulates one tick. | from `Level` |
-| `GameMode` | Decides what each event means for the match. | from `Gameplay` |
-| `GameState` | Holds whose turn it is and whether the match is over. | from `Gameplay` |
-| `PlayerState` | Holds one player's strokes and result. | new |
-| `PlayerController` | Turns one player's input into a launch command. | from `Shot` |
-| `Actor` (interface) | Promises `Tick`, `Draw` and a collision shape. | new |
-| `Ball` | Is the actor the player hits. | exists |
-| `Bullet` | Flies straight until it hits something. | from `Bullets` |
-| `Obstacle` | Blocks the ball, optionally moving or spinning. | exists |
-| `Turret` | Aims at the ball and fires on a timer. | exists, gains timing |
-| `Hole` | Detects the ball arriving. | from `Level` |
-| `Landscape` (interface) | Answers "what is the ground like at this point?" | new |
-| `SurfaceZones` | Answers that from felt, ice and sand patches. | from `Surface` |
-| `Hills` | Answers how high and how steep the ground is, from signed distance shapes. | new |
-| `LevelLoader` | Converts between a level file and a `LevelData`. | from `LevelList` |
-| `ActorFactory` | Maps an actor name to the code that creates it. | new |
+| Class | One sentence |
+|---|---|
+| `Match` | Plays one game of golf on one level and announces what happened. |
+| `Level` | Holds the ground and every actor on it. |
+| `LevelLoader` | Reads a level from its text file. |
+| `Surface` table | Gives each kind of ground its colour, friction and grip. |
+| `Hills` | Answers how high and how steep the ground is at a point. |
+| `Shot` | Turns one player's input into a shot, in three phases (angle, spin, power). |
+
+### `actors/`
+
+| Class | One sentence |
+|---|---|
+| `Actor` | Is anything placed in a level. |
+| `Ball` | Is the pawn a player hits. |
+| `Hole` | Announces a ball that drops in slowly enough. |
+| `Obstacle` | Blocks the ball, standing still, sliding or spinning. |
+| `Turret` | Aims at the ball and fires on a schedule. |
+| `Bullet` | Flies straight until it hits something. |
+| `BlackHole` | Pulls balls in and swallows them. |
+| `Key` | Opens the doors on its channel when a ball touches it. |
+| `Door` | Slides out of the way when its key is collected. |
 
 ### `physics/`
 
-| Class | One sentence | Status |
+| Class | One sentence |
+|---|---|
+| `Physics` | Moves bodies and reports hits, using Box2D. |
+| `spinPhysics` | Does the spin maths Box2D can't: strike, roll and curve. |
+
+### `effects/`, `ui/`, `audio/`
+
+| Class | Folder | One sentence |
 |---|---|---|
-| `Physics` | Moves bodies and reports hits, using Box2D. | rewritten |
-
-### `ui/`, `effects/`, `audio/`, `save/`
-
-| Class | Folder | One sentence | Status |
-|---|---|---|---|
-| `HUD` | `ui/` | Shows the match's text and messages. | from `Gameplay` |
-| `CueView` | `ui/` | Draws the cue, aim line and strike picture. | from `Cue` and `Shot` |
-| `Theme` | `ui/` | Supplies the UI colours. | exists |
-| `Effects` | `effects/` | Shows the trail and bursts for what happened. | new |
-| `Trail` | `effects/` | Draws a fading line behind the ball. | exists |
-| `Particles` | `effects/` | Draws short bursts of dots. | exists |
-| `GroundShading` | `effects/` | Draws the hills as light and shade over the ground. | new |
-| `Audio` | `audio/` | Plays sounds and music by id. | exists |
-| `Scores` (interface) | `save/` | Promises saving and reading best scores. | new |
-| `SaveGame` | `save/` | Keeps scores in a local text file. | from `HighScores` |
-| `OnlineScores` | `save/` | Keeps scores on a server. | later |
-
-### Plain data (structs, no behaviour)
-
-`Event`, the commands (`LaunchBall`, `PlaceActor`, `RemoveActor`), `ScreenRequest`,
-`CollisionShape`, `Body`, `HitResult`, `PhysicalMaterial`, `LevelData`, `ActorData`.
+| `Effects` | `effects/` | Turns events into trails and bursts. |
+| `Trail` | `effects/` | Draws a fading tail behind the ball. |
+| `Particles` | `effects/` | Draws short bursts of dots. |
+| `GroundShading` | `effects/` | Draws the shape of the ground over the surfaces (shading and +/- signs). |
+| `HUD` | `ui/` | Shows the match's text and messages. |
+| `Theme` | `ui/` | Supplies the UI colours for each difficulty and mode. |
+| `HighScores` | `ui/` | Keeps each level's best score in a local file. |
+| `Audio` | `audio/` | Plays sounds and music for events. |
 
 ### Who listens to events
 
-`GameMode`, `HUD`, `Effects` and `Audio` implement `EventListener`. Each is created by
-its owner (below) and added to the match's listener list by the play screen.
+`Hole`, `BlackHole`, `Turret`, `Key` and `Door` (as actors), then `HUD`, `Effects` and
+`Audio`. The play screen adds the outside listeners to the match.
 
 ### Who owns what
 
-- `GameInstance` owns `Window`, `Input`, `Audio`, the `Scores` implementation and
-  `ScreenStack`.
+- `Game` owns `Window`, `Audio`, `HighScores` and `ScreenStack`, and hands screens a
+  `Services` struct (scores and sound).
 - `ScreenStack` owns the screens.
-- `PlayScreen` owns `PlayerCamera`, `StepClock`, `PlayerController`, `CueView`,
-  `HUD`, `Effects`, `GroundShading` and one `Match`.
-- `Match` owns `World`, `GameMode` and the list of listeners (pointers, not owned).
-- `GameMode` owns `GameState` and the `PlayerState`s.
-- `World` owns the actors, the `Landscape` and `Physics`.
+- `PlayScreen` owns one `Match`, `GameCamera`, `GroundShading`, one `Shot` per
+  player, `Effects` and `HUD`.
+- `Match` owns `Physics` and `Level`, the players' states, and the list of listeners
+  (pointers, not owned).
+- `Level` owns the actors, the surface zones and `Hills`.
+
+## Where we differ from the original plan
+
+The first version of this page was a target. These parts were built differently, on
+purpose or for now:
+
+| Planned | Built | Why / next step |
+|---|---|---|
+| `GameInstance`, `PlayerCamera`, `PlayerController` | `Game`, `GameCamera`, `Shot` | Same roles; raylib already has a `Camera` |
+| `World` | `Level` (holds things) and `Match` (runs them) | Simpler; it passes the one-sentence test |
+| `GameMode`, `GameState`, `PlayerState` classes | Rules in `Match`, `Match::PlayerState` struct | Split out when rules become editable |
+| `ActorFactory` | Keywords in `LevelLoader` | Needed once the level builder writes levels |
+| `Landscape` interface | `Level` surfaces + `Hills` | Only one implementation so far |
+| `Scores` interface in `save/` | `HighScores` in `ui/` | Move with online scores |
+| Tuning numbers sit with the thing they tune | Gameplay rules in `config.h` | So rules can become player options |
 
 ## Not built until needed
 
@@ -302,38 +336,27 @@ above are enough to add them later without a redesign.
    Compare that list with rule 8.
 3. Reject shortcuts: a new flag passed up through two classes, an include that
    breaks the table in rule 1, a number that already exists in `config.h`.
-4. One change per commit, and the game must run after each one.
+4. Changes are explained in chat and typed in by us, so we understand every line.
 
-## Refactor checklist (in order)
+## Next steps checklist
 
-Refactor in small steps with the game working after each. Do not rewrite from scratch.
-
-- [ ] `core/config.h` for sizes and scale; remove the hardcoded numbers
-- [ ] The fixed tick always runs; delete the `if (m_state != State::Moving)` paths
-- [ ] Split the tick into the phases in rule 6
-- [ ] Event list and `EventListener`; move sound, particles, messages and score out of the tick
-- [ ] `LaunchBall` command; `Shot` becomes `PlayerController` and stops touching the ball
-- [ ] `GameMode`, `GameState`, `PlayerState` out of `Gameplay`
-- [ ] `CollisionShape`, `Body`, `HitResult` in `physics/`; remove its gameplay includes
-- [ ] Box2D behind `physics/`; delete the hand-written collision code
-- [ ] `Actor` interface and `ActorFactory`; obstacles, turrets, bullets and the hole become actors in `World`
-- [ ] `Landscape` interface with `SurfaceZones` as the first implementation
-- [ ] `Match` and `StepClock`; a new `Match` per level; delete `Gameplay::Start`
-- [ ] Mouse through `Input` in world units; `PlayerCamera`
-- [ ] `Screen` interface, `ScreenStack`, `ScreenRequest`, `screens/` folder; remove the `Requested()` flags and `mutable`
-- [ ] `HUD` and `CueView` in `ui/`
-- [ ] `Scores` interface and `SaveGame` in `save/`: `std::optional` best, separate unlock list
-- [ ] Sounds by id; levels as data files
+- [ ] `Rules` struct with the defaults from `config.h`, given to `Match` when it is made,
+      so a lobby screen can edit the rules
+- [ ] Pass `physics.cpp`'s `Bounciness`, `Grip` and `SpinFade` in from the rules
+- [ ] Move the spin picture's drawing out of `Shot` into `ui/` (removes `gameplay/`'s camera include)
+- [ ] `Scores` interface and `SaveGame` in `save/`; `Match` stops including `ui/highScore.h`
+- [ ] `ActorFactory` shared by `LevelLoader` and the level builder
+- [ ] `GameMode` / `GameState` out of `Match` when rules become editable
+- [ ] Update the level-format comment in `levelLoader.h` (it still shows the old `blackhole` line)
+- [ ] Sounds by id, from a table
+- [ ] Multi-hole classic games: from hole 2, the lowest stroke total goes first (ties random)
 
 ## Project practices checklist
 
-These are standard in industry and missing from the repo today.
-
-- [ ] Remove generated files from git: `vcpkg_installed/`, `.vs/`, build output. Fix `.gitignore` so they stay out.
+- [ ] Remove generated files from git: `.vs/`, `x64/`, build output. Fix `.gitignore` so they stay out.
 - [ ] One build script that works on every machine (CMake is the usual choice)
-- [ ] Includes match the real file names exactly (`ui/exitPrompt.h`, not `ui/exitprompt.h`) so it builds on Linux
+- [ ] Includes match the real file names exactly, so it builds on Linux
 - [ ] One short branch per feature, merged by pull request after a teammate reviews it
 - [ ] A shared `.clang-format` so everyone's code is laid out the same way
 - [ ] Automated tests that run a `Match` with no window
 - [ ] A `README.md` that says how to build and run
-- [ ] Delete code nothing uses (`InputBox` on the Michael_B branch)
